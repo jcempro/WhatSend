@@ -64,7 +64,7 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Corrigir a apresentação de OGG embutido em #3. O teste funcional registrou sendMediaAsDocument=true; os mesmos bytes devem seguir a classificação de áudio aplicada ao arquivo. Prosseguir com ordem de envio e aceites por origem e destinatário.
+proximo_ponto_executavel=Corrigir contraste de hover/foco na barra do editor (#1/TODO). Retomar auditoria e correções por cadeia (#2) a partir do inventário local. OGG embutido, equivalência entre origens e ordem após falha parcial passaram com transporte simulado (#1/#3); aceite nos aparelhos continua pendente.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
 

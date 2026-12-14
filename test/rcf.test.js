@@ -1573,6 +1573,51 @@ test("CLI controla a aleatorização efêmera dos modelos", () => {
   );
 });
 
+for (const interleavingEnabled of [false, true]) {
+  const mode = interleavingEnabled ? "alternado" : "sequencial";
+  test(`fluxo ${mode} preserva ordem, retry e histórico por destinatário após falha parcial`, async (t) => {
+    const longText = "Texto inicial. ".repeat(180).trim();
+    const { root, paths } = createFixture({
+      csv: "nome,telefone\nAna,11910101010\nBia,11920202020\n",
+      template: [longText, "Legenda\n![](foto.png)", "Texto final."].join("\n$postagem$\n"),
+    });
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(root, "foto.png"), Buffer.from("89504e470d0a1a0a", "hex"));
+    const recipients = ["5511910101010", "5511920202020"];
+    const attempts = new Map(recipients.map((phone) => [phone, []]));
+    const confirmed = new Map(recipients.map((phone) => [phone, []]));
+    const progress = [];
+    await processCampaign({
+      async getNumberId(phone) { return { _serialized: phone }; },
+      async sendMessage(phone, content, options) {
+        const plannedItem = typeof content === "string" ? content.trim() : content.filename;
+        const history = attempts.get(phone);
+        history.push(plannedItem);
+        assert.ok(options.waitUntilMsgSent);
+        if (plannedItem === "foto.png") {
+          assert.equal(options.caption, "Legenda");
+          if (phone === recipients[0]) throw new Error("Anexo rejeitado na fixture.");
+          if (history.filter((item) => item === "foto.png").length === 1) {
+            throw new Error("Protocol error (Runtime.callFunctionOn): Promise was collected");
+          }
+        }
+        confirmed.get(phone).push(plannedItem);
+      },
+    }, paths, {
+      interleavingEnabled, interleavingGroupSize: 2, messageDelayEnabled: false, messagesPerTurn: 1,
+      onProgress: (event) => progress.push(event),
+    });
+    assert.deepEqual(attempts.get(recipients[0]), [longText, "foto.png"]);
+    assert.deepEqual(confirmed.get(recipients[0]), [longText]);
+    assert.deepEqual(attempts.get(recipients[1]), [longText, "foto.png", "foto.png", "Texto final."]);
+    assert.deepEqual(confirmed.get(recipients[1]), [longText, "foto.png", "Texto final."]);
+    assert.deepEqual(loadSentRecords(paths.sent).map((entry) => entry.telefone), [recipients[1]]);
+    assert.match(fs.readFileSync(paths.errors, "utf8"), /Anexo rejeitado na fixture/u);
+    assert.equal(progress.filter((event) => event.type === "sent").length, 1);
+    assert.equal(progress.filter((event) => event.type === "error").length, 1);
+  });
+}
+
 test("campanha alternada reutiliza uma única ordem efêmera sem persistir a reordenação", async () => {
   const blockA = `Modelo A para \${nome}. ${"A".repeat(96)}`;
   const blockB = `Modelo B para \${nome}. ${"B".repeat(96)}`;
@@ -2551,6 +2596,88 @@ test("envia OGG de áudio como mensagem de voz separada no ponto da notação", 
     waitUntilMsgSent: true,
   });
   assert.equal(calls[1].mimetype, "audio/ogg");
+});
+
+test("OGG de áudio embutido mantém conteúdo, ordem e apresentação de voz", async () => {
+  const bytes = createFakeOggAudio();
+  const document = parseEmbeddedTemplate([
+    "Antes", "![](@embed:audio)", "Depois", "", "@@embedded", "", "[id=audio]",
+    "name=audio.ogg", "mime=audio/ogg", "encoding=base64",
+    "data=data:audio/ogg;base64," + bytes.toString("base64"), "@@end",
+  ].join("\n"));
+  const calls = [];
+  await sendRenderedTemplate({
+    async sendMessage(_to, content, options) { calls.push({ content, options }); },
+  }, "teste", document.content, undefined, { embeddedAttachments: document.attachments });
+  assert.deepEqual(calls.map(({ content }) => typeof content === "string" ? content.trim() : content.filename),
+    ["Antes", "audio.ogg", "Depois"]);
+  assert.deepEqual(Buffer.from(calls[1].content.data, "base64"), bytes);
+  assert.equal(calls[1].content.mimetype, "audio/ogg");
+  assert.deepEqual(calls[1].options, {
+    sendAudioAsVoice: true, sendMediaAsDocument: false, waitUntilMsgSent: true,
+  });
+});
+
+test("OGG embutido distingue fallback confirmado e contêiner com vídeo", async () => {
+  for (const [bytes, audioOnly] of [[createFakeOggAudio(), true], [createFakeOggVideo(), false]]) {
+    const data = bytes.toString("base64");
+    const attachments = new Map([["clipe", { bytes, data, name: "clipe.ogg", mime: "audio/ogg" }]]);
+    const media = [];
+    const options = [];
+    const events = [];
+    await sendRenderedTemplate({
+      async sendMessage(_to, item, sendOptions) {
+        media.push(item);
+        options.push(sendOptions);
+        if (sendOptions.sendAudioAsVoice) throw new Error("Voz indisponível no cliente de teste.");
+      },
+    }, "teste", "![](@embed:clipe)", undefined, {
+      embeddedAttachments: attachments,
+      onProgress: ({ message }) => events.push(message),
+    });
+    assert.deepEqual(options.map((item) => item.sendAudioAsVoice), audioOnly ? [true, false] : [undefined]);
+    assert.ok(options.every((item) => item.sendMediaAsDocument === !audioOnly && item.waitUntilMsgSent));
+    assert.ok(media.every((item) => item.filename === "clipe.ogg" && item.data === data));
+    assert.equal(new Set(media).size, media.length);
+    assert.equal(events.some((message) => message.includes("enviado como áudio comum")), audioOnly);
+  }
+});
+
+test("arquivo, URL sem extensão e anexo embutido preservam bytes e apresentação de áudio e imagem", async (t) => {
+  const { root, paths } = createFixture();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const samples = [
+    { name: "audio.ogg", mime: "audio/ogg", bytes: createFakeOggAudio(), voice: true },
+    { name: "ponto.png", mime: "image/png", bytes: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2l8AAAAASUVORK5CYII=", "base64"), voice: undefined },
+  ];
+  const server = http.createServer((req, res) => {
+    const sample = samples.find((item) => req.url === "/" + item.name.split(".")[0]);
+    if (!sample) return res.writeHead(404).end();
+    res.writeHead(200, { "content-type": sample.mime }).end(sample.bytes);
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  for (const sample of samples) {
+    fs.writeFileSync(path.join(root, sample.name), sample.bytes);
+    const data = sample.bytes.toString("base64");
+    const attachments = new Map([["anexo", { ...sample, data }]]);
+    const url = "http://127.0.0.1:" + server.address().port + "/" + sample.name.split(".")[0];
+    for (const source of [sample.name, url, "@embed:anexo"]) {
+      const calls = [];
+      await sendRenderedTemplate({
+        async sendMessage(_to, media, options) { calls.push({ media, options }); },
+      }, "teste", "![](" + source + ")", paths, { embeddedAttachments: attachments });
+      assert.equal(calls.length, 1, source);
+      const { media, options } = calls[0];
+      assert.equal(media.mimetype, sample.mime, source);
+      assert.equal(media.data, data, source);
+      assert.equal(options.sendMediaAsDocument, false, source);
+      assert.equal(options.sendAudioAsVoice, sample.voice, source);
+      assert.equal(options.waitUntilMsgSent, true, source);
+    }
+  }
 });
 
 test("retry de OGG usa mídia nova e fallback para áudio comum após falha transitória de voz", async () => {

@@ -283,8 +283,8 @@ function fetchUrlBuffer(url, redirectCount = 0) {
   });
 }
 
-function shouldSendAsDocument(media) {
-  return !String(media.mimetype || "").startsWith("image/");
+function shouldSendAsDocument(mimetype) {
+  return !String(mimetype || "").startsWith("image/");
 }
 
 function createMessageMediaFromFile(filePath) {
@@ -328,12 +328,15 @@ function isOggSource(source, embeddedAttachments = new Map()) {
   }
 }
 
-function isOggAudioOnly(filePath) {
+function isOggAudioOnly(filePath, embeddedBytes) {
   if (path.extname(filePath).toLocaleLowerCase("pt-BR") !== ".ogg") {
     return false;
   }
 
-  const buffer = readFilePrefix(filePath, 256 * 1024);
+  const prefixLength = 256 * 1024;
+  const buffer = embeddedBytes
+    ? embeddedBytes.subarray(0, prefixLength)
+    : readFilePrefix(filePath, prefixLength);
 
   if (buffer.length < 4 || buffer.subarray(0, 4).toString("ascii") !== "OggS") {
     return false;
@@ -529,29 +532,27 @@ async function sendPlannedPart(client, chatId, part, paths, cursor, progressOpti
     : null;
   const filePath = embedded ? null : await resolveMediaPath(part.source, paths, cursor.downloadCache);
   const filename = embedded ? embedded.name : path.basename(filePath);
-  if (!embedded && isOggAudioOnly(filePath)) {
+  const createMedia = embedded
+    ? () => new MessageMedia(embedded.mime, embedded.data, embedded.name, embedded.bytes.length)
+    : () => createMessageMediaFromFile(filePath);
+  if (isOggAudioOnly(filePath ?? filename, embedded?.bytes)) {
     emitMediaProgress(progressOptions, { message: `Enviando áudio ${filename}.`, type: "current" });
-    await sendOggVoiceMessage(client, chatId, filePath, part, progressOptions);
+    await sendOggVoiceMessage(client, chatId, filename, createMedia, part, progressOptions);
     return;
   }
-  const media = embedded
-    ? new MessageMedia(embedded.mime, embedded.data, embedded.name, embedded.bytes.length)
-    : createMessageMediaFromFile(filePath);
   emitMediaProgress(progressOptions, { message: `Enviando anexo ${filename}.`, type: "current" });
-  const sendOptions = { sendMediaAsDocument: shouldSendAsDocument(media), waitUntilMsgSent: true };
+  const mimetype = embedded ? embedded.mime : inferMediaMimeType(filePath);
+  const sendOptions = { sendMediaAsDocument: shouldSendAsDocument(mimetype), waitUntilMsgSent: true };
   if (part.caption) sendOptions.caption = part.caption;
-  await sendMediaMessageWithRetry(client, chatId, () => embedded
-    ? new MessageMedia(embedded.mime, embedded.data, embedded.name, embedded.bytes.length)
-    : createMessageMediaFromFile(filePath), sendOptions, {
+  await sendMediaMessageWithRetry(client, chatId, createMedia, sendOptions, {
     label: filename,
     onProgress: progressOptions.onProgress,
   });
 }
 
-async function sendOggVoiceMessage(client, chatId, filePath, part, progressOptions = {}) {
+async function sendOggVoiceMessage(client, chatId, filename, createMedia, part, progressOptions = {}) {
   const caption = normalizeCaption(part.caption);
   const captionPosition = part[CAPTION_POSITION];
-  const filename = path.basename(filePath);
 
   if (caption && captionPosition === "before") {
     await sendTextMessageWithRetry(client, chatId, caption, progressOptions);
@@ -561,7 +562,7 @@ async function sendOggVoiceMessage(client, chatId, filePath, part, progressOptio
     await sendMediaMessageWithRetry(
       client,
       chatId,
-      () => createOggVoiceMedia(createMessageMediaFromFile(filePath)),
+      () => createOggVoiceMedia(createMedia()),
       {
         sendAudioAsVoice: true,
         sendMediaAsDocument: false,
@@ -581,7 +582,7 @@ async function sendOggVoiceMessage(client, chatId, filePath, part, progressOptio
     await sendMediaMessageWithRetry(
       client,
       chatId,
-      () => createMessageMediaFromFile(filePath),
+      createMedia,
       {
         sendAudioAsVoice: false,
         sendMediaAsDocument: false,
@@ -594,6 +595,7 @@ async function sendOggVoiceMessage(client, chatId, filePath, part, progressOptio
         previousError: voiceErr,
       },
     );
+    emitMediaProgress(progressOptions, { message: `Áudio ${filename} enviado como áudio comum.`, type: "info" });
   }
 
   if (caption && captionPosition === "after") {
