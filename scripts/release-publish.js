@@ -119,8 +119,10 @@ function prepareVersionCommit(version, options) {
   lock.version = version;
   lock.packages[""].version = version;
   fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`, "utf8");
-  run("git", ["add", "--", "package.json", "package-lock.json"]);
-  assertOnlyStaged(["package.json", "package-lock.json"]);
+  require("./sync-attributions").syncAttributions();
+  const versionFiles = ["package.json", "package-lock.json", "src/attributions.json"];
+  run("git", ["add", "--", ...versionFiles]);
+  assertOnlyStaged(versionFiles);
   run("git", ["commit", "-m", `chore: prepara release v${version}`]);
 }
 
