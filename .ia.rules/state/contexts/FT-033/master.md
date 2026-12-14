@@ -331,3 +331,15 @@ Passaram 26 testes distintos de integração do TODO, expressões, ícones e GUI
 ## Precedência e persistência da configuração
 
 O Worker entregou os dois pareceres e passou na validação de formato. A revisão Q8S registrou 8/10. O parecer de persistência descreveu corretamente o ensaio, mas atribuiu sua aceitação a uma verificação do mínimo global ausente em `saveEnvSettings`. O [parecer revisado](configuracao-524-533.md) registra a causa e o controle adicional da CLI. As linhas 524 e 533 ficam pendentes de correção no produto. Das 242 lacunas iniciais, 164 têm vínculo histórico, 44 têm pendência de código e 34 seguem sem mapa.
+
+## Título, avisos editoriais e configurações de campanha
+
+O Worker gravou os dois pareceres. A etapa de validação terminou em `WORKER_INCOMPLETE` após 662,649 s. O comando de formato saiu com código 2 por espaços no fim de seis linhas. O supervisor registrou Q8S 5/10, preservou as observações e corrigiu as conclusões que excediam o ensaio. O [controle adicional com recarga no navegador](titulo-537-543.md) sustenta as pendências das linhas 537 e 543. A API foi simulada e a reconciliação com o servidor real continua em aberto.
+
+| Linhas | Pendência comprovada |
+| --- | --- |
+| 602 | “Olá, Ana” gerou aviso que recomenda a variável de nome. “Olá, Equipe” e “Ana escreveu.” não geraram aviso. As duas interfaces oferecem seleção da ocorrência. Os manipuladores e a função de análise não registram a escolha de marcá-la como intencional para aquele conteúdo. |
+| 688 e 704 | Dois processos novos carregaram configurações opostas para alternância e aleatorização, ambas falsas no global e verdadeiras na sessão `amostra`. A CLI identificou a mesma sessão com os dois aliases. `--session` resolveu ambas como verdadeiras e `--sessao` resolveu ambas como falsas. O alias afeta os controles efetivos além da chave numérica do ensaio anterior. |
+| 728 | A verificação funcional do bundle em Chrome documentada nas linhas 569 e 575 impede o aceite integral da validação conjunta das barras, do editor e da distribuição. Os testes de ícones e de presença no HTML passaram. |
+
+Saldo das 242 lacunas iniciais: 164 vínculos históricos, 50 pendências de código e 28 sentenças sem mapa. A próxima unidade compara os controles do pacote nas linhas 590, 592 e 594.
