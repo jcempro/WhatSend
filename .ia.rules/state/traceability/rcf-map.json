@@ -1122,15 +1122,14 @@
     },
     {
       "artifacts": [
-        "scripts/build-offline-bundle.js",
         "src/gui.js"
       ],
       "commit": "",
-      "ft": "FT-032",
-      "id": "5463fd9fd020f75ce8744c3c",
+      "ft": "FT-035",
+      "id": "f11604c1b86bf2dce62238bd",
       "line": 300,
       "rcf": "RCF.md",
-      "sentenceSha256": "c6f937a261e792401db23c37b8d85c05f3c45beb90fb719eca4e8c8963d41c0d",
+      "sentenceSha256": "84b668669b6c22443a1d21f8f648da0b5b593e58ee3132655d4da929ca01898c",
       "state": "pending",
       "syncCommit": ""
     },
@@ -1651,15 +1650,14 @@
     },
     {
       "artifacts": [
-        ".github/workflows/release.yml",
-        "scripts/release-publish.js"
+        ".github/workflows/release.yml"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "d5ddeefd6aa4bc342ee4bbc7",
+      "ft": "FT-035",
+      "id": "cb3d349813b6fc354bbe6a31",
       "line": 390,
       "rcf": "RCF.md",
-      "sentenceSha256": "73da2c075e35bfc44ddc0a000aa6a3f6741b293e928b591bc638203db65f5a04",
+      "sentenceSha256": "2acd7c18ae324fd1d51e782f975f85d4a20408d8d3eb0e3dfbdf92ab3f9b64a2",
       "state": "pending",
       "syncCommit": ""
     },
@@ -3649,16 +3647,14 @@
     },
     {
       "artifacts": [
-        "src/campaign.js",
-        "src/media.js",
-        "test/rcf.test.js"
+        "src/campaign.js"
       ],
       "commit": "",
       "ft": "FT-032",
-      "id": "bd3bf940f5a4056ca52c7806",
+      "id": "b8e06e64858366ebb2fb821a",
       "line": 774,
       "rcf": "RCF.md",
-      "sentenceSha256": "0eab58023f13fd43ea70d86b51832fa01ee6f99ae19b3441111e60c8ebecb8a1",
+      "sentenceSha256": "5f461532a0e27f92adf71c2d5ba88ab8d6fddd9ea59c618378245385302a6b07",
       "state": "pending",
       "syncCommit": ""
     },
