@@ -19,4 +19,6 @@ fi
 
 ## Evidência sobre a tag
 
-Aguardando parecer.
+`gh release view` consulta a release. Se ela existe, o workflow edita a publicação e substitui os assets. Caso contrário, solicita sua criação com `--target` apontando para o SHA usado no build. Segundo a ajuda local do GitHub CLI, esse alvo orienta a criação automática de uma tag ausente. O workflow não compara o commit de uma tag existente com o SHA validado.
+
+A CLI auxiliar de publicação recusa tags preexistentes no seu preflight. O disparo manual do workflow não chama esse preflight. O `rev-parse HEAD` na finalização identifica o commit posterior de registro da release. A exigência da linha 390 permanece pendente no caminho de publicação manual. A revisão usou código local e ajuda do CLI, sem publicar ou alterar tags.

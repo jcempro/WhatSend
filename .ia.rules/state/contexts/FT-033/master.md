@@ -269,3 +269,19 @@ O LocalWorker leu a tabela da linha 362 em 370 s de execução total. Uma leitur
 Sete testes com cliente simulado passaram. As linhas 470 e 502 seguem abertas. É preciso distinguir o fluxo sequencial da alternância autorizada pela RN046 antes de atribuir os vínculos que tratam do avanço ao próximo telefone.
 
 Saldo das 242 lacunas originais: 134 vínculos históricos, 14 pendências de código e 94 sentenças sem mapa. A próxima unidade examina o tratamento da tag já existente na publicação prevista pela linha 390.
+
+## Publicação, reprodutibilidade e treze vínculos históricos
+
+O LocalWorker editou o [parecer da linha 390](publicacao-390.md), validou a formatação e não fez commit. O texto original contava 111 palavras e atribuía ao workflow duas consultas Git ausentes. Identificou corretamente a necessidade de comprovar o SHA. A revisão registrou Q8S 4/10 e corrigiu o parecer com base na ajuda local do GitHub CLI, no workflow completo e no preflight da CLI auxiliar. A conferência da tag no caminho manual ficou pendente.
+
+Na linha 402, duas chamadas ao construtor real `scripts/build-dist.js`, em uma cópia temporária sem dados operacionais, usaram a mesma entrada, versão `1.0.0`, canal `stable` e SHA sintético fixo. A segunda removeu um arquivo sentinela criado entre as execuções. As duas saídas tiveram 74 arquivos com os mesmos nomes. Apenas os bytes do manifesto `whatsend-version.json` e do ZIP diferiram. Os SHA-256 dos ZIPs foram `8ba35506eb0872d2fee0b10ae9f82b6208bc3f4b32c329dc905166db848a46bd` e `1b193d5e3b1c9561bfd26e9a8a275f541cd2a7b36add19b764f9e61d11b479c2`. Um controle independente com o gerador de metadados isolou a diferença em `generatedAt`: fixar o instante tornou os dois manifestos idênticos. Esse controle não comparou ZIPs com instante fixo. A linha 402 fica pendente de reprodutibilidade. Não houve instalação, publicação, teste de inicialização nem execução dos prechecks npm nesse ensaio.
+
+| Linhas | Evidência histórica e verificação |
+| --- | --- |
+| 470 e 502 | No fluxo sequencial, a campanha aguarda o envio completo antes do registro em CSV. `bea79ef` tornou a confirmação por item e a falha definitiva parte do envio que a campanha aguarda. `41258ba` acrescentou testes específicos de avanço e falha parcial. `bb753c7` integrou as postagens divididas à mesma sequência. A alternância da RN046 é uma opção distinta na entrada da campanha. |
+| 506 e 522 | `66b9c7d` implementou a normalização individual das postagens e as restrições de configuração no JSON central usado por `src/config.js`. |
+| 547, 553 e 557 | `944121e` acrescentou o aviso visível de desenvolvimento nos painéis de licença da GUI e do bundle, o contrato comum de cabeçalhos e a resolução dos aliases telefônicos no mapa de campos. O teste cobre CSV, leitura em disco e equivalência dos aliases na renderização. |
+| 706, 708 e 710 | `3ea50c4` introduziu a permutação de uma cópia dos modelos uma vez por campanha, compartilhada pelos fluxos sequencial e alternado. Com a opção desabilitada ou menos de dois modelos, o caminho retorna antes do sorteio. Os testes conferem a entrada intacta e a reutilização da ordem na execução alternada. |
+| 716, 722 e 724 | `35b8c91` introduziu o registro por provedor e aliases explícitos, os dois ícones específicos do cabeçalho e o grupo de quatro rádios separado da confirmação. Os testes conferiram o catálogo, as projeções dos controles e a exclusão dos controles executores no HTML offline. |
+
+Dezoito testes focais passaram. Saldo das 242 lacunas originais: 147 vínculos históricos, 16 pendências de código e 79 sentenças sem mapa. O próximo recorte examina a seleção dos arquivos de distribuição na linha 416.
