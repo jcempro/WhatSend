@@ -327,3 +327,7 @@ O job da linha 424 editou apenas o parecer, passou na validação de formato e n
 | 600 e 604 | O analisador detectou a saudação em texto simples após um trecho de código inline. Quando o mesmo trecho foi precedido por um emoji, deixou de detectar a saudação fora da área protegida. A ausência da ocorrência também elimina seu destaque e sua indicação textual. |
 
 Passaram 26 testes distintos de integração do TODO, expressões, ícones e GUI. As falhas no navegador foram confirmadas separadamente. Nenhuma atualização, campanha ou publicação foi executada. Saldo das 242 lacunas iniciais: 164 vínculos históricos, 42 pendências de código e 36 sentenças sem mapa. A próxima unidade confronta a resolução dos quatro escopos de configuração com a validação dos valores combinados.
+
+## Precedência e persistência da configuração
+
+O Worker entregou os dois pareceres e passou na validação de formato. A revisão Q8S registrou 8/10. O parecer de persistência descreveu corretamente o ensaio, mas atribuiu sua aceitação a uma verificação do mínimo global ausente em `saveEnvSettings`. O [parecer revisado](configuracao-524-533.md) registra a causa e o controle adicional da CLI. As linhas 524 e 533 ficam pendentes de correção no produto. Das 242 lacunas iniciais, 164 têm vínculo histórico, 44 têm pendência de código e 34 seguem sem mapa.

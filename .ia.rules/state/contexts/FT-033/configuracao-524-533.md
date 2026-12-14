@@ -12,8 +12,8 @@ O diff de `66b9c7d` introduziu a aplicação de valores de sessão na inicializa
 
 ## Parecer de precedência
 
-Pendente de revisão da linha 524.
+Para a chave `RECENT_CONVERSATION_MINUTES`, a inicialização com `--session` resolveu os quatro escopos na ordem prevista. Os valores foram 15 (default), 21 (global), 32 (sessão) e 43 (execução). O commit `66b9c7d` introduziu a aplicação de valores da sessão na inicialização. Um controle adicional usou dois processos novos, a mesma configuração global (21) e a mesma sessão `amostra` (32). O parser público da CLI selecionou `amostra` nos dois casos. Com `--session`, a configuração resolveu 32. Com o equivalente `--sessao`, resolveu 21. A linha 524 fica pendente porque a hierarquia falha nesse caminho aceito pela CLI.
 
 ## Parecer de persistência
 
-Pendente de revisão da linha 533.
+Com mínimo global 5000 e máximo global 10000, a API `saveEnvSettings` persistiu o máximo de sessão 5500. A diferença efetiva foi 500 e a regra exige pelo menos 1000. A mesma API rejeitou 5000 e 5500 quando ambos foram enviados juntos. O código valida as relações entre os valores recebidos antes de gravar a sessão. A linha 533 fica pendente porque essa validação precisa incluir os valores herdados.
