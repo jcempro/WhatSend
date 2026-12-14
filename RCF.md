@@ -303,7 +303,7 @@ Todos os controles interativos da GUI devem possuir hint visual centralizado por
 
 Configurações operacionais antes controladas por ENV podem ser ajustadas pela GUI nos escopos execução atual, global e sessão. Configurações por sessão devem ser persistidas em JSON local e carregadas automaticamente na próxima execução da sessão correspondente. [PENDENTE-CODIGO]
 
-O controle Atualizar da GUI DEVE usar o ícone Iconify qualificado `iconify:game-icons:upgrade`; o controle `Baixar versão offline` DEVE usar `iconify:streamline-sharp:download-box-1-solid`. Eles DEVEM permanecer funcional e visualmente distintos, sem reutilizar nuvem genérica. Atualizar abre painel visual com as quatro ações centralizadas no backend: atualizar somente `whatsapp-web.js`, todas as dependências, software oficial e reversão da última atualização. A GUI deve verificar de forma assíncrona, cancelável, com cache, timeout, retentativa limitada e estado independente, se há versão remota nova do aplicativo e de `whatsapp-web.js`; falha de consulta deve manter estado inconclusivo ou falha temporária, sem anunciar atualização. Quando houver atualização disponível, o ícone deve mudar de cor e pulsar somente por CSS, respeitando `prefers-reduced-motion`. A seleção e confirmação explícita são obrigatórias; as quatro ações são mutuamente exclusivas e DEVEM usar semântica acessível de rádio com aparência profissional de switch/seletor de aplicativo, claramente distinta do botão de ação `Confirmar atualização`; aparência NÃO PODE converter a escolha em seleção múltipla. O painel deve advertir incompatibilidades, indicar separadamente o estado de cada componente, exibir progresso/resultado no registro e não conter lógica de atualização. Hints dos controles do cabeçalho devem abrir abaixo deles para não serem cortados pela janela.
+O controle Atualizar da GUI DEVE usar o ícone Iconify qualificado `iconify:game-icons:upgrade`; o controle `Baixar versão offline` DEVE usar `iconify:streamline-sharp:download-box-1-solid`. Eles DEVEM permanecer funcional e visualmente distintos, sem reutilizar nuvem genérica. Atualizar abre painel visual com as quatro ações centralizadas no backend: atualizar somente `whatsapp-web.js`, todas as dependências, software oficial e reversão da última atualização. A GUI deve verificar de forma assíncrona, cancelável, com cache, timeout, retentativa limitada e estado independente, se há versão remota nova do aplicativo e de `whatsapp-web.js`; falha de consulta deve manter estado inconclusivo ou falha temporária, sem anunciar atualização. Quando houver atualização disponível, o ícone deve mudar de cor e pulsar somente por CSS, respeitando `prefers-reduced-motion`. A seleção e confirmação explícita são obrigatórias; as quatro ações são mutuamente exclusivas e DEVEM usar semântica acessível de rádio com aparência profissional de switch/seletor de aplicativo, claramente distinta do botão de ação `Confirmar atualização`; aparência NÃO PODE converter a escolha em seleção múltipla. O painel deve advertir incompatibilidades, indicar separadamente o estado de cada componente, exibir progresso/resultado no registro e não conter lógica de atualização. Hints dos controles do cabeçalho devem abrir abaixo deles para não serem cortados pela janela. [PENDENTE-CODIGO]
 
 Arquivos informados na GUI devem ser materializados temporariamente em área controlada pelo projeto ou sistema operacional, sem alterar `clientes.csv`, `texto.md` ou os modelos originais. [210977c]
 
@@ -347,7 +347,7 @@ O mecanismo de expressões deve oferecer as funções `$.round()`, `$.ceil()`, `
 
 ### RN027 - Atualização
 
-Devem existir scripts de atualização no root para Windows e macOS/Linux.
+Devem existir scripts de atualização no root para Windows e macOS/Linux. [3afd410]
 
 O backend deve centralizar quatro ações: atualizar somente `whatsapp-web.js`; atualizar todas as dependências, incluindo esse motor; atualizar o software pela origem oficial e sincronizar as dependências declaradas pelo novo `package.json`; e reverter a última atualização válida. GUI e CLI devem apenas selecionar a ação, exigir confirmação explícita e exibir estado, progresso, resultado, erro relevante e recuperação sucinta.
 
@@ -361,11 +361,11 @@ Após uma atualização ou reversão concluída que altere código ou dependênc
 
 Falha da atualização deve permanecer apresentada como falha mesmo quando a restauração automática tiver sucesso. Falha ao reiniciar deve ser resultado secundário distinto, não pode apagar nem reclassificar o resultado da atualização ou reversão e deve informar recuperação acionável. Quando uma falha exigir restauração de código ou dependências já carregados, o servidor pode reiniciar apenas depois de o rollback atingir estado terminal persistido. Nenhuma instância deve anunciar conclusão antes de todas as validações mandatórias terminarem.
 
-A atualização não deve depender da existência de `git` nem de diretório local `./.git`.
+A atualização não deve depender da existência de `git` nem de diretório local `./.git`. [df97388]
 
-O atualizador deve consultar `https://github.com/JeanCarloEM/WhatSend` por APIs oficiais do GitHub, priorizando a Release marcada como Latest. Quando a Release possuir asset distribuível `WhatSend-v<versão>[-<canal>].zip`, esse ZIP deve ser preferido ao tarball de código-fonte da release. Somente quando não houver Release válida publicada deve usar a branch `main`.
+O atualizador deve consultar `https://github.com/JeanCarloEM/WhatSend` por APIs oficiais do GitHub, priorizando a Release marcada como Latest. Quando a Release possuir asset distribuível `WhatSend-v<versão>[-<canal>].zip`, esse ZIP deve ser preferido ao tarball de código-fonte da release. Somente quando não houver Release válida publicada deve usar a branch `main`. [9d19ae2]
 
-Antes de baixar qualquer pacote, o atualizador deve identificar a versão remota por metadados leves da API do GitHub. Para Release, o identificador deve usar o `tag_name` e o commit SHA associado ao tag ou ao `target_commitish` quando este já for um SHA completo. Para `main`, o identificador deve usar o commit SHA retornado pela API da branch.
+Antes de baixar qualquer pacote, o atualizador deve identificar a versão remota por metadados leves da API do GitHub. Para Release, o identificador deve usar o `tag_name` e o commit SHA associado ao tag ou ao `target_commitish` quando este já for um SHA completo. Para `main`, o identificador deve usar o commit SHA retornado pela API da branch. [74eca82]
 
 O atualizador deve manter no root o arquivo `whatsend-version.json`, contendo o repositório, tipo de origem, versão, canal, tag quando aplicável, commit SHA, nome do artefato, `versionId` determinístico e datas relevantes. Esse arquivo é operacional, pequeno, deve ser gerado pelo build distribuível e serve para comparar a instalação local com a versão remota sem depender de Git nem baixar o pacote completo.
 
@@ -375,17 +375,17 @@ Quando o arquivo de versão não existir, estiver inválido ou não corresponder
 
 Arquivos operacionais locais devem ser preservados durante a atualização, incluindo `clientes.csv`, `texto.md`, `.env`, logs, sessões do WhatsApp, runtime local e `node_modules`.
 
-Depois de atualizar os arquivos do projeto, o atualizador deve sincronizar dependências npm e revalidar navegador compatível.
+Depois de atualizar os arquivos do projeto, o atualizador deve sincronizar dependências npm e revalidar navegador compatível. [df97388]
 
 ### RN028 - Integração Contínua
 
-Quando o projeto estiver hospedado no GitHub, deve existir workflow de CI para push e pull request.
+Quando o projeto estiver hospedado no GitHub, deve existir workflow de CI para push e pull request. [d19a14c]
 
-Todos os jobs do workflow devem possuir `timeout-minutes` explícito de no máximo 5 minutos.
+Todos os jobs do workflow devem possuir `timeout-minutes` explícito de no máximo 5 minutos. [d19a14c]
 
 O workflow de CI deve executar testes, checagem RCF com fixtures, geração de `./dist`, validação do `./dist` e publicação do diretório `dist/` como artefato da execução.
 
-Deve existir workflow de Release com disparo manual por `workflow_dispatch`, usando campos explícitos para versão, canal e confirmação de publicação oficial. Esse fluxo deve permitir execução integral pela interface web do GitHub, sem prompts interativos.
+Deve existir workflow de Release com disparo manual por `workflow_dispatch`, usando campos explícitos para versão, canal e confirmação de publicação oficial. Esse fluxo deve permitir execução integral pela interface web do GitHub, sem prompts interativos. [9d19ae2]
 
 O workflow de Release deve usar a mesma lógica de versionamento do `build:dist`, criar automaticamente a tag `v<versão>[-<canal>]`, criar ou atualizar a Release correspondente, anexar o ZIP distribuível e `whatsend-version.json`, e marcar a Release como Latest por mecanismo oficial do GitHub. Como Releases marcadas como prerelease não são elegíveis a Latest no fluxo esperado, canais como `beta` e `alpha` devem ser representados no nome/tag/canal, sem marcar a publicação GitHub como prerelease. A execução oficial deve partir de `dev`, publicar a tag no commit validado e, depois da publicação, registrar `release: v<versão>` e convergir `dev` para `main` por fast-forward; qualquer divergência bloqueia a conclusão.
 

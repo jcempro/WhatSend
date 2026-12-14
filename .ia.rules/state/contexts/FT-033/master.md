@@ -194,3 +194,21 @@ Na linha 302, `66b9c7d` introduziu initializeHints e o painel details recolhido.
 Na linha 304, `66b9c7d` introduziu os três escopos da GUI, a persistência JSON e o carregamento inicial em main.js. O teste existente de escopos passou. Um controle isolado com a mesma sessão fictícia confirmou que parseExecutionOptions aceita --sessao, mas applyStartupEnvSettings só carregou o valor salvo com --session. A correção pertence à FT-032.
 
 Saldo das 242 lacunas iniciais: 95 com implementação histórica identificada, 5 com pendência de código e 142 sem mapa. O lote seguinte trata apenas da linha 306. O worker recebe uma seleção própria e registra a análise em prosa com caminhos relativos, sem transcrever listas de identificadores.
+
+## Painel de atualização, scripts e CI
+
+O job `ea5dd849-3ad7-42cb-ac2b-ebc1e49da545` terminou em WORKER_INCOMPLETE após 1.500,340 segundos. No passo 29, quatro ações seguidas repetiram evidência sem produzir o parecer. O último evento de compactação reduziu o contexto de 17.789 para 14.243 tokens numa janela de 24.576. A telemetria registrou 27 threads, 10.302.586.880 bytes de RAM disponíveis e 3.279 MiB de GPU livres. O Git determinístico e a conferência física coincidiram: dev 18 commits à frente de origin/dev, mudanças herdadas no lock, .trunk e .vscode, nenhum parecer nem commit do job. Q8S 0/10, revisão 1, pela ausência de entrega aproveitável. A seleção de 474 linhas ficou preservada no commit 4973cde.
+
+Na linha 306, o painel oferece quatro rádios, confirmação explícita e ícones distintos (`35b8c91`). A consulta de versões em `695236f` separa componentes, limita tentativas e admite cancelamento e cache. Três testes locais de versão, cache e falha por componente passaram com transporte substituído. Quando ambas as consultas falharam no controle adicional, os componentes ficaram em falha_temporaria, mas o resumo declarou atualizada. O runtime de hints colocado em `9e65e0f` escolhe a posição conforme o espaço livre. Em prova com a função atual, o mesmo controle de cabeçalho recebeu o hint abaixo a 8 px do topo e acima a 56 px. O RCF pede abertura abaixo do cabeçalho. A linha 306 ficou com pendência de código.
+
+| Linhas | Commit e comprovação |
+| --- | --- |
+| 350 | `f4d10fc` adicionou atualizar.bat, atualizar.cmd e atualizar.sh à raiz. |
+| 364, 378 | `3d7fe0b` substituiu git pull por obtenção via HTTP, extração e cópia pelo backend. Depois da cópia, executa npm install e verifica o navegador. Os inicializadores atuais encaminham a ação ao backend. |
+| 366, 368 | `eaba1f6` acrescentou preferência pelo ZIP distribuível da Release Latest. `53b53d5` resolveu o SHA a partir do tag ou de target_commitish completo e passou a consultar a branch main em ausência de release válida. Seis testes locais cobriram seleção de origem e metadados, incluindo SHA completo, fallback e comparação de versões. |
+| 382, 384 | `45fd9b9` introduziu o workflow de CI para push e pull request com limite de cinco minutos. O único job da CI atual mantém esse limite. |
+| 388 | `eaba1f6` introduziu workflow_dispatch com versão, canal e confirmação explícita, usando os inputs da interface web. |
+
+Na revisão posterior do atualizador, confrontar a ordem entre a gravação dos metadados e a verificação do navegador (linha 374), os efeitos locais antes de detectar versão idêntica (linha 372) e a preservação das listas e modelos locais (linha 376). Permanecem sem assinatura. Este exame não executou atualização, instalação, publicação nem download.
+
+Saldo: 103 vínculos históricos, 6 pendências de código e 133 sentenças sem mapa. O novo recorte da linha 352 tem 75 linhas, 2.249 bytes em LF e uma única questão sobre a CLI. A evidência e o campo de resposta ficam no mesmo arquivo para dispensar a recuperação repetida do contexto. A consulta de memória do modo de escrita veio sem resumo.
