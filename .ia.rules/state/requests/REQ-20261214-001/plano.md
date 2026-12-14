@@ -41,3 +41,9 @@ A suíte Windows passou em 200/200 com o OGG do pedido. No Linux foram 199 aprov
 | #6 | Download vizinho a Desligar exercitado no Chrome, HTML igual nas três origens (GitHub, ZIP e GUI instalada), upgrade e repetição conferidos. |
 
 O LocalWorker aceitou o diagnóstico somente leitura sob o job `ddbacbd6-88a0-4a42-a80d-13f0ac559141`. Durante a publicação o provedor continuava indicando fila sem execução; os resultados de envio e de release acima vêm dos ensaios diretos.
+
+## Adendo do desenvolvedor — issue #7 e encerramento
+
+O desenvolvedor incluiu a issue #7, pediu análise, norma, implementação e fechamento das issues e informou falhas em mais de uma operação de interface após o ensaio de mídia. A fonte está em issue-7.json, com a captura original referenciada no corpo. SHA-256 da captura: 8a7712321ad9d14264f01e2912b3217677b941b7576979f9c7f6d72aa4d48abc.
+
+A FT-036 equaliza RN039/RN052 no RCF e a FT-037 implementa o contrato. A FT-032 recebe a correção da reavaliação de ocupação das issues #4/#5. Na imagem os campos da primeira faixa são filtros de coluna e os registros abaixo estão vazios. Preservar a filtragem, distinguir a entrada de dados e os filtros e manter o erro de dado obrigatório. Exercitar Tab, Shift+Tab, todas as inserções da barra projetada, parâmetros do editor e o ciclo de CSV, pacote e persistência. Revalidar a liberação após término externo de uma campanha, a gestão de sessões na GUI e a integração antes de publicar a próxima versão e fechar as issues comprovadas.

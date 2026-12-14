@@ -1,0 +1,4 @@
+FT-037|nome=Restaurar edição e navegação do bundle offline|tipo=implementacao_codigo|prioridade=alta|status=planejada
+origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json;vinculo=FT-036,FT-032
+objetivo=Corrigir a edição por teclado, ações de composição e integração do HTML com o executor.
+etapas=1/3 Corrigir os controles identificados. 2/3 Exercitar funções do HTML distribuído em Chrome. 3/3 Integrar estado da GUI e publicar release.
