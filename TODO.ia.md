@@ -64,7 +64,7 @@ TO-DOs integralmente concluídas DEVEM ser removidas, mantendo o arquivo limpo.
 
 Este marcador encerra a seção de governança e inicia exclusivamente as TO-DOs operacionais. Todo item de topo abaixo dele está sujeito integralmente ao RCF acima.
 
-⏳ Implementar `${remetente}` conforme RCF, com suporte funcional condicional no modo Node e preview semanticamente representativo
+✅ Implementar `${remetente}` conforme RCF, com suporte funcional condicional no modo Node e preview semanticamente representativo
   - Antes de implementar, DEVE-SE inspecionar o estado real, RCFs, arquitetura, contratos, UI, editor, preview e mecanismos existentes. É PROIBIDO presumir APIs, eventos, componentes, fluxos ou semânticas não comprovados, criar lógica paralela ou divergir da definição normativa já existente.
 
   - ## Semântica e substituição
@@ -204,3 +204,10 @@ Este marcador encerra a seção de governança e inicia exclusivamente as TO-DOs
   - [ ] **`evidencia7.png` — Hover da toolbar:** refatorar os estados visuais dos botões, corrigindo especialmente o contraste inadequado entre fundo verde-escuro e ícones igualmente escuros. Harmonizar fundo, ícone, bordas e transições para garantir feedback inequívoco, agradável e elegante; preservar consistência entre estados normal, hover, foco, ativo e desabilitado, sem prejudicar a acessibilidade.
   - [ ] **Preservação:** manter identidade visual, paleta, iconografia, layout, responsividade, funcionalidades e contratos existentes. Reutilizar estilos/componentes compartilhados quando aplicável; evitar duplicações, mudanças estruturais, soluções paliativas e regressões entre as duas versões.
   - [ ] **Validação bloqueante:** testar texto com/sem seleção, edição e formatação; verificar os dois botões e suas ações reais em ambas as versões; inspecionar contraste e feedback visual em todos os estados pertinentes. **TODOS os requisitos DEVEM ser atendidos cumulativamente**; cumprimento parcial, correção apenas estética ou validação presumida NÃO constituem conclusão.
+  - 📜 RN052 registrada pela FT-031. Implementação da FT-032 e verificação visual pendentes.
+
+- [x] Integrar as cinco issues abertas de WhatSend ao TODO visual e aos contratos da FT-030
+  - 📜 A FT-031 registrou os critérios na RN052. A validação global está bloqueada pelo mapa histórico. O desenvolvedor autorizou a FT-032 após a aprovação do verificador global.
+  - O plano, as evidências e a ordem de dependências estão em `.ia.rules/state/contexts/REQ-20261213-001/master.md`. Os critérios originais constam de `.ia.rules/state/requests/REQ-20261213-001/issues.json`.
+
+⏳ Recuperar a rastreabilidade histórica do RCF e validar o mapa global · FT-033/request.md · FT-033

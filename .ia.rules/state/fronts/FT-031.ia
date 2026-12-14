@@ -1,0 +1,8 @@
+FT-031|nome=Equalizar contratos das issues #1 a #5 e TODO visual|tipo=implementacao_normativa|escopo=Negocio|prioridade=alta|status=norma_registrada_validacao_global_pendente
+origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-032,FT-030
+objetivo=Fixar lacunas normativas de apresentação de mídias, integridade de envio, falha de pré-validação, sessões disponíveis, interoperabilidade, editor e segurança das dependências.
+etapas=1. Inventário e classificação [concluída]; 2. RCF e rastreabilidade da RN052 [concluída]; 3. Validar globalmente [bloqueada na linha de base].
+resultado=Sete critérios da RN052 com marcadores de código pendente e mapa da FT-032 conferido contra as linhas, IDs, hashes e fontes correspondentes.
+validacao=21/21 testes focais; 169/170 na suíte com loopback, mesma falha do teste de release da base b852836. O verificador global da base já acusava RCF.md:27; a cobertura histórica ausente alcança 242 de 256 sentenças materiais anteriores à RN052.
+proximo_ponto_executavel=Concluir FT-033 e repetir o verificador global. A implementação da FT-032 já tem autorização condicionada a esse resultado.
+contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md

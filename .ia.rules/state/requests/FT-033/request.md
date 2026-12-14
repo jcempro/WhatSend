@@ -1,0 +1,1 @@
+Contexto do pedido: regularizar a rastreabilidade histórica em FT própria e iniciar a FT-032 depois da aprovação do verificador global. Resposta do desenvolvedor: atualize a governança antes de continuar. Autorizo.
