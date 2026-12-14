@@ -1107,6 +1107,64 @@
     },
     {
       "artifacts": [
+        "scripts/sync-gui-icons.js",
+        "src/gui-icons.js",
+        "src/gui.js"
+      ],
+      "commit": "35b8c913ed46ed8a231f7643b84fa462e5ed2471",
+      "ft": "FT-033",
+      "id": "8c978ac02cea1876ceb77913",
+      "line": 298,
+      "rcf": "RCF.md",
+      "sentenceSha256": "3ecc83a967c12a4588ef15727f241a43706bcec16b1bc54311348383a394477d",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/build-offline-bundle.js",
+        "src/gui.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "5463fd9fd020f75ce8744c3c",
+      "line": 300,
+      "rcf": "RCF.md",
+      "sentenceSha256": "c6f937a261e792401db23c37b8d85c05f3c45beb90fb719eca4e8c8963d41c0d",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui-hints.js",
+        "src/gui.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "bc5f0e296a9886f732ee179f",
+      "line": 302,
+      "rcf": "RCF.md",
+      "sentenceSha256": "1c565b45f54375d38beee6b6a8486c6cd94a75114a8694aca11569867100e12d",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js",
+        "src/cli.js",
+        "src/env-settings.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "e4ede6dc7dd9f5279374e691",
+      "line": 304,
+      "rcf": "RCF.md",
+      "sentenceSha256": "2d84f4cace6924808c63515fb4f970a29c12e51957ec8100bb7aed27d895dcdf",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/gui.js"
       ],
       "commit": "7512e740353f000e1fbe756b1226934b9210977c",

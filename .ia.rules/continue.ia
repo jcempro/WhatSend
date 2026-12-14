@@ -73,6 +73,6 @@ origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
 autorizacao=humana; governança atualizada para v0.1.20 e confirmada por update:agents -- --check.
 objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
 etapas=1. Inventariar por regra; 2. Confrontar histórico do produto, implementação e testes por lote; 3. Sincronizar assinaturas com evidência; 4. Validar o mapa global e retomar a FT-032.
-resultado=Das 242 lacunas iniciais, 94 têm vínculo material histórico, 2 têm pendência de código (linhas 192 e 196, FT-032) e 146 seguem sem mapa. Os aliases npm de checagem do produto divergem da implementação histórica.
+resultado=Das 242 lacunas iniciais, 95 têm vínculo material histórico, 5 têm pendência de código (linhas 192, 196, 300, 302 e 304, FT-032) e 142 seguem sem mapa. Os aliases npm de checagem do produto divergem da implementação histórica.
 contexto=.ia.rules/state/contexts/FT-033/master.md
-proximo_ponto_executavel=Revisar as linhas 298 e 300 sobre o registro de ícones e a entrega do editor offline. Distinguir implementação, validação no backend e confirmação da transferência pelo cliente. Prosseguir com as demais sentenças históricas até a aprovação global antes da FT-032.
+proximo_ponto_executavel=Revisar a linha 306 sobre o painel de atualização e a consulta de versões. Confrontar os critérios de interface e backend com as fontes disponíveis antes de atribuir compromisso histórico. Prosseguir até a aprovação global antes da FT-032.

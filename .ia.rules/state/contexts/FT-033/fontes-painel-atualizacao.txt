@@ -1,0 +1,474 @@
+# FT-033 — painel de atualização
+
+306 O controle Atualizar da GUI DEVE usar o ícone Iconify qualificado `iconify:game-icons:upgrade`; o controle `Baixar versão offline` DEVE usar `iconify:streamline-sharp:download-box-1-solid`. Eles DEVEM permanecer funcional e visualmente distintos, sem reutilizar nuvem genérica. Atualizar abre painel visual com as quatro ações centralizadas no backend: atualizar somente `whatsapp-web.js`, todas as dependências, software oficial e reversão da última atualização. A GUI deve verificar de forma assíncrona, cancelável, com cache, timeout, retentativa limitada e estado independente, se há versão remota nova do aplicativo e de `whatsapp-web.js`; falha de consulta deve manter estado inconclusivo ou falha temporária, sem anunciar atualização. Quando houver atualização disponível, o ícone deve mudar de cor e pulsar somente por CSS, respeitando `prefers-reduced-motion`. A seleção e confirmação explícita são obrigatórias; as quatro ações são mutuamente exclusivas e DEVEM usar semântica acessível de rádio com aparência profissional de switch/seletor de aplicativo, claramente distinta do botão de ação `Confirmar atualização`; aparência NÃO PODE converter a escolha em seleção múltipla. O painel deve advertir incompatibilidades, indicar separadamente o estado de cada componente, exibir progresso/resultado no registro e não conter lógica de atualização. Hints dos controles do cabeçalho devem abrir abaixo deles para não serem cortados pela janela.
+
+Excertos históricos do produto em 35b8c91 e 695236f. e912005 permite conferir o comportamento da versão local; as linhas desse snapshot não datam sua introdução.
+
+## 35b8c91 src/gui.js 2995–3018
+2995
+2996     .icon-button.update-available {
+2997       background: #b54708;
+2998       box-shadow: 0 0 0 3px rgba(181, 71, 8, 0.12);
+2999     }
+3000
+3001     .icon-button.update-available .wa-icon {
+3002       animation: update-pulse 1.8s ease-in-out infinite;
+3003     }
+3004
+3005     @keyframes update-pulse {
+3006       0%, 100% { transform: scale(1); }
+3007       50% { transform: scale(1.12); }
+3008     }
+3009
+3010     @media (prefers-reduced-motion: reduce) {
+3011       .icon-button.update-available .wa-icon,
+3012       .top-progress.active .top-progress-bar::after {
+3013         animation: none;
+3014       }
+3015     }
+3016
+3017     .danger-button {
+3018       background: var(--danger);
+
+## 35b8c91 src/gui.js 3423–3427
+3423         <div class="status-pill" id="statusPill">Aguardando</div>
+3424         <button id="saveOfflineButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("iconify:streamline-sharp:download-box-1-solid")}</button>
+3425         <button id="updateButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.update)}" aria-label="Atualizar">${renderGuiIcon("iconify:game-icons:upgrade")}</button>
+3426         <button id="settingsButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.settings)}" aria-label="Configurações">${renderGuiIcon("fontawesome:solid:gear")}</button>
+3427         <button id="shutdownButton" class="icon-button shutdown-button" type="button" data-hint="${escapeHtml(GUI_HINTS.shutdown)}" aria-label="Desligar">${renderGuiIcon("fontawesome:solid:power-off")}</button>
+
+## 35b8c91 src/gui.js 3638–3658
+3638     </div>
+3639   </div>
+3640
+3641   <div id="updateOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+3642     <div class="modal-dialog">
+3643       <h2 id="updateTitle">Atualizar</h2>
+3644       <p>Atualizações de software ou dependências podem introduzir incompatibilidades e quebrar um ambiente estável.</p>
+3645       <div id="updateStatusList" class="update-status-list" aria-live="polite"></div>
+3646       <div class="update-options" id="updateOptions" role="radiogroup" aria-label="Operação de atualização">
+3647         <label class="update-option" data-update-action="whatsapp-web.js"><input type="radio" name="updateAction" value="whatsapp-web.js"><span class="update-switch" aria-hidden="true"></span><span class="update-option-copy"><strong>Atualizar whatsapp-web.js</strong><small>Somente o motor crítico.</small></span></label>
+3648         <label class="update-option" data-update-action="dependencies"><input type="radio" name="updateAction" value="dependencies"><span class="update-switch" aria-hidden="true"></span><span class="update-option-copy"><strong>Atualizar dependências</strong><small>Inclui whatsapp-web.js.</small></span></label>
+3649         <label class="update-option" data-update-action="software"><input type="radio" name="updateAction" value="software"><span class="update-switch" aria-hidden="true"></span><span class="update-option-copy"><strong>Atualizar software</strong><small>Repositório oficial e sincronização.</small></span></label>
+3650         <label class="update-option" data-update-action="revert"><input type="radio" name="updateAction" value="revert"><span class="update-switch" aria-hidden="true"></span><span class="update-option-copy"><strong>Reverter atualização</strong><small>Restaura a última atualização válida.</small></span></label>
+3651       </div>
+3652       <div id="updateWarning" class="hint">Selecione uma operação. A confirmação explícita inicia o processo.</div>
+3653       <div class="modal-actions">
+3654         <button id="updateCancel" class="secondary-button" type="button">Cancelar</button>
+3655         <button id="updateConfirm" type="button" disabled>Confirmar atualização</button>
+3656       </div>
+3657     </div>
+3658   </div>
+
+## 35b8c91 src/gui.js 5407–5446
+5407     function renderUpdateCheck(updateCheck) {
+5408       const components = updateCheck.components || {};
+5409       const available = Object.values(components).some((component) => component.updateAvailable);
+5410       updateButton.classList.toggle("update-available", available);
+5411       updateButton.setAttribute("aria-label", available ? "Atualização disponível" : "Atualizar");
+5412       updateButton.setAttribute("data-hint", available ? "Há atualização disponível." : "${escapeHtml(GUI_HINTS.update)}");
+5413
+5414       if (!updateStatusList) return;
+5415       updateStatusList.innerHTML = "";
+5416       [["app", "Aplicativo"], ["whatsappWebJs", "whatsapp-web.js"]].forEach(([key, label]) => {
+5417         const component = components[key] || { status: updateCheck.inFlight ? "verificando" : "desconhecido" };
+5418         const item = document.createElement("div");
+5419         item.className = "update-status-item" + (component.updateAvailable ? " available" : "");
+5420         const text = document.createElement("div");
+5421         const version = component.latestVersion ? " " + (component.currentVersion || "?") + " → " + component.latestVersion : "";
+5422         text.textContent = label + version;
+5423         const badge = document.createElement("span");
+5424         badge.className = "update-status-badge";
+5425         badge.textContent = updateStatusLabel(component.status);
+5426         item.append(text, badge);
+5427         updateStatusList.append(item);
+5428       });
+5429     }
+5430
+5431     function updateStatusLabel(status) {
+5432       const labels = {
+5433         atualizado: "atualizado",
+5434         atualizacao_disponivel: "disponível",
+5435         consulta_inconclusiva: "inconclusivo",
+5436         desconhecido: "desconhecido",
+5437         falha_temporaria: "falha temporária",
+5438         verificando: "verificando",
+5439       };
+5440       return labels[status] || "indisponível";
+5441     }
+5442
+5443     function renderTopProgress(state) {
+5444       const progress = state.progress || {};
+5445       const active = Boolean(progress && progress.active);
+5446       const percent = Number.isFinite(Number(progress.percent))
+
+## 35b8c91 src/gui.js 5576–5595
+5576     async function refreshUpdateCheck(force) {
+5577       await getJson("/api/updates/check" + (force ? "?force=1" : ""));
+5578       startStatusPolling();
+5579     }
+5580
+5581     async function loadTemplateModels() {
+5582       const data = await getJson("/api/templates");
+5583       templateModels = data.templates || [];
+5584       renderTemplateModelsMenu();
+5585     }
+5586
+5587     function renderTemplateModelsMenu() {
+5588       templateModelsMenu.innerHTML = "";
+5589       const none = document.createElement("button");
+5590       none.type = "button";
+5591       none.setAttribute("role", "menuitem");
+5592       none.textContent = "Nenhum modelo selecionado";
+5593       none.addEventListener("click", () => {
+5594       selectedTemplatePath = "";
+5595       closeTemplateModelsMenu();
+
+## 35b8c91 src/gui.js 5948–5987
+5948     });
+5949
+5950     updateButton.addEventListener("click", () => {
+5951       updateOverlay.classList.add("visible");
+5952       refreshUpdateCheck(true).catch((err) => showMessage(err.message, "error"));
+5953     });
+5954     updateOptions.addEventListener("change", (event) => {
+5955       const input = event.target.closest('input[name="updateAction"]');
+5956       if (!input) return;
+5957       selectedUpdateAction = input.value || "";
+5958       updateConfirm.disabled = !selectedUpdateAction;
+5959       updateOptions.querySelectorAll("[data-update-action]").forEach((item) => item.classList.toggle("selected", item.contains(input)));
+5960       updateWarning.textContent = selectedUpdateAction === "revert"
+5961         ? "A reversão restaura software, dependências e metadados da última atualização válida."
+5962         : "A confirmação explícita inicia a atualização e o progresso será registrado.";
+5963     });
+5964     updateCancel.addEventListener("click", closeUpdatePanel);
+5965     updateOverlay.addEventListener("click", (event) => { if (event.target === updateOverlay) closeUpdatePanel(); });
+5966     updateConfirm.addEventListener("click", async () => {
+5967       if (!selectedUpdateAction) return;
+5968       try {
+5969         updateConfirm.disabled = true;
+5970         await postJson("/api/update", { action: selectedUpdateAction, confirmed: true });
+5971         closeUpdatePanel();
+5972         showMessage("Atualização iniciada. O progresso será mostrado no registro.", "warning");
+5973         startStatusPolling();
+5974       } catch (err) {
+5975         updateConfirm.disabled = false;
+5976         showMessage(err.message, "error");
+5977       }
+5978     });
+5979
+5980     settingsCancel.addEventListener("click", closeSettingsPanel);
+5981     settingsSave.addEventListener("click", () => {
+5982       saveSettingsPanel().catch((err) => showMessage(err.message, "error"));
+5983     });
+5984     document.querySelectorAll('input[name="settingsScope"]').forEach((input) => {
+5985       input.addEventListener("change", renderSettingsPanel);
+5986     });
+5987
+
+## 695236f src/update-check.js 26–91
+  26 });
+  27
+  28 const DEFAULT_UPDATE_CHECK_POLICY = Object.freeze({
+  29   cacheTtlMs: 30 * 60 * 1000,
+  30   globalTimeoutMs: 15000,
+  31   maxRetries: 1,
+  32   retryBaseDelayMs: 350,
+  33   timeoutMs: 5000,
+  34 });
+  35
+  36 function createUpdateCheckState(policy = {}) {
+  37   const effective = normalizeUpdatePolicy(policy);
+  38   return {
+  39     cache: null,
+  40     checkedAt: "",
+  41     components: emptyComponents(),
+  42     inFlight: null,
+  43     policy: effective,
+  44     requestSeq: 0,
+  45     status: "desconhecido",
+  46   };
+  47 }
+  48
+  49 function checkUpdates(state, options = {}) {
+  50   const target = state || createUpdateCheckState();
+  51   const now = options.now || Date.now();
+  52
+  53   if (!options.force && target.cache && now - target.cache.at < target.policy.cacheTtlMs) {
+  54     return target.cache.result;
+  55   }
+  56
+  57   if (target.inFlight) {
+  58     return target.inFlight.promise;
+  59   }
+  60
+  61   const requestId = `upd-${++target.requestSeq}`;
+  62   const controller = new AbortController();
+  63   const timer = setTimeout(() => controller.abort(), target.policy.globalTimeoutMs);
+  64   const promise = runUpdateCheck(target, {
+  65     ...options,
+  66     now,
+  67     requestId,
+  68     signal: controller.signal,
+  69   }).finally(() => {
+  70     clearTimeout(timer);
+  71     if (target.inFlight && target.inFlight.requestId === requestId) {
+  72       target.inFlight = null;
+  73     }
+  74   });
+  75
+  76   target.inFlight = {
+  77     cancel: () => controller.abort(),
+  78     promise,
+  79     requestId,
+  80   };
+  81   target.status = "verificando";
+  82   return promise;
+  83 }
+  84
+  85 function cancelUpdateCheck(state) {
+  86   if (state && state.inFlight && typeof state.inFlight.cancel === "function") {
+  87     state.inFlight.cancel();
+  88     return true;
+  89   }
+  90   return false;
+  91 }
+
+## 695236f src/update-check.js 93–131
+  93 async function runUpdateCheck(state, options) {
+  94   const startedAt = new Date(options.now).toISOString();
+  95   const diagnostics = [];
+  96   const components = {};
+  97
+  98   const tasks = [
+  99     ["app", checkAppUpdate],
+ 100     ["whatsappWebJs", checkWhatsappWebJsUpdate],
+ 101   ];
+ 102
+ 103   for (const [key, checker] of tasks) {
+ 104     try {
+ 105       components[key] = await checker({ ...options, diagnostics });
+ 106     } catch (error) {
+ 107       components[key] = componentState("falha_temporaria", {
+ 108         error: safeMessage(error),
+ 109         label: UPDATE_COMPONENTS[key].label,
+ 110       });
+ 111       diagnostics.push(`${key}: ${safeMessage(error)}`);
+ 112     }
+ 113   }
+ 114
+ 115   const available = Object.values(components).some((component) => component.updateAvailable);
+ 116   const result = {
+ 117     checkedAt: startedAt,
+ 118     components,
+ 119     diagnostics: diagnostics.slice(-4),
+ 120     ok: true,
+ 121     status: available ? "atualizacao_disponivel" : "atualizada",
+ 122     updateAvailable: available,
+ 123   };
+ 124
+ 125   state.cache = { at: options.now, result };
+ 126   state.checkedAt = startedAt;
+ 127   state.components = components;
+ 128   state.status = result.status;
+ 129   return result;
+ 130 }
+ 131
+
+## 695236f src/update-check.js 234–255
+ 234 async function withRetry(operation, options = {}) {
+ 235   const maxRetries = Number.isInteger(options.maxRetries)
+ 236     ? options.maxRetries
+ 237     : normalizeUpdatePolicy(options.policy || {}).maxRetries;
+ 238   let lastError;
+ 239
+ 240   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+ 241     if (options.signal && options.signal.aborted) {
+ 242       throw new Error("consulta_cancelada");
+ 243     }
+ 244     try {
+ 245       return await operation();
+ 246     } catch (error) {
+ 247       lastError = error;
+ 248       if (attempt >= maxRetries) break;
+ 249       await delay(backoffDelay(attempt, options), options.signal);
+ 250     }
+ 251   }
+ 252
+ 253   throw lastError;
+ 254 }
+ 255
+
+## 695236f src/update-check.js 285–315
+ 285   }
+ 286
+ 287   const timeoutMs = Number(options.timeoutMs || (options.policy && options.policy.timeoutMs) || DEFAULT_UPDATE_CHECK_POLICY.timeoutMs);
+ 288   return new Promise((resolve, reject) => {
+ 289     const request = https.request(url, {
+ 290       headers: {
+ 291         Accept: "application/json",
+ 292         "User-Agent": "WhatSend-update-check",
+ 293       },
+ 294       signal: options.signal,
+ 295       timeout: timeoutMs,
+ 296     }, (response) => {
+ 297       const chunks = [];
+ 298       response.on("data", (chunk) => chunks.push(chunk));
+ 299       response.on("end", () => {
+ 300         if ((response.statusCode || 0) < 200 || (response.statusCode || 0) >= 300) {
+ 301           reject(new Error(`HTTP_${response.statusCode || 0}`));
+ 302           return;
+ 303         }
+ 304         try {
+ 305           resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+ 306         } catch (error) {
+ 307           reject(new Error(`json_invalido:${error.message}`));
+ 308         }
+ 309       });
+ 310     });
+ 311     request.on("error", reject);
+ 312     request.on("timeout", () => request.destroy(new Error("tempo_esgotado")));
+ 313     request.end();
+ 314   });
+ 315 }
+
+## e912005 src/gui.js 693–717
+ 693     const payload = await readJsonBody(req);
+ 694     const clients = markGuiClientClosed(context.state, payload);
+ 695     scheduleAutoGuiShutdown(context, "gui_session_closed");
+ 696     sendJson(res, 202, {
+ 697       clients,
+ 698       ok: true,
+ 699     });
+ 700     return;
+ 701   }
+ 702
+ 703   if (req.method === "POST" && url.pathname === "/api/update") {
+ 704     const payload = await readJsonBody(req);
+ 705     const action = String(payload.action || "").trim();
+ 706     if (!payload.confirmed || !["whatsapp-web.js", "dependencies", "software", "revert"].includes(action)) {
+ 707       sendJson(res, 400, { error: "Ação de atualização inválida ou sem confirmação.", ok: false });
+ 708       return;
+ 709     }
+ 710     if (context.state.update && context.state.update.active) {
+ 711       sendJson(res, 409, { error: "Já existe uma atualização em andamento.", ok: false });
+ 712       return;
+ 713     }
+ 714     startGuiUpdate(context, action);
+ 715     sendJson(res, 202, { message: "Atualização iniciada. Acompanhe o progresso abaixo.", ok: true });
+ 716     return;
+ 717   }
+
+## e912005 src/gui.js 730–768
+ 730     pushGuiLog(context.state, {
+ 731       message: "Interrupção solicitada. O item indivisível atual poderá terminar antes da parada.",
+ 732       type: "warning",
+ 733     });
+ 734     sendJson(res, 202, { campaign: context.state.campaign, ok: true });
+ 735     return;
+ 736   }
+ 737
+ 738   if (req.method === "GET" && url.pathname === "/api/updates/check") {
+ 739     const force = url.searchParams.get("force") === "1";
+ 740     checkUpdates(context.state.updateCheck, { force, rootDir: ROOT_DIR })
+ 741       .then((result) => {
+ 742         pushGuiLog(context.state, {
+ 743           message: result.updateAvailable
+ 744             ? "Atualização disponível detectada."
+ 745             : "Verificação de atualização concluída.",
+ 746           type: result.updateAvailable ? "warning" : "info",
+ 747         });
+ 748       })
+ 749       .catch((err) => {
+ 750         pushGuiLog(context.state, {
+ 751           message: `Verificação de atualização inconclusiva: ${err.message || err}`,
+ 752           type: "warning",
+ 753         });
+ 754       });
+ 755     sendJson(res, 202, {
+ 756       ok: true,
+ 757       state: serializeUpdateCheckState(context.state.updateCheck),
+ 758     });
+ 759     return;
+ 760   }
+ 761
+ 762   if (req.method === "POST" && url.pathname === "/api/updates/cancel") {
+ 763     sendJson(res, 200, {
+ 764       cancelled: cancelUpdateCheck(context.state.updateCheck),
+ 765       ok: true,
+ 766       state: serializeUpdateCheckState(context.state.updateCheck),
+ 767     });
+ 768     return;
+
+## e912005 src/gui.js 6204–6243
+6204 function startGuiUpdate(context, action) {
+6205   const { state } = context;
+6206   const operationId = beginGuiOperation(state, "update", { interruptible: false });
+6207   let latestPersistedState = null;
+6208   let childFinished = false;
+6209   state.busy = true;
+6210   state.update = { active: true, action, result: "" };
+6211   pushGuiLog(state, { message: `Atualização iniciada: ${action}.`, type: "warning" });
+6212   const child = childProcess.spawn(process.execPath, [
+6213     path.join(ROOT_DIR, "scripts", "update-project.js"),
+6214     "--action", action, "--confirm",
+6215   ], { cwd: ROOT_DIR, windowsHide: true });
+6216   adoptGuiChildProcess(state, child, "update", operationId);
+6217   const append = (chunk, type) => String(chunk || "").split(/\r?\n/u).filter(Boolean).forEach((message) => {
+6218     if (message.startsWith(UPDATE_STATE_MARKER)) {
+6219       try {
+6220         latestPersistedState = JSON.parse(message.slice(UPDATE_STATE_MARKER.length));
+6221         state.update = latestPersistedState;
+6222       } catch (error) {
+6223         pushGuiLog(state, {
+6224           message: `Estado estruturado da atualização inválido: ${error.message}`,
+6225           type: "error",
+6226         });
+6227       }
+6228       return;
+6229     }
+6230
+6231     pushGuiLog(state, { message, type });
+6232   });
+6233   child.stdout.on("data", (chunk) => append(chunk, "info"));
+6234   child.stderr.on("data", (chunk) => append(chunk, "error"));
+6235   child.on("error", (error) => {
+6236     if (childFinished) return;
+6237     childFinished = true;
+6238     state.busy = false;
+6239     state.update = { active: false, action, result: error.message };
+6240     endGuiOperation(state, operationId, "erro");
+6241     pushGuiLog(state, { message: `Atualização não iniciada: ${error.message}`, type: "error" });
+6242     scheduleAutoGuiShutdown(context, "gui_update_finished");
+6243   });
+
+## e912005 src/gui-hints.js 19–47
+  19   const content = target && target.getAttribute("data-hint");
+  20   if (!content) return;
+  21
+  22   activeHintTarget = target;
+  23   guiTooltip.textContent = content;
+  24   guiTooltip.hidden = false;
+  25   guiTooltip.dataset.placement = "top";
+  26
+  27   const margin = 8;
+  28   const gap = 10;
+  29   const targetRect = target.getBoundingClientRect();
+  30   const tooltipRect = guiTooltip.getBoundingClientRect();
+  31   const left = Math.max(
+  32     margin,
+  33     Math.min(
+  34       targetRect.left + targetRect.width / 2 - tooltipRect.width / 2,
+  35       window.innerWidth - tooltipRect.width - margin,
+  36     ),
+  37   );
+  38   let top = targetRect.top - tooltipRect.height - gap;
+  39
+  40   if (top < margin) {
+  41     top = Math.min(
+  42       window.innerHeight - tooltipRect.height - margin,
+  43       targetRect.bottom + gap,
+  44     );
+  45     guiTooltip.dataset.placement = "bottom";
+  46   }
+  47
