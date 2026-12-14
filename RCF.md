@@ -125,34 +125,34 @@ Antes de qualquer validação ou envio:
 
 ### RN009 - Validação de Existência no WhatsApp
 
-Nenhuma mensagem deve ser enviada sem validação prévia do número via `client.getNumberId()`.
+Nenhuma mensagem deve ser enviada sem validação prévia do número via `client.getNumberId()`. [52c0700]
 
-Números inexistentes ou inválidos devem ser registrados em log e não devem interromper o lote.
+Números inexistentes ou inválidos devem ser registrados em log e não devem interromper o lote. [52c0700]
 
 ### RN010 - Prevenção Inteligente de Reenvio
 
-O controle de envio deve usar `./logs/enviados.csv` e `./logs/mensagens.json`.
+O controle de envio deve usar `./logs/enviados.csv` e `./logs/mensagens.json`. [1c3fc02]
 
-O sistema deve registrar telefone, hash do template nativo e data/hora.
+O sistema deve registrar telefone, hash do template nativo e data/hora. [1c3fc02]
 
-Se a mensagem nativa atual for menos de 10% diferente de uma mensagem já enviada para o mesmo telefone dentro da janela configurada, o registro deve ser pulado.
+Se a mensagem nativa atual for menos de 10% diferente de uma mensagem já enviada para o mesmo telefone dentro da janela configurada, o registro deve ser pulado. [1c3fc02]
 
-Se a mensagem nativa atual diferir 10% ou mais, deve ser considerada nova e pode ser enviada sem força manual.
+Se a mensagem nativa atual diferir 10% ou mais, deve ser considerada nova e pode ser enviada sem força manual. [1c3fc02]
 
-Se a mensagem similar tiver sido enviada há mais de 48 horas, por padrão, pode ser reenviada.
+Se a mensagem similar tiver sido enviada há mais de 48 horas, por padrão, pode ser reenviada. [1c3fc02]
 
-Os limites devem ser configuráveis via `MESSAGE_DIFF_THRESHOLD_PERCENT` e `RESEND_AFTER_HOURS`.
+Os limites devem ser configuráveis via `MESSAGE_DIFF_THRESHOLD_PERCENT` e `RESEND_AFTER_HOURS`. [1c3fc02]
 
 ### RN011 - Forçar ou Limpar Histórico
 
-Deve existir opção para reenviar ignorando o histórico:
+Deve existir opção para reenviar ignorando o histórico: [7310a1d]
 
 ```text
 --force-resend
 --reenviar
 ```
 
-Deve existir opção para limpar o histórico de enviados:
+Deve existir opção para limpar o histórico de enviados: [1c3fc02]
 
 ```text
 --clear-sent
@@ -160,21 +160,21 @@ Deve existir opção para limpar o histórico de enviados:
 --reset-enviados
 ```
 
-Essas opções não devem permitir envio para telefones inválidos ou números inexistentes no WhatsApp.
+Essas opções não devem permitir envio para telefones inválidos ou números inexistentes no WhatsApp. [7310a1d]
 
 ### RN012 - Continuidade Operacional
 
-Em caso de interrupção inesperada, queda do sistema, perda de conexão ou reinicialização, a execução deve poder ser retomada sem reenviar mensagens ainda bloqueadas pelo histórico inteligente.
+Em caso de interrupção inesperada, queda do sistema, perda de conexão ou reinicialização, a execução deve poder ser retomada sem reenviar mensagens ainda bloqueadas pelo histórico inteligente. [1c3fc02]
 
 ### RN013 - Isolamento de Falhas
 
-Erros individuais devem ser registrados e não devem interromper o lote.
+Erros individuais devem ser registrados e não devem interromper o lote. [52c0700]
 
-Erros finais de envio devem incluir identificação legível do destinatário quando houver coluna `nome`, além do telefone registrado na coluna própria do log.
+Erros finais de envio devem incluir identificação legível do destinatário quando houver coluna `nome`, além do telefone registrado na coluna própria do log. [d3a9832]
 
 ### RN014 - Controle de Velocidade
 
-Deve existir intervalo aleatório entre envios, configurável por `MIN_DELAY_MS` e `MAX_DELAY_MS`.
+Deve existir intervalo aleatório entre envios, configurável por `MIN_DELAY_MS` e `MAX_DELAY_MS`. [52c0700]
 
 Valores padrão:
 
@@ -185,9 +185,9 @@ Valores padrão:
 
 ### RN015 - Persistência de Sessão
 
-A autenticação do WhatsApp deve permanecer armazenada localmente em `./.wwebjs_auth`.
+A autenticação do WhatsApp deve permanecer armazenada localmente em `./.wwebjs_auth`. [52c0700]
 
-Deve ser possível isolar uma sessão alternativa por `WA_CLIENT_ID`.
+Deve ser possível isolar uma sessão alternativa por `WA_CLIENT_ID`. [35dbc15]
 
 Ao alternar, encerrar ou remover uma sessão em uso, o navegador controlado deve ser encerrado de forma graciosa antes de qualquer reinício ou exclusão do diretório de autenticação, aguardando tempo suficiente para que o perfil local seja gravado. Se o encerramento seguro não puder ser confirmado, a exclusão da sessão ativa deve ser cancelada para evitar corrupção ou perda parcial de autenticação.
 

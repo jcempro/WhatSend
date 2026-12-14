@@ -108,3 +108,19 @@ A atualização oficial publicou seis arquivos gerenciados na v0.1.21 em `b232ac
 | 284 | `991807e` | A GUI usa seletor nativo e capacidades de mídia do backend; verifica tamanho e tipo, lê Data URI com FileReader, insere a referência na seleção e acrescenta a definição ao rodapé. |
 
 Passaram 13 testes focais do pipeline de mídia e um de renderização da GUI para anexos incorporados. Saldo após o lote: 211 lacunas. A seleção numerada `fontes-validacao-reenvio.txt` reúne as fontes históricas para confrontar as próximas oito linhas.
+
+## Sexto lote
+
+O job `083eb51a-c160-42b3-ae64-73b2fb833828` gravou um parecer de oito itens e validou a presença das linhas do RCF. O estado Git do recibo mostrou o arquivo novo e zero commits do worker; a conferência local coincidiu. Os dois commits estavam corretos, seis citações tinham números de linha incorretos e a prova da gravação apontava para o leitor de registros. Q8S registrado em 5/10, revisão 1. O parecer revisado identifica os pontos verificados nos objetos Git. Cinco testes de campanha e cinco controles dos limites de 10% e 48 horas passaram.
+
+Além dos oito vínculos do parecer, o supervisor verificou nove requisitos contíguos.
+
+| Linhas | Commit | Evidência |
+| --- | --- | --- |
+| 148 e 163 | `02a27f5` | O parser aceita os aliases de reenvio. A opção ignora a consulta de duplicidade; a validação do telefone e o retorno de getNumberId continuam no caminho obrigatório do envio. |
+| 155 e 167 | `c0a1273` | A CLI reúne os três aliases de limpeza e reinicializa o CSV. Ao retomar uma campanha, processCampaign recarrega registros persistidos e modelos em cache e consulta getSendDecision antes de enviar. A evidência de retomada abrange os envios já registrados. |
+| 171, 177 e 188 | `d50ce02` | O catch por destinatário registra o erro e permite a próxima iteração. Após o envio, sleep recebe randomDelay com limites configuráveis e padrões 8000 e 20000 ms. LocalAuth usa o diretório .wwebjs_auth do projeto. |
+| 173 | `095fb49` | O manipulador de erro de src/campaign.js incorpora o nome, quando presente, ao detalhe e mantém o telefone no campo próprio do log. |
+| 190 | `ab27d15` | getWhatsAppClientId lê e valida WA_CLIENT_ID; createWhatsAppClient fornece seu resultado no clientId de LocalAuth. |
+
+Passaram também os três testes focais de limpeza, identificação de sessão e nome no log. O verificador global chega à linha 192. Saldo: 194 lacunas. Para o próximo parecer, `fontes-sessoes-check.txt` identifica os trechos históricos por código, commit, caminho e intervalo. `conferir-parecer.cjs` verifica a ordem e a presença das seis linhas e rejeita referências inexistentes. O supervisor conserva a revisão semântica. A consulta de memória operacional de escrita não retornou resumo.

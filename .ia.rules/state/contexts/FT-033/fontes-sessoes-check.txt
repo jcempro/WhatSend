@@ -1,0 +1,520 @@
+# FT-033 — sessões, uso declarado e checagem com fixtures
+
+192 Ao alternar, encerrar ou remover uma sessão em uso, o navegador controlado deve ser encerrado de forma graciosa antes de qualquer reinício ou exclusão do diretório de autenticação, aguardando tempo suficiente para que o perfil local seja gravado. Se o encerramento seguro não puder ser confirmado, a exclusão da sessão ativa deve ser cancelada para evitar corrupção ou perda parcial de autenticação.
+198 O projeto deve declarar de forma clara que se destina a comunicação legítima, proporcional e consentida com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos.
+200 O projeto deve se posicionar expressamente contra uso massivo, abusivo, enganoso, invasivo, como spam, scraping, assédio, fraude, envio sem consentimento ou qualquer prática que viole leis, termos de serviço, privacidade ou direitos de terceiros.
+236 Para validação automatizada e CI, deve existir modo de checagem com fixtures versionadas, sem depender de `clientes.csv` e `texto.md` reais:
+243 Os parâmetros `--check-csv` e `--check-template` devem aceitar paths relativos ou absolutos somente quando usados junto com `--check`.
+332 A GUI deve permitir criar, renomear, alternar e remover sessões. A remoção pela GUI deve permitir escolher qualquer sessão existente, inclusive sessão não ativa ou ainda não autenticada, sem exigir alternância prévia para ela. Como a sessão do WhatsApp é definida na inicialização do `LocalAuth`, alternar, criar ou remover a sessão ativa pela GUI pode reiniciar automaticamente o processo, fechar o navegador controlado atual e reabrir a interface na sessão escolhida. Se a última sessão persistida for removida, a próxima abertura deve retornar ao fluxo inicial de autenticação.
+
+## E01 3c42b2629742eecfac3dace749312b6655de1101:src/whatsapp.js:8–21
+   8 const qrcode = require("qrcode-terminal");
+   9 const { Client, LocalAuth } = require("whatsapp-web.js");
+  10
+  11 const { PATHS, readIntegerEnv } = require("./config");
+  12 const { buildPuppeteerConfig, getWhatsAppClientId } = require("./browser");
+  13 const { processCampaign } = require("./campaign");
+  14 const { updateSessionPhone } = require("./sessions");
+  15
+  16 const CLIENT_DESTROY_TIMEOUT_MS = readIntegerEnv("CLIENT_DESTROY_TIMEOUT_MS", 10000);
+  17 const CLIENT_SHUTDOWN_GRACE_MS = readIntegerEnv("CLIENT_SHUTDOWN_GRACE_MS", 700);
+  18
+  19 function createWhatsAppClient(paths = PATHS) {
+  20   return new Client({
+  21     authStrategy: new LocalAuth({
+
+## E02 3c42b2629742eecfac3dace749312b6655de1101:src/whatsapp.js:27–102
+  27   });
+  28 }
+  29
+  30 async function destroyWhatsAppClient(client, options = {}) {
+  31   if (!client || typeof client.destroy !== "function") {
+  32     return { destroyed: false, skipped: true, timedOut: false };
+  33   }
+  34
+  35   const timeoutMs = Number.isFinite(options.timeoutMs)
+  36     ? options.timeoutMs
+  37     : CLIENT_DESTROY_TIMEOUT_MS;
+  38   const graceMs = Number.isFinite(options.graceMs)
+  39     ? options.graceMs
+  40     : CLIENT_SHUTDOWN_GRACE_MS;
+  41   let timedOut = false;
+  42
+  43   try {
+  44     await Promise.race([
+  45       client.destroy(),
+  46       delay(timeoutMs).then(() => {
+  47         timedOut = true;
+  48       }),
+  49     ]);
+  50
+  51     if (timedOut) {
+  52       return { destroyed: false, skipped: false, timedOut: true };
+  53     }
+  54
+  55     if (graceMs > 0) {
+  56       await delay(graceMs);
+  57     }
+  58
+  59     return { destroyed: true, skipped: false, timedOut: false };
+  60   } catch (err) {
+  61     return {
+  62       destroyed: false,
+  63       error: err,
+  64       skipped: false,
+  65       timedOut: false,
+  66     };
+  67   }
+  68 }
+  69
+  70 function registerClientShutdownHandlers(client) {
+  71   let shuttingDown = false;
+  72   const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+  73
+  74   const shutdown = async (signal) => {
+  75     if (shuttingDown) {
+  76       return;
+  77     }
+  78
+  79     shuttingDown = true;
+  80     console.log(`Encerrando WhatsApp com segurança (${signal}).`);
+  81     await destroyWhatsAppClient(client);
+  82     process.exitCode = signal === "SIGINT" ? 130 : 143;
+  83     process.exit();
+  84   };
+  85
+  86   for (const signal of signals) {
+  87     try {
+  88       process.once(signal, () => {
+  89         shutdown(signal).catch(() => {
+  90           process.exitCode = signal === "SIGINT" ? 130 : 143;
+  91           process.exit();
+  92         });
+  93       });
+  94     } catch {
+  95       // Alguns sinais podem não existir em todos os ambientes.
+  96     }
+  97   }
+  98 }
+  99
+ 100 function registerClientHandlers(client, paths = PATHS, options = {}) {
+ 101   client.on("qr", (qr) => {
+ 102     console.clear();
+
+## E03 3c42b2629742eecfac3dace749312b6655de1101:src/whatsapp.js:127–136
+ 127   });
+ 128 }
+ 129
+ 130 function delay(ms) {
+ 131   return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+ 132 }
+ 133
+ 134 function readClientPhone(client) {
+ 135   const wid =
+ 136     client &&
+
+## E04 3c42b2629742eecfac3dace749312b6655de1101:src/whatsapp.js:143–150
+ 143
+ 144 module.exports = {
+ 145   createWhatsAppClient,
+ 146   destroyWhatsAppClient,
+ 147   readClientPhone,
+ 148   registerClientHandlers,
+ 149   registerClientShutdownHandlers,
+ 150 };
+
+## E05 3c42b2629742eecfac3dace749312b6655de1101:src/gui.js:30–43
+  30 const { inspectTemplateSyntax, parseTemplateParts } = require("./template");
+  31 const {
+  32   createSession,
+  33   listPersistedSessions,
+  34   listSessions,
+  35   renameSession,
+  36   removeSession,
+  37   resolveSessionByIdentifier,
+  38   updateSessionPhone,
+  39 } = require("./sessions");
+  40 const { destroyWhatsAppClient, readClientPhone } = require("./whatsapp");
+  41
+  42 const GUI_HOST = "127.0.0.1";
+  43 const GUI_PORT = Number.parseInt(process.env.GUI_PORT || "3137", 10);
+
+## E06 3c42b2629742eecfac3dace749312b6655de1101:src/gui.js:365–406
+ 365       return;
+ 366     }
+ 367
+ 368     const targetSession = resolveSessionByIdentifier(
+ 369       sessionId,
+ 370       listSessions(context.basePaths),
+ 371     );
+ 372     const activeRemoved =
+ 373       context.state.activeSession &&
+ 374       context.state.activeSession.id === targetSession.id;
+ 375
+ 376     if (!activeRemoved) {
+ 377       const result = removeSession(targetSession.id, context.basePaths);
+ 378       context.state.sessions = listSessions(context.basePaths);
+ 379       sendJson(res, 200, {
+ 380         activeRemoved: false,
+ 381         message: "Sessão removida.",
+ 382         ok: true,
+ 383         remainingPersisted: result.remainingPersisted,
+ 384         removed: result.removed,
+ 385         sessions: context.state.sessions,
+ 386       });
+ 387       return;
+ 388     }
+ 389
+ 390     const remainingPersisted = listPersistedSessions(context.basePaths).filter(
+ 391       (session) => session.id !== targetSession.id,
+ 392     );
+ 393
+ 394     sendJson(res, 200, {
+ 395       activeRemoved: true,
+ 396       message: "Sessão ativa será removida após fechar o WhatsApp com segurança.",
+ 397       ok: true,
+ 398       remainingPersisted,
+ 399       removed: targetSession,
+ 400       sessions: listSessions(context.basePaths),
+ 401     });
+ 402
+ 403     scheduleActiveSessionRemoval(context, targetSession.id, remainingPersisted[0]);
+ 404
+ 405     return;
+ 406   }
+
+## E07 3c42b2629742eecfac3dace749312b6655de1101:src/gui.js:834–883
+ 834   }, 250);
+ 835 }
+ 836
+ 837 function scheduleActiveSessionRemoval(context, sessionId, nextSession) {
+ 838   context.state.status = "reiniciando_sessao";
+ 839   context.state.whatsappReady = false;
+ 840   pushGuiLog(context.state, {
+ 841     message: "Fechando WhatsApp antes de remover a sessão ativa.",
+ 842     type: "warning",
+ 843   });
+ 844
+ 845   setTimeout(() => {
+ 846     restartGuiProcess(context, nextSession ? nextSession.id : "", {
+ 847       beforeSpawn: async () => {
+ 848         removeSession(sessionId, context.basePaths);
+ 849       },
+ 850       destroyFailureMessage:
+ 851         "A sessão ativa não foi removida porque o navegador não fechou com segurança.",
+ 852     }).catch((err) => {
+ 853       context.state.status = "erro";
+ 854       context.state.lastError = err.message;
+ 855       pushGuiLog(context.state, {
+ 856         message: `Falha ao remover sessão ativa: ${err.message}`,
+ 857         type: "error",
+ 858       });
+ 859     });
+ 860   }, 250);
+ 861 }
+ 862
+ 863 async function restartGuiProcess(context, sessionId, options = {}) {
+ 864   const args = [path.join(ROOT_DIR, "main.js"), "--gui"];
+ 865
+ 866   if (sessionId) {
+ 867     args.push("--session", sessionId);
+ 868   }
+ 869
+ 870   const destroyResult = await destroyWhatsAppClient(context.client);
+ 871
+ 872   if (!destroyResult.destroyed && options.beforeSpawn) {
+ 873     throw new Error(
+ 874       options.destroyFailureMessage ||
+ 875         "O navegador não fechou com segurança; operação cancelada para preservar a sessão.",
+ 876     );
+ 877   }
+ 878
+ 879   if (options.beforeSpawn) {
+ 880     await options.beforeSpawn();
+ 881   }
+ 882
+ 883   await closeServer(context.server);
+
+## E08 3c42b2629742eecfac3dace749312b6655de1101:src/gui.js:905–911
+ 905     type: "warning",
+ 906   });
+ 907
+ 908   await destroyWhatsAppClient(context.client);
+ 909
+ 910   await closeServer(context.server);
+ 911
+
+## E09 3c42b2629742eecfac3dace749312b6655de1101:src/app.js:15–25
+  15 const { resetSentLog } = require("./logs");
+  16 const { formatBrowserStartupError } = require("./browser");
+  17 const { validateRuntimeFiles } = require("./campaign");
+  18 const {
+  19   createWhatsAppClient,
+  20   registerClientHandlers,
+  21   registerClientShutdownHandlers,
+  22 } = require("./whatsapp");
+  23 const {
+  24   applySessionToPaths,
+  25   listSessions,
+
+## E10 3c42b2629742eecfac3dace749312b6655de1101:src/app.js:98–104
+  98       }
+  99
+ 100       const client = createWhatsAppClient(sessionPaths);
+ 101       registerClientShutdownHandlers(client);
+ 102       const guiServerInfo = await startGuiServer(client, sessionPaths, options);
+ 103       const guiRuntime = registerGuiInstance(guiServerInfo, sessionPaths);
+ 104       options.guiRuntime = guiRuntime;
+
+## E11 3c42b2629742eecfac3dace749312b6655de1101:src/app.js:152–158
+ 152     }
+ 153
+ 154     const client = createWhatsAppClient(executionPaths);
+ 155     registerClientShutdownHandlers(client);
+ 156     registerClientHandlers(client, executionPaths, options);
+ 157     await client.initialize();
+ 158   } catch (err) {
+
+## E12 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/notice.js:5–11
+   5 const LICENSE_NAME = "Mozilla Public License 2.0";
+   6
+   7 const DISCLAIMER =
+   8   "Este software é fornecido estritamente como está e como disponível, sem garantias expressas, implícitas, legais, comerciais, técnicas, operacionais, de disponibilidade, segurança, conformidade, licitude, não infração ou adequação a qualquer finalidade. O projeto é destinado exclusivamente a usos legítimos, proporcionais e consentidos, como comunicação com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos. O autor é expressamente contrário ao uso massivo, abusivo, enganoso, invasivo, como spam, scraping, assédio, fraude, envio sem consentimento ou qualquer prática que viole leis, termos de serviço, privacidade ou direitos de terceiros. O uso, configuração, conteúdo enviado, destinatários, credenciais, automações e consequências são de responsabilidade exclusiva do usuário. Nada constitui consultoria, serviço gerenciado, vínculo, autorização para uso indevido, promessa de resultado ou assunção de responsabilidade pelo autor, que não responderá por danos, perdas, bloqueios, sanções, incidentes, violações, reclamações ou responsabilidades civis, criminais, trabalhistas, administrativas, regulatórias, contratuais ou de qualquer outra natureza.";
+   9
+  10 function buildNoticeText() {
+  11   return [
+
+## E13 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:README.md:76–86
+  76 ```
+  77
+  78 `npm run check` exige os arquivos operacionais (`clientes.csv` e `texto.md`) e nao envia mensagens.
+  79 Para validar o RCF com fixtures versionadas, sem depender desses arquivos reais:
+  80
+  81 ```powershell
+  82 npm run check:test
+  83 ```
+  84
+  85 ## Uso rapido
+  86
+
+## E14 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:README.md:153–186
+ 153
+ 154 | Comando | Funcao |
+ 155 | --- | --- |
+ 156 | `.\start.cmd` | Prepara dependencias e abre a GUI no Windows. |
+ 157 | `sh ./start.sh` | Prepara dependencias e abre a GUI no macOS/Linux. |
+ 158 | `npm install` | Instala dependencias manualmente. |
+ 159 | `npm run browser:ensure` | Verifica Chrome/Chromium/Edge e instala Chrome compativel se necessario. |
+ 160 | `npm run check` | Valida a campanha real sem enviar. |
+ 161 | `npm run check:test` | Valida com fixtures em `test/`, sem depender de `clientes.csv` real. |
+ 162 | `node main.js --check --check-csv test/check-clientes.csv --check-template test/check-texto.md` | Valida usando paths especificos de CSV e Markdown. |
+ 163 | `npm run start:gui` | Inicia a interface grafica local. |
+ 164 | `npm start` | Envia via CLI usando `clientes.csv` e `texto.md`. |
+ 165 | `npm start -- faturamento` | Usa `modelos/faturamento.md`. |
+ 166 | `node main.js --check faturamento` | Valida um modelo especifico sem enviar. |
+ 167 | `node main.js --lista base_exemplo` | Usa `listas/base_exemplo.csv`. |
+ 168 | `node main.js faturamento base_exemplo` | Usa modelo e lista nomeados. |
+ 169 | `node main.js --lista "status=ativo"` | Filtra `clientes.csv` por coluna. |
+ 170 | `node main.js --lista "valor>=100 && status=ativo"` | Usa filtro composto com comparacao e logica. |
+ 171 | `npm run start:force` | Ignora historico de enviados nesta execucao. |
+ 172 | `npm run start:clear` | Limpa `logs/enviados.csv` antes de iniciar. |
+ 173 | `npm run sent:clear` | Alias para limpar enviados. |
+ 174 | `npm run start:reset` | Alias legado para limpar enviados. |
+ 175 | `node main.js --new-session Comercial --gui` | Cria sessao nomeada e abre a GUI. |
+ 176 | `node main.js --session Comercial --gui` | Abre a GUI usando uma sessao existente. |
+ 177 | `node main.js --rename-session Comercial Financeiro` | Renomeia uma sessao. |
+ 178 | `node main.js --remove-session Comercial` | Remove sessao e autenticacao local correspondente. |
+ 179 | `npm test` | Roda a suite automatizada. |
+ 180 | `.\atualizar.cmd` | Atualiza repositorio, dependencias e navegador no Windows. |
+ 181 | `sh ./atualizar.sh` | Atualiza repositorio, dependencias e navegador no macOS/Linux. |
+ 182
+ 183 Use `npm run <script> -- argumento` quando passar parametros por scripts npm. Exemplo: `npm run start:force -- faturamento`.
+ 184
+ 185 ## Sessoes
+ 186
+
+## E15 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:README.md:238–241
+ 238
+ 239 Disclaimer:
+ 240
+ 241 Este software é fornecido estritamente como está e como disponível, sem garantias expressas, implícitas, legais, comerciais, técnicas, operacionais, de disponibilidade, segurança, conformidade, licitude, não infração ou adequação a qualquer finalidade. O projeto é destinado exclusivamente a usos legítimos, proporcionais e consentidos, como comunicação com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos. O autor é expressamente contrário ao uso massivo, abusivo, enganoso, invasivo, como spam, scraping, assédio, fraude, envio sem consentimento ou qualquer prática que viole leis, termos de serviço, privacidade ou direitos de terceiros. O uso, configuração, conteúdo enviado, destinatários, credenciais, automações e consequências são de responsabilidade exclusiva do usuário. Nada constitui consultoria, serviço gerenciado, vínculo, autorização para uso indevido, promessa de resultado ou assunção de responsabilidade pelo autor, que não responderá por danos, perdas, bloqueios, sanções, incidentes, violações, reclamações ou responsabilidades civis, criminais, trabalhistas, administrativas, regulatórias, contratuais ou de qualquer outra natureza.
+
+## E16 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/cli.js:39–46
+  39   const positionalArgs = [];
+  40   const options = {
+  41     check: false,
+  42     checkCsvPath: undefined,
+  43     checkTemplatePath: undefined,
+  44     forceResend: false,
+  45     gui: false,
+  46     help: false,
+
+## E17 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/cli.js:65–94
+  65       continue;
+  66     }
+  67
+  68     if (arg.startsWith("--check-csv=") || arg.startsWith("--check-clientes=")) {
+  69       options.checkCsvPath = arg.slice(arg.indexOf("=") + 1);
+  70       continue;
+  71     }
+  72
+  73     if (["--check-csv", "--check-clientes"].includes(arg)) {
+  74       const result = readOptionValue(argv, index);
+  75       options.checkCsvPath = result.value;
+  76       index = result.nextIndex;
+  77       continue;
+  78     }
+  79
+  80     if (arg.startsWith("--check-template=") || arg.startsWith("--check-modelo=")) {
+  81       options.checkTemplatePath = arg.slice(arg.indexOf("=") + 1);
+  82       continue;
+  83     }
+  84
+  85     if (["--check-template", "--check-modelo"].includes(arg)) {
+  86       const result = readOptionValue(argv, index);
+  87       options.checkTemplatePath = result.value;
+  88       index = result.nextIndex;
+  89       continue;
+  90     }
+  91
+  92     if (["--gui", "--interface", "--tela"].includes(arg)) {
+  93       options.gui = true;
+  94       continue;
+
+## E18 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/cli.js:197–207
+ 197   }
+ 198
+ 199   applyPositionalExecutionArgs(options, positionalArgs);
+ 200
+ 201   if (!options.check && (options.checkCsvPath || options.checkTemplatePath)) {
+ 202     throw new Error("Use --check-csv e --check-template apenas junto com --check.");
+ 203   }
+ 204
+ 205   return options;
+ 206 }
+ 207
+
+## E19 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/cli.js:245–253
+ 245
+ 246 Opções:
+ 247   --check             Valida arquivos e configuração sem enviar.
+ 248   --check-csv PATH    Usa um CSV específico somente na validação --check.
+ 249   --check-template PATH
+ 250                       Usa um Markdown específico somente na validação --check.
+ 251   --gui               Abre a interface gráfica local após autenticar.
+ 252   --force-resend      Ignora logs/enviados.csv nesta execução e reenvia.
+ 253   --session VALOR     Usa uma sessão pelo nome, id ou últimos dígitos do telefone.
+
+## E20 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/data.js:294–347
+ 294   };
+ 295 }
+ 296
+ 297 function resolveCheckInputPath(filePath, extension, label) {
+ 298   const rawPath = stripWrappingQuotes(filePath);
+ 299
+ 300   if (!rawPath) {
+ 301     return undefined;
+ 302   }
+ 303
+ 304   const resolvedPath = path.isAbsolute(rawPath)
+ 305     ? path.normalize(rawPath)
+ 306     : path.resolve(process.cwd(), rawPath);
+ 307
+ 308   if (path.extname(resolvedPath).toLocaleLowerCase("pt-BR") !== extension) {
+ 309     throw new Error(`${label} inválido. Use um arquivo ${extension}.`);
+ 310   }
+ 311
+ 312   return resolvedPath;
+ 313 }
+ 314
+ 315 function resolveExecutionPaths(paths = PATHS, options = {}) {
+ 316   const checkCsvPath =
+ 317     options.check && options.checkCsvPath
+ 318       ? resolveCheckInputPath(options.checkCsvPath, ".csv", "CSV de check")
+ 319       : undefined;
+ 320   const checkTemplatePath =
+ 321     options.check && options.checkTemplatePath
+ 322       ? resolveCheckInputPath(options.checkTemplatePath, ".md", "Template de check")
+ 323       : undefined;
+ 324   const basePaths = {
+ 325     ...paths,
+ 326     ...(checkCsvPath ? { csv: checkCsvPath } : {}),
+ 327     ...(checkTemplatePath
+ 328       ? {
+ 329           template: checkTemplatePath,
+ 330           templateBaseDir: path.dirname(checkTemplatePath),
+ 331         }
+ 332       : {}),
+ 333   };
+ 334   const listSelection = resolveListSelection(options.listArg, basePaths);
+ 335
+ 336   return {
+ 337     ...basePaths,
+ 338     ...listSelection,
+ 339     template:
+ 340       checkTemplatePath
+ 341         ? checkTemplatePath
+ 342         : options.templateName
+ 343           ? resolveModelTemplatePath(options.templateName, basePaths)
+ 344           : basePaths.template,
+ 345   };
+ 346 }
+ 347
+
+## E21 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:src/data.js:353–359
+ 353   loadTemplate,
+ 354   parseListFilter,
+ 355   readTextFile,
+ 356   resolveCheckInputPath,
+ 357   resolveExecutionPaths,
+ 358   resolveListCsvPath,
+ 359   resolveListSelection,
+
+## E22 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:package.json:16–28
+  16     "sent:clear": "node main.js --clear-sent",
+  17     "start:reset": "node main.js --reset-sent",
+  18     "check": "node main.js --check",
+  19     "check:test": "node main.js --check --check-csv test/check-clientes.csv --check-template test/check-texto.md",
+  20     "test": "node --test"
+  21   },
+  22   "dependencies": {
+  23     "csv-parse": "^7.0.0",
+  24     "dotenv": "^17.4.2",
+  25     "proxy-agent": "^8.0.2",
+  26     "puppeteer-core": "^25.2.0",
+  27     "qrcode-terminal": "^0.12.0",
+  28     "whatsapp-web.js": "^1.34.7"
+
+## E23 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:.github/workflows/ci.yml:36–43
+  36   test:
+  37     runs-on: ubuntu-latest
+  38     timeout-minutes: 5
+  39     env:
+  40       PUPPETEER_SKIP_DOWNLOAD: "true"
+  41
+  42     steps:
+  43       - name: Checkout
+
+## E24 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:.github/workflows/ci.yml:54–59
+  54
+  55       - name: Run tests
+  56         run: npm test
+  57
+  58       - name: Run RCF check with fixtures
+  59         run: npm run check:test
+
+## E25 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:test/check-clientes.csv:1–3
+   1 nome,telefone,valor,taxa,status,vigente,conta
+   2 Pessoa Exemplo,11999999999,"120,50","9,50",ativo,sim,123456
+   3 Cliente Teste,21988887777,80,0,ativo,true,654321
+
+## E26 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:test/check-texto.md:1–9
+   1 $diatarde$, ${nome}.
+   2
+   3 Esta mensagem e uma fixture de validacao do RCF.
+   4
+   5 Valor base: ${$.moeda(valor)}
+   6 Valor atualizado: ${$.moeda(valor+taxa)}
+   7 Conta formatada: ${$.digito2(conta)}
+   8
+   9 *Confirmacao:* este modelo existe apenas para `npm run check:test`.
