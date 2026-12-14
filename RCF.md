@@ -534,13 +534,13 @@ O usuário pode informar apenas os parâmetros que deseja alterar. Os demais dev
 
 ### RN036 - Título Dinâmico da Execução
 
-A GUI deve manter o título do documento derivado da mesma estrutura de estado utilizada pelo indicador de progresso e pelo status visível. A composição deve ficar centralizada e não pode manter contador, percentual ou ciclo de vida paralelo.
+A GUI deve manter o título do documento derivado da mesma estrutura de estado utilizada pelo indicador de progresso e pelo status visível. A composição deve ficar centralizada e não pode manter contador, percentual ou ciclo de vida paralelo. [PENDENTE-CODIGO]
 
 Durante preparação, validação ou envio ativo, o título deve começar por um percentual inteiro entre `0%` e `100%`, sem conteúdo anterior, seguido imediatamente de um estado curto e do nome-base `WhatSend`. O percentual material do envio é `concluídos / total elegível`; antes de o total ser conhecido, a preparação válida usa `0%`. O título deve representar determinística e exclusivamente a campanha, que é a operação principal e não admite concorrência equivalente. [PENDENTE-CODIGO]
 
 Os estados mínimos são `Preparando`, `Validando`, `Enviando`, `Concluído`, `Interrompido` e `Erro`. Conclusão válida deve permanecer como `100% Concluído — WhatSend` até alteração material das entradas. Falha ou interrupção deve preservar o último percentual conhecido e nunca se apresentar como conclusão. Sem campanha ou conclusão válida, o título deve retornar a `WhatSend`. [PENDENTE-CODIGO]
 
-Alteração explícita em modelo, anexos embedded, arquivo ou conteúdo CSV, filtro, sessão, configurações de envio, reenvio ou reset deve invalidar imediatamente a conclusão e representar nova preparação. Foco, seleção, rolagem, expansão, navegação e outros eventos puramente visuais não invalidam o estado. Restauração só pode apresentar progresso persistido depois de validar que ele corresponde à execução real.
+Alteração explícita em modelo, anexos embedded, arquivo ou conteúdo CSV, filtro, sessão, configurações de envio, reenvio ou reset deve invalidar imediatamente a conclusão e representar nova preparação. Foco, seleção, rolagem, expansão, navegação e outros eventos puramente visuais não invalidam o estado. Restauração só pode apresentar progresso persistido depois de validar que ele corresponde à execução real. [PENDENTE-CODIGO]
 
 ### RN037 - Aviso de Desenvolvimento
 
@@ -599,7 +599,7 @@ GUI principal e bundle offline devem analisar continuamente o mesmo conteúdo po
 
 As expressões literais `bom dia`, `boa tarde` e `boa noite`, sem distinção de caixa e fora de placeholders, código, URLs, referências de mídia e demais sintaxes proprietárias protegidas, são erro editorial. A orientação obrigatória é `Saudação dependente do horário detectada. Substitua por $diatarde$.` A GUI deve exigir confirmação explícita antes do envio enquanto o erro persistir; salvamento e exportação continuam disponíveis com o alerta visível. [PENDENTE-CODIGO]
 
-Possível nome próprio literal é aviso não impeditivo e deve recomendar `${nome}` sem afirmar erro absoluto. A heurística deve privilegiar palavras capitalizadas em contexto de vocativo ou saudação e excluir início ordinário de frase, marcadores protegidos, termos técnicos conhecidos e ocorrência que o usuário tenha marcado como intencional para o conteúdo atual.
+Possível nome próprio literal é aviso não impeditivo e deve recomendar `${nome}` sem afirmar erro absoluto. A heurística deve privilegiar palavras capitalizadas em contexto de vocativo ou saudação e excluir início ordinário de frase, marcadores protegidos, termos técnicos conhecidos e ocorrência que o usuário tenha marcado como intencional para o conteúdo atual. [PENDENTE-CODIGO]
 
 Cada ocorrência deve informar tipo, severidade, trecho, linha, coluna e orientação. A área de edição deve receber destaque global e uma lista textual navegável; erro e aviso devem ser distinguíveis por texto e sem dependência exclusiva de cor. Atualizações devem ocorrer sem atraso perceptível e produzir resultados semanticamente iguais nas duas aplicações. [PENDENTE-CODIGO]
 
@@ -685,7 +685,7 @@ Cada destinatário DEVE possuir estado próprio com plano, cursor, contexto de R
 
 O intervalo intraconversa DEVE ser distinto do intervalo RN014 entre destinatários e dos backoffs de RN032. Quando habilitado, antes de iniciar cada item posterior ao primeiro da mesma conversa, o planejador DEVE garantir que tenham transcorrido `RECIPIENT_MESSAGE_DELAY_MS` milissegundos desde a confirmação do item anterior. Tempo real consumido por outros destinatários PODE abater o intervalo; se ainda faltar tempo, somente o restante DEVE ser aguardado. Evento de outro destinatário NÃO DEVE satisfazer, reiniciar ou contaminar o relógio. Valor DEVE ser inteiro não negativo; desabilitado, NÃO DEVE introduzir espera adicional. [PENDENTE-CODIGO]
 
-GUI e CLI DEVEM resolver as mesmas configurações. A CLI DEVE oferecer equivalentes explícitos para habilitar/desabilitar alternância, tamanho do grupo, itens por turno e delay intraconversa; a GUI DEVE expor controles equivalentes nos escopos de RN035, limitar dinamicamente o grupo ao teto vigente e tornar estado/valor inequívocos. Configuração inválida DEVE bloquear antes de persistir ou enviar.
+GUI e CLI DEVEM resolver as mesmas configurações. A CLI DEVE oferecer equivalentes explícitos para habilitar/desabilitar alternância, tamanho do grupo, itens por turno e delay intraconversa; a GUI DEVE expor controles equivalentes nos escopos de RN035, limitar dinamicamente o grupo ao teto vigente e tornar estado/valor inequívocos. Configuração inválida DEVE bloquear antes de persistir ou enviar. [PENDENTE-CODIGO]
 
 A validação DEVE cobrir grupos menores, iguais e maiores que o teto; último grupo parcial; ordem original; round-robin; término antecipado; falha isolada; alternância ligada/desligada; quantidade por turno; `$pause$` válido, ausente e inválido; `$postagem$`, `^^^`, texto, anexos e áudio; pausa/retomada; delay ligado/desligado; tempo intermediário menor, igual e maior que o intervalo; retry; progresso; logs; histórico inteligente; e inexistência de contaminação entre conversas. [PENDENTE-CODIGO]
 
@@ -701,7 +701,7 @@ README, guia avançado, ajuda contextual e exemplos DEVEM documentar sintaxe, ca
 
 ### RN048 - Aleatorização Efêmera da Ordem dos Modelos
 
-A configuração central de RN035 DEVE declarar `TEMPLATE_VARIANT_RANDOMIZATION_ENABLED=true`. A opção DEVE ser habilitada por padrão, resolvida pela hierarquia Execução → Sessão → Global → Default e aplicada exclusivamente por superfícies executoras. A GUI DEVE expor controle inequívoco para habilitar ou desabilitar a aleatorização; a CLI DEVE oferecer equivalentes explícitos. O bundle offline de RN039 NÃO DEVE receber configuração nem capacidade de campanha.
+A configuração central de RN035 DEVE declarar `TEMPLATE_VARIANT_RANDOMIZATION_ENABLED=true`. A opção DEVE ser habilitada por padrão, resolvida pela hierarquia Execução → Sessão → Global → Default e aplicada exclusivamente por superfícies executoras. A GUI DEVE expor controle inequívoco para habilitar ou desabilitar a aleatorização; a CLI DEVE oferecer equivalentes explícitos. O bundle offline de RN039 NÃO DEVE receber configuração nem capacidade de campanha. [PENDENTE-CODIGO]
 
 Depois de validar e separar os modelos de RN025, o início de cada nova campanha material DEVE criar, somente quando a opção estiver habilitada e houver mais de um modelo válido, uma única permutação temporária da lista. A permutação DEVE conter cada modelo exatamente uma vez, sem perda, duplicação ou alteração de conteúdo; resultado aleatório igual à ordem original permanece válido. A distribuição circular de RN025 e a alternância de RN046 DEVEM usar essa mesma ordem durante toda a campanha. [89d60d0]
 
@@ -725,7 +725,7 @@ As quatro opções do painel de atualização constituem um único grupo de alte
 
 As duas barras dos editores definidas em RN047 e a barra CSV de RN039 DEVEM derivar de componente e catálogo comuns. Cada ação DEVE receber ícone semanticamente específico quando existir opção autorizada adequada, hint, `aria-label`, foco visível, estado desabilitado e área clicável equivalentes. Repetição de ícone entre funções distintas exige ausência comprovada de alternativa semanticamente melhor nos três provedores e registro no manifesto; texto curto PODE acompanhar ícone somente quando o padrão global ou a compreensão acessível exigir, nunca como botão textual paralelo. Inputs nativos de arquivo permanecem no DOM para acesso programático e tecnologias assistivas, mas DEVEM ser visualmente ocultos e acionados pelo controle `Abrir` padronizado. [PENDENTE-CODIGO]
 
-A validação DEVE cobrir: resolução positiva e negativa por cada namespace; colisões homônimas; inexistência de fallback ou importação cruzada; licença/atribuição por coleção; conjunto exato de ícones alcançáveis; ausência dos pacotes de build e de rede em runtime; deduplicação sem perda de proveniência; presença exata dos dois ícones obrigatórios; ausência de estado Node/WhatsApp e de controles executores no offline; semântica, teclado e distinção visual do grupo de atualização; exatamente duas barras e seus grupos nos dois editores; toolbar CSV, input de arquivo oculto, hints e acessibilidade; CSS/DOM e capturas determinísticas nos viewports declarados; comparação com `evidencia1.png` a `evidencia4.png`; e ausência de regressão funcional, visual, responsiva, de impressão ou de distribuição.
+A validação DEVE cobrir: resolução positiva e negativa por cada namespace; colisões homônimas; inexistência de fallback ou importação cruzada; licença/atribuição por coleção; conjunto exato de ícones alcançáveis; ausência dos pacotes de build e de rede em runtime; deduplicação sem perda de proveniência; presença exata dos dois ícones obrigatórios; ausência de estado Node/WhatsApp e de controles executores no offline; semântica, teclado e distinção visual do grupo de atualização; exatamente duas barras e seus grupos nos dois editores; toolbar CSV, input de arquivo oculto, hints e acessibilidade; CSS/DOM e capturas determinísticas nos viewports declarados; comparação com `evidencia1.png` a `evidencia4.png`; e ausência de regressão funcional, visual, responsiva, de impressão ou de distribuição. [PENDENTE-CODIGO]
 
 ### RN050 - Atribuições locais obrigatórias
 
