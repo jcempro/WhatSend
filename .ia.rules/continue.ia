@@ -108,6 +108,12 @@ verificacoes=Quatro hashes verificados e HTML distribuído aprovado no Chrome ap
 pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
 historico=.ia.rules/state/history/FT-037.ia|sha256=0bc5d12e20d9b6fea81ecc99c1da9ea8d55a25f07149b25b9af1dd24c9c04b68
 
-FT-038|nome=Contrato da organização do editor e seleção de base de clientes|tipo=implementacao_normativa|status=autorizada|origem=.ia.rules/state/requests/REQ-20261214-002/plano.md|issue=8
+FT-038|nome=Contrato da organização do editor e seleção de base de clientes|tipo=implementacao_normativa|status=concluida|autorizacao=humana|release=0.4.4-beta|origem=.ia.rules/state/requests/REQ-20261214-002/plano.md|issue=8
+objetivo=Norma da organização do editor e seleção da base
+resultado=Seis regras do RCF revisadas em 1855b28 e rastreadas.
 
-FT-039|nome=Barras, seleção do CSV e nome do download offline|tipo=implementacao_codigo|status=autorizada|origem=.ia.rules/state/requests/REQ-20261214-002/plano.md|issue=8
+
+FT-039|nome=Barras, seleção do CSV e nome do download offline|tipo=implementacao_codigo|status=concluida|autorizacao=humana|release=0.4.4-beta|origem=.ia.rules/state/requests/REQ-20261214-002/plano.md|issue=8
+objetivo=Implementação e verificação dos dois editores
+resultado=Commit 1f7b7d6. Suíte Windows 202/202, testes com Chrome incluindo troca de CSV, reset, exportação e download versionado.
+

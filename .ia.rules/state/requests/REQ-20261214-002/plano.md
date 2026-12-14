@@ -15,3 +15,7 @@ Projetar as três barras nos dois editores. Identificar a origem do CSV e proteg
 - capitura1.png — 691ce18731724785ea5fcaeed1c67348ae7387d35c76ba0204203e46f62d92bb
 - capitura2.png — eb4fd38aa64396a64db2d61a1e405f43d66a13a5a3970de258456dce5229a06c
 - issue-8.json — 94245633a9256a4e0789cdf8ffab085cf77dab150c03dbbf29bb988fe7a2ed9f
+
+## Aceite técnico
+
+O RCF registra seis contratos da FT-039 validados no mapa de 263 regras. O commit 1f7b7d6 implementa a issue. Os 202 testes no Windows passaram com o áudio de teste. No Chrome, a GUI Node e o HTML aberto diretamente leram pacotes com e sem CSV e exportaram a base efetivamente escolhida. A reabertura bloqueou novamente a seleção e a restauração offline conservou a base ativa com a permissão desmarcada. O teste conferiu a ordem dos grupos e o nome e o conteúdo do download. Destino de release: v0.4.4-beta.

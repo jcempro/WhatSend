@@ -1,0 +1,3 @@
+FT-039|nome=Barras, seleção do CSV e nome do download offline|tipo=implementacao_codigo|status=concluida|autorizacao=humana|release=0.4.4-beta|origem=.ia.rules/state/requests/REQ-20261214-002/plano.md|issue=8
+objetivo=Implementação e verificação dos dois editores
+resultado=Commit 1f7b7d6. Suíte Windows 202/202, testes com Chrome incluindo troca de CSV, reset, exportação e download versionado.

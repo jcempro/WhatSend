@@ -1124,13 +1124,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "84351c5f2ef77d09eafc7492",
       "line": 300,
       "rcf": "RCF.md",
       "sentenceSha256": "10b041474030bf8036a7103d9f0ae55d39621f79cf40c8cd2993b0c1abd1135f",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -2510,13 +2510,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "fb7ae90592ee48dbc97e6b0c",
       "line": 590,
       "rcf": "RCF.md",
       "sentenceSha256": "24e64715dcaaf3cc8b7361a3d39478cd9f7ff75e3f07f81481e5d6616879624c",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -2538,13 +2538,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "2a69f1dff80199cea8e16b43",
       "line": 594,
       "rcf": "RCF.md",
       "sentenceSha256": "6f60e4c6d44e9509cf94ae416a617af9638330c3d147c7a72e719b25a21aa12d",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -3061,13 +3061,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "d7ea997bf04e5a4100e791d4",
       "line": 696,
       "rcf": "RCF.md",
       "sentenceSha256": "cfbebe4f390fb475167ad74fa8e8907b3694b971c8cb968e6bb72edc544d0474",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -3250,13 +3250,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "1a5db6758b7a3bf9fc6bb0a2",
       "line": 726,
       "rcf": "RCF.md",
       "sentenceSha256": "4ecccf267244254043f96b4dba92ab37944f399a7b46328331aefa735dc5f1aa",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -3265,13 +3265,13 @@
         "src/gui.js",
         "src/whatsend-package.js"
       ],
-      "commit": "",
+      "commit": "1f7b7d60e42349ba9ba9f8b1bf3112baa37a1fa6",
       "ft": "FT-039",
       "id": "f348639d1075848da4adf317",
       "line": 728,
       "rcf": "RCF.md",
       "sentenceSha256": "5ccd730585ada4bc32154a69a94c0dd9e1901329cad6f0d7850dc5f42f1e2a1a",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
