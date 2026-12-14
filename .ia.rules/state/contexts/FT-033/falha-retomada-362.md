@@ -11,4 +11,6 @@ Base do produto examinada em `544c930`. Na linha 362, o resultado original da at
 
 ## Parecer sobre o que o operador recebe
 
-Aguardando revisão local.
+Após uma restauração bem-sucedida, o operador continua vendo a falha da atualização e a informação de que o estado anterior foi restaurado. Uma falha do reinício fica registrada em `restart.error`. O processo que tentou reiniciar mostra a exceção, mas o log de abertura recompõe a mensagem apenas com os campos do resultado principal. Nos dois caminhos examinados falta uma instrução prática de recuperação do reinício.
+
+O teste isolado gravou uma falha de instalação com restauração bem-sucedida, preparou o reinício e simulou sua falha. Ao reler o arquivo, verificou o erro original, o resultado da restauração e o erro secundário em campos distintos. A mensagem do log foi conferida no código da GUI. A linha 362 permanece pendente.

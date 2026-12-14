@@ -255,3 +255,17 @@ Na linha 358, o [parecer revisado](validacao-instalacao-358.md) registra o teste
 Na linha 360, duas chamadas a `prepareUpdateRestart` receberam o mesmo estado terminal persistido em um diretório de teste. Geraram tokens distintos, embora a contagem persistida permanecesse em uma tentativa. `completeUpdateRestart` só aceitou o segundo token. A GUI passa porta, sessão, token e PID do processo pai ao auxiliar. O evento `spawn` confirma a criação do processo. A proteção contra preparo duplicado precisa consultar o estado vigente. O ensaio exercitou o protocolo em disco sem reiniciar a GUI nem simular várias abas.
 
 Saldo das 242 lacunas iniciais após esse recorte: 123 vínculos históricos, 13 pendências de código e 106 sentenças sem mapa. A linha 362 é a próxima unidade, com exame separado do resultado da atualização e do erro de reinício.
+
+## Falha secundária do reinício, CI e postagens
+
+O LocalWorker leu a tabela da linha 362 em 370 s de execução total. Uma leitura, um comando e duas edições foram rejeitados após essa leitura inicial. O validador exigiu o caminho literal do arquivo no texto proposto para edição. O Git confirmou a ausência de alterações do job. Q8S 2/10 registrada. O supervisor concluiu o [parecer sobre a falha de reinício](falha-retomada-362.md) após testar a persistência em diretório isolado. A linha 362 permanece pendente por falta de orientação de recuperação nos caminhos examinados.
+
+| Linhas | Evidência material |
+| --- | --- |
+| 386 | Em `7c279bc`, a CI já rodava testes e fixtures pela CLI de produto. O diff acrescentou a geração, a validação e o upload de `dist/`. Na versão atual, a CI ainda chama `check:test`, mas esse alias chega a `agent:verify`. O vínculo histórico não comprova que as fixtures rodam na CI atual. |
+| 462, 464, 466, 468, 472, 480 | `bea79ef` vinculou a sequência por chat às promessas de envio, às retentativas e aos atrasos configuráveis de texto e mídia. O diff inclui a fila, a propagação da falha definitiva e testes de ordenação. O escopo da fila foi conferido no caminho `sendRenderedTemplate`. |
+| 490, 498, 500, 504 | `bb753c7` introduziu a divisão por `$postagem$`, inline e em linha separada, o descarte de segmentos vazios e a seleção de modelos antes da divisão. O caminho atual usa essa divisão para compor o cursor de envio. |
+
+Sete testes com cliente simulado passaram. As linhas 470 e 502 seguem abertas. É preciso distinguir o fluxo sequencial da alternância autorizada pela RN046 antes de atribuir os vínculos que tratam do avanço ao próximo telefone.
+
+Saldo das 242 lacunas originais: 134 vínculos históricos, 14 pendências de código e 94 sentenças sem mapa. A próxima unidade examina o tratamento da tag já existente na publicação prevista pela linha 390.
