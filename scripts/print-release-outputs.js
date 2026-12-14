@@ -7,14 +7,24 @@
 
 const fs = require("fs");
 const path = require("path");
-const { VERSION_FILE_NAME } = require("./release-metadata");
+const { OFFLINE_BUNDLE_NAME, readInstalledOfflineBundle } = require("../src/offline-artifact");
+const { VERSION_FILE_NAME, normalizeTagName } = require("./release-metadata");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 
 function main(argv = process.argv.slice(2), env = process.env) {
   const metadataPath = resolveMetadataPath(argv);
   const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
+  if (metadata.officialRelease && metadata.version !== metadata.packageVersion) {
+    throw new Error("A versão solicitada para a release diverge do pacote instalado.");
+  }
+  const tag = normalizeTagName(metadata.tagName);
+  const directory = path.dirname(metadataPath);
+  const offlineFile = OFFLINE_BUNDLE_NAME.replace(".html", `-${tag}.html`);
+  const offlinePath = path.join(directory, offlineFile);
+  fs.writeFileSync(offlinePath, readInstalledOfflineBundle(directory));
   const outputs = {
+    offline_path: path.relative(ROOT_DIR, offlinePath).split(path.sep).join("/"),
     artifact_name: metadata.artifactName,
     channel: metadata.channel,
     metadata_path: path.relative(ROOT_DIR, metadataPath).replace(/\\/gu, "/"),

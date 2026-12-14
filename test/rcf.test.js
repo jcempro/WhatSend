@@ -526,6 +526,8 @@ test("seleciona ZIP distribuível da release e ignora assets inadequados", () =>
   const asset = selectReleaseAsset({
     assets: [
       { browser_download_url: "https://example.invalid/source.zip", name: "Source.zip" },
+      { browser_download_url: "https://example.invalid/editor.html", name: "WhatSend-Modelo-Offline-v1.0.0.html" },
+      { browser_download_url: "https://example.invalid/docs.zip", name: "WhatSend-Documentacao-v1.0.0.zip" },
       { browser_download_url: "https://example.invalid/app.zip", name: "WhatSend-v1.0.0.zip" },
     ],
   });

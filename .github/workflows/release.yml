@@ -120,6 +120,11 @@ jobs:
           TITLE="${{ steps.release.outputs.release_title }}"
           ZIP_PATH="${{ steps.release.outputs.zip_path }}"
           VERSION_PATH="${{ steps.release.outputs.metadata_path }}"
+          OFFLINE_PATH="${{ steps.release.outputs.offline_path }}"
+          DOCS_PATH="dist/WhatSend-Documentacao-$TAG.zip"
+          git archive --format=zip --output="$DOCS_PATH" HEAD -- README.md RCF.md docs
+          unzip -tq "$DOCS_PATH"
+          assets=("$ZIP_PATH" "$VERSION_PATH" "$OFFLINE_PATH" "$DOCS_PATH")
           release_args=(--target "${{ github.sha }}" --title "$TITLE" --latest)
           if [ -f "dist/release-notes.md" ]; then
             notes_args=(-F dist/release-notes.md)
@@ -128,10 +133,15 @@ jobs:
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" "${release_args[@]}" "${notes_args[@]}"
-            gh release upload "$TAG" "$ZIP_PATH" "$VERSION_PATH" --clobber
+            gh release upload "$TAG" "${assets[@]}" --clobber
           else
-            gh release create "$TAG" "$ZIP_PATH" "$VERSION_PATH" "${release_args[@]}" "${notes_args[@]}"
+            gh release create "$TAG" "${assets[@]}" "${release_args[@]}" "${notes_args[@]}"
           fi
+
+          for asset in "${assets[@]}"; do
+            remote_hash=$(gh release view "$TAG" --json assets | jq -er --arg name "$(basename "$asset")" '.assets[] | select(.name == $name) | .digest')
+            test "$remote_hash" = "sha256:$(sha256sum "$asset" | cut -d' ' -f1)"
+          done
 
       - name: Finalize and converge branches
         run: |
@@ -152,4 +162,6 @@ jobs:
           path: |
             ${{ steps.release.outputs.zip_path }}
             ${{ steps.release.outputs.metadata_path }}
+            ${{ steps.release.outputs.offline_path }}
+            dist/WhatSend-Documentacao-*.zip
           if-no-files-found: error

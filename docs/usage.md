@@ -271,7 +271,7 @@ O botão Atualizar da GUI abre painel visual para atualizar somente `whatsapp-we
 
 ## Bundle offline e formato unificado
 
-O build gera `dist/WhatSend-Modelo-Offline.html` como saída adicional. O arquivo funciona por `file://` desde a primeira abertura e incorpora CSS, scripts, favicon, contrato do pacote e Tabulator 6.5.2 sob licença MIT. A política CSP bloqueia conexões automáticas; não há CDN, servidor, Node.js ou arquivo auxiliar obrigatório em runtime.
+O build gera `dist/WhatSend-Modelo-Offline.html` como saída adicional. Na GUI Node, o botão **Baixar versão offline** fica ao lado de **Desligar**. A release também oferece o mesmo HTML com a versão no nome. O arquivo funciona por `file://` desde a primeira abertura e incorpora CSS, scripts, favicon, contrato do pacote e Tabulator 6.5.2 sob licença MIT. A política CSP bloqueia conexões automáticas; não há CDN, servidor, Node.js ou arquivo auxiliar obrigatório em runtime.
 
 O editor offline contém somente os painéis legais, o modelo e a grade CSV. Ele permite marcações de WhatsApp, múltiplos modelos, `$diatarde$`, `$postagem$`, anexo em Data URI, prévia com a linha selecionada, salvamentos locais e edição tabular. A exportação CSV usa UTF-8 com BOM, `;`, aspas duplas e escape compatível; valores iniciados por caracteres de fórmula são neutralizados como texto e informados na interface.
 

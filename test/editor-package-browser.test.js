@@ -240,7 +240,8 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     const setDownloads = (directory) => cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
     const input = "#templateEditorInput";
     await nodePage.bringToFront();
-    const downloadButton = ".template-card #saveOfflineButton";
+    const downloadButton = ".header-actions #saveOfflineButton";
+    assert.equal(await nodePage.$eval(downloadButton, (button) => button.nextElementSibling?.id), "shutdownButton");
     await setDownloads(downloads.node);
     await nodePage.click(downloadButton);
     await nodePage.waitForFunction(() => document.querySelector("#message.error")?.textContent.includes("Artefato indisponível"));

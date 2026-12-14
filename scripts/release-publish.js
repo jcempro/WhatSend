@@ -114,8 +114,13 @@ function prepareVersionCommit(version, options) {
   if (packageJson.version === version) return;
   packageJson.version = version;
   fs.writeFileSync(PACKAGE_PATH, `${JSON.stringify(packageJson, null, 2)}\n`, "utf8");
-  run("git", ["add", "--", "package.json"]);
-  assertOnlyStaged(["package.json"]);
+  const lockPath = path.join(ROOT_DIR, "package-lock.json");
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+  lock.version = version;
+  lock.packages[""].version = version;
+  fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`, "utf8");
+  run("git", ["add", "--", "package.json", "package-lock.json"]);
+  assertOnlyStaged(["package.json", "package-lock.json"]);
   run("git", ["commit", "-m", `chore: prepara release v${version}`]);
 }
 
@@ -145,7 +150,8 @@ function waitForRelease(version, triggerCommit, options) {
   const assetNames = release.assets.map((asset) => asset.name).sort();
   if (release.tagName !== `v${version}` || release.isDraft || release.isPrerelease || latestTag !== `v${version}`) throw new Error(`RELEASE_REMOTO_INVALIDO:v${version}`);
   if (release.targetCommitish !== triggerCommit) throw new Error(`TAG_RELEASE_DIVERGENTE:${release.targetCommitish};${triggerCommit}`);
-  if (!assetNames.includes(`WhatSend-v${version}.zip`) || !assetNames.includes("whatsend-version.json")) throw new Error("ASSETS_RELEASE_INCOMPLETOS");
+  const expectedAssets = [`WhatSend-v${version}.zip`, "whatsend-version.json", `WhatSend-Modelo-Offline-v${version}.html`, `WhatSend-Documentacao-v${version}.zip`];
+  if (expectedAssets.some((name) => !assetNames.includes(name))) throw new Error("ASSETS_RELEASE_INCOMPLETOS");
   return { primary: options.primary, releaseUrl: release.url, workflowRun: Number(runId) };
 }
 
