@@ -587,9 +587,9 @@ O contrato de versão `1` é:
 }
 ```
 
-Campos adicionais são preservados ao reencapsular quando seguros e não conflitantes. `version`, `template.content`, `csv.content` e hashes válidos são obrigatórios na exportação final. O bundle pode manter edição parcial, mas não pode rotulá-la como pacote completo. Tamanho, profundidade, tipos, versão, nomes e integridade devem ser validados antes de alterar o estado da aplicação.
+Campos adicionais são preservados ao reencapsular quando seguros e não conflitantes. `version`, `template.content`, `csv.content` e hashes válidos são obrigatórios na exportação final. O bundle pode manter edição parcial, mas não pode rotulá-la como pacote completo. Tamanho, profundidade, tipos, versão, nomes e integridade devem ser validados antes de alterar o estado da aplicação. [PENDENTE-CODIGO]
 
-O hash é calculado sobre os bytes UTF-8 exatos de cada conteúdo normalizado somente quanto à remoção do BOM externo; quebras e sintaxe proprietária permanecem intactas. Importação com estado preenchido exige confirmação explícita e aplicação atômica. Falha, versão desconhecida ou integridade divergente não pode produzir estado parcial. O mesmo pacote deve gerar `.md` e `.csv` semanticamente idênticos e o ciclo desacoplar/reencapsular deve ser determinístico, ressalvados `createdAt` e hashes derivados.
+O hash é calculado sobre os bytes UTF-8 exatos de cada conteúdo normalizado somente quanto à remoção do BOM externo; quebras e sintaxe proprietária permanecem intactas. Importação com estado preenchido exige confirmação explícita e aplicação atômica. Falha, versão desconhecida ou integridade divergente não pode produzir estado parcial. O mesmo pacote deve gerar `.md` e `.csv` semanticamente idênticos e o ciclo desacoplar/reencapsular deve ser determinístico, ressalvados `createdAt` e hashes derivados. [PENDENTE-CODIGO]
 
 Na GUI principal, o CSV do pacote alimenta a mesma validação e execução do CSV separado; o modelo permanece editável. No bundle, ambos são editáveis e nunca são processados como campanha. Parser, serializer, schema, normalização e testes devem derivar de implementação comum apta a ser incorporada ao HTML sem dependência de runtime.
 
@@ -607,9 +607,9 @@ Cada ocorrência deve informar tipo, severidade, trecho, linha, coluna e orienta
 
 `src/` contém fontes canônicas, `scripts/` automações e `dist/` somente artefatos gerados ou distribuíveis. Movimentação ou renomeação só ocorre diante de divergência material comprovada e com mapa de origem, destino, referências, rollback e validação; preferência estética não constitui motivo.
 
-`src/brand/` é a origem canônica da identidade visual. O conjunto pequeno e preconstruído de `src/brand/html-favicon/` pode permanecer quando for determinístico, completo e mais simples que adicionar gerador. A adoção de RealFaviconGenerator é opcional, exclusivamente de build, e exige benefício material comprovado, configuração central, licença compatível, cache por hash das entradas e reconstrução limpa. Nenhum gerador remoto ou de runtime é permitido.
+`src/brand/` é a origem canônica da identidade visual. O conjunto pequeno e preconstruído de `src/brand/html-favicon/` pode permanecer quando for determinístico, completo e mais simples que adicionar gerador. A adoção de RealFaviconGenerator é opcional, exclusivamente de build, e exige benefício material comprovado, configuração central, licença compatível, cache por hash das entradas e reconstrução limpa. Nenhum gerador remoto ou de runtime é permitido. [PENDENTE-CODIGO]
 
-Adaptações de favicon, manifesto e referências para local, web, subpath ou bundle devem ocorrer somente no build, sem editar as fontes. Somente campos dependentes do destino podem variar. O build deve validar referências, MIME, paths, base path, hash, idempotência e ausência de fontes canônicas mantidas exclusivamente em `dist/`. Bundle autocontido só incorpora asset de marca com função real.
+Adaptações de favicon, manifesto e referências para local, web, subpath ou bundle devem ocorrer somente no build, sem editar as fontes. Somente campos dependentes do destino podem variar. O build deve validar referências, MIME, paths, base path, hash, idempotência e ausência de fontes canônicas mantidas exclusivamente em `dist/`. Bundle autocontido só incorpora asset de marca com função real. [PENDENTE-CODIGO]
 
 ### RN043 - Instalação Portátil e Dependências
 

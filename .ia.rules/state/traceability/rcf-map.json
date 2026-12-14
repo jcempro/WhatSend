@@ -2509,6 +2509,32 @@
     },
     {
       "artifacts": [
+        "src/whatsend-package.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "23ab093b4416b364a055b02a",
+      "line": 590,
+      "rcf": "RCF.md",
+      "sentenceSha256": "c286d596a846e30c08604840894ccea34f9c389adc8ee1ee0cfeb5f5a60eba9f",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/whatsend-package.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "e15a6454f9e079a0acf5fb65",
+      "line": 592,
+      "rcf": "RCF.md",
+      "sentenceSha256": "7a62049a491fff3ade6f8f83e47c896e02a0f8d5ceb369b5be1f8cac0ce38873",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "scripts/build-offline-bundle.js",
         "src/gui.js"
       ],
@@ -2563,6 +2589,34 @@
       "line": 604,
       "rcf": "RCF.md",
       "sentenceSha256": "d6d28e068cffd59e19022e002c6646da8bebf492c14e3eb3dcefe7a1a41868b1",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/brand/html-favicon/head-modelo.html",
+        "src/brand/html-favicon/site.webmanifest"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "368a0842ac71d1dc53c7042c",
+      "line": 610,
+      "rcf": "RCF.md",
+      "sentenceSha256": "e2ee91f65dedac86ae1a0ca4ed333552b980bac0ee1eea57bdfb5263b73a5f67",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/build-dist.js",
+        "scripts/validate-dist.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "d63268094e07673d9e004d00",
+      "line": 612,
+      "rcf": "RCF.md",
+      "sentenceSha256": "df7875fe4dd52e681e42d0889ecdcc821186867cf5ef00b42058e48e96fe0979",
       "state": "pending",
       "syncCommit": ""
     },
