@@ -18,3 +18,5 @@ A coleta paginada em jcempro/WhatSend retornou seis issues abertas, nenhuma fech
 ## Evidências de 14 de dezembro
 
 A suíte de base passou em 193/193 no host com Chrome e loopback. Na versão corrigida, 199/199 testes passaram, incluindo a versão .opus do exemplo real. O check oficial com fixtures e a auditoria npm passaram. O ensaio em uma sessão autorizada retornou duas mensagens com mídia, uma do tipo ptt e uma do tipo image, ambas com ACK 2. Foram processados um destinatário, zero pulos e zero erros. Autorização, perfis, áudio e destino de teste permanecem locais. A publicação fica vinculada à FT-035 e ao corpo da issue preservado em issue-6.json.
+
+O operador confirmou no destinatário que o áudio toca como mensagem de voz e a imagem abre. Este aceite corresponde aos dois arquivos enviados no ensaio da FT-032.
