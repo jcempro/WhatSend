@@ -19,7 +19,7 @@ const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require(
 const { readCampaignState } = require("../src/campaign-state");
 const { createSession } = require("../src/sessions");
 
-test("pré-validação com anexo ausente encerra a campanha e libera nova tentativa", async (t) => {
+function createFixturePaths(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-preflight-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const logsDir = path.join(root, "logs");
@@ -37,9 +37,15 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
     warnings: path.join(logsDir, "avisos.csv"),
   };
   fs.writeFileSync(paths.csv, "nome,telefone\nTeste,11955550000\n");
-  fs.writeFileSync(paths.template, "Imagem de teste ![imagem](ausente.png)");
   paths.activeSession = { id: "default", name: "Principal" };
   fs.mkdirSync(path.join(paths.auth, "session"), { recursive: true });
+  return paths;
+}
+
+test("pré-validação com anexo ausente encerra a campanha e libera nova tentativa", async (t) => {
+  const paths = createFixturePaths(t);
+  const { root } = paths;
+  fs.writeFileSync(paths.template, "Imagem de teste ![imagem](ausente.png)");
   const spareSession = createSession("Reserva", paths);
   const obsoleteSession = createSession("Obsoleta", paths);
   const sends = [];
@@ -51,6 +57,7 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
     sendMessage: async (to, body) => {
       sends.push({ to, body });
       await sendGate;
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
   const state = createGuiState(paths);
@@ -78,7 +85,8 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   }
 
   const start = await submit("primeira");
-  assert.equal(start.status, 202, await start.text());
+  assert.equal(start.status, 422);
+  assert.match((await start.json()).error, /ausente\.png/u);
   const first = await status();
   const persisted = readCampaignState(root, "default");
   assert.equal(persisted.status, "falhou");
@@ -150,4 +158,84 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   assert.equal(hasActiveGuiOperations(state), false);
   assert.deepEqual(sends, [{ to: "5511955550000@c.us", body: message }]);
   assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, 2);
+});
+
+test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusive após renomear", async (t) => {
+  const { resolveBrowserExecutablePath } = require("../src/browser");
+  let executablePath;
+  try {
+    executablePath = resolveBrowserExecutablePath();
+  } catch (err) {
+    if (err.message.includes("Chrome/Chromium/Edge não encontrado")) return t.skip("Navegador local não provisionado.");
+    throw err;
+  }
+  const paths = createFixturePaths(t);
+  fs.writeFileSync(paths.template, "");
+  const source = process.env.WHATSEND_TEST_OGG;
+  const bytes = source ? fs.readFileSync(source) : Buffer.concat([Buffer.from("OggS"), Buffer.alloc(24), Buffer.from("OpusHead")]);
+  const calls = [];
+  let release;
+  let started;
+  const client = {
+    getNumberId: async (number) => ({ _serialized: number + "@c.us" }),
+    sendMessage: async (_to, media, options) => {
+      calls.push({ name: media.filename, sameBytes: Buffer.from(media.data, "base64").equals(bytes), voice: options.sendAudioAsVoice });
+      return new Promise((resolve) => {
+        release = resolve;
+        started();
+      });
+    },
+  };
+  const state = createGuiState(paths);
+  state.whatsappReady = true;
+  const server = createGuiHttpServer(client, paths, {}, state);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const browser = await require("puppeteer").launch({ executablePath, headless: true, args: ["--disable-background-networking"],
+    userDataDir: path.join(paths.root, "perfil") });
+  try {
+    const names = [source ? path.basename(source) : "voz original.ogg", "áudio [renomeado].ogg"];
+    for (const [index, name] of names.entries()) {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(12000);
+      page.on("dialog", (dialog) => dialog.accept());
+      await page.goto(base);
+      await page.waitForFunction(() => !document.querySelector("#runButton").disabled);
+      const file = path.join(paths.root, name);
+      fs.writeFileSync(file, bytes);
+      await (await page.$("#embeddedAttachmentInput")).uploadFile(file);
+      await page.waitForFunction(() => document.querySelector("#templateEditorInput").value.includes("@embed:"));
+      await page.$eval("#templateEditorInput", (field) => {
+        field.value = "";
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await page.waitForSelector("#templateMediaStatus button");
+      await page.click("#runButton");
+      await page.waitForFunction(() => document.querySelector("#message").textContent.includes("sem referência"));
+      assert.equal(calls.length, index);
+      await page.click("#templateMediaStatus button");
+      await page.waitForFunction(() => document.querySelector("#templateEditorInput").value.startsWith("![Anexo](@embed:"));
+      await page.$eval("#resetSent", (field) => { field.checked = true; });
+      for (const confirmed of index === 0 ? [true] : [false, true]) {
+        const before = calls.length;
+        const sending = new Promise((resolve) => { started = resolve; });
+        await page.click("#runButton");
+        await page.waitForFunction(() => document.querySelector("#message").textContent.includes("Enviados: 0"));
+        await sending;
+        assert.deepEqual(calls[before], { name, sameBytes: true, voice: true });
+        release(confirmed ? { id: { _serialized: "confirmacao-simulada" } } : undefined);
+        await page.waitForFunction(() => document.querySelector("#message").textContent.includes("Processamento concluído"));
+        const result = await page.$eval("#message", (field) => field.textContent);
+        assert.match(result, confirmed ? /Enviados: 1.*Com erro: 0/u : /concluído com falhas.*Enviados: 0.*Com erro: 1/u);
+        assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, confirmed ? 2 : 1);
+        assert.equal(calls.length, before + 1);
+      }
+      await page.close();
+    }
+  } finally {
+    release?.();
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

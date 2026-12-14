@@ -130,6 +130,7 @@ test("anexos embedded usam Data URI terminal e preservam o pipeline de mídia", 
   await sendRenderedTemplate({
     async sendMessage(_to, content, options) {
       calls.push({ content, options });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   }, "5511999999999@c.us", applyTemplate(document.content, { nome: "Ana" }), undefined, {
     embeddedAttachments: document.attachments,
@@ -1261,6 +1262,7 @@ test("anexo OGG externo relativo com .. e espaços resolve fora do repositório"
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -1614,6 +1616,7 @@ for (const interleavingEnabled of [false, true]) {
           }
         }
         confirmed.get(phone).push(plannedItem);
+        return { id: { _serialized: "mensagem-de-teste" } };
       },
     }, paths, {
       interleavingEnabled, interleavingGroupSize: 2, messageDelayEnabled: false, messagesPerTurn: 1,
@@ -1652,6 +1655,7 @@ test("campanha alternada reutiliza uma única ordem efêmera sem persistir a reo
     },
     async sendMessage(_to, content) {
       if (typeof content === "string") messages.push(content);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -1977,6 +1981,7 @@ test("usa modelo selecionado e resolve anexos relativos à pasta do modelo", asy
         typeof content === "string" ? content : content.filename,
         options,
       ]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2030,6 +2035,7 @@ test("não envia duplicado e não revalida número já enviado", async () => {
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2058,6 +2064,7 @@ test("force resend ignora histórico de enviados nessa execução", async () => 
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2118,6 +2125,7 @@ test("mensagem nativa diferente em mais de 10% permite novo envio", async () => 
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2149,6 +2157,7 @@ test("mensagem igual pode reenviar após o prazo configurado", async () => {
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2170,6 +2179,7 @@ test("valida existência no WhatsApp antes de enviar", async () => {
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2190,6 +2200,7 @@ test("envia somente após validação positiva e registra variáveis ausentes", 
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2250,6 +2261,7 @@ test("campanha só avança para próximo telefone após concluir todos os blocos
       if (to === "5519998240000@c.us" && content === "Antes Maria\n") {
         await firstTextSent.promise;
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2298,6 +2310,7 @@ test("não marca destinatário como enviado quando falha após envio parcial", a
       if (content && content.filename === "arquivo.pdf") {
         throw new Error("Falha permanente no envio do anexo");
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2327,6 +2340,7 @@ test("envia anexo local no ponto da notação markdown", async () => {
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2357,6 +2371,7 @@ test("envia postagens forçadas como mensagens consecutivas independentes", asyn
         text: content,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2393,6 +2408,7 @@ test("marcador de postagem impede legenda automática entre segmentos", async ()
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2435,6 +2451,7 @@ test("retenta texto transitório antes de avançar para o próximo bloco", async
           throw new Error("Protocol error (Runtime.callFunctionOn): Target closed");
         }
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2474,6 +2491,7 @@ test("serializa envios concorrentes para o mesmo destinatário", async () => {
       if (content === "Primeiro") {
         await firstSend.promise;
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2508,6 +2526,7 @@ test("envia anexo final com texto como legenda da mesma mensagem", async () => {
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2540,6 +2559,7 @@ test("envia anexo inicial com texto como legenda da mesma mensagem", async () =>
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2587,6 +2607,7 @@ test("envia OGG de áudio como mensagem de voz separada no ponto da notação", 
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2619,7 +2640,10 @@ test("OGG de áudio embutido mantém conteúdo, ordem e apresentação de voz", 
   ].join("\n"));
   const calls = [];
   await sendRenderedTemplate({
-    async sendMessage(_to, content, options) { calls.push({ content, options }); },
+    async sendMessage(_to, content, options) {
+      calls.push({ content, options });
+      return { id: { _serialized: "mensagem-de-teste" } };
+    },
   }, "teste", document.content, undefined, { embeddedAttachments: document.attachments });
   assert.deepEqual(calls.map(({ content }) => typeof content === "string" ? content.trim() : content.filename),
     ["Antes", "audio.ogg", "Depois"]);
@@ -2642,6 +2666,7 @@ test("OGG embutido distingue fallback confirmado e contêiner com vídeo", async
         media.push(item);
         options.push(sendOptions);
         if (sendOptions.sendAudioAsVoice) throw new Error("Voz indisponível no cliente de teste.");
+        return { id: { _serialized: "mensagem-de-teste" } };
       },
     }, "teste", "![](@embed:clipe)", undefined, {
       embeddedAttachments: attachments,
@@ -2679,7 +2704,10 @@ test("arquivo, URL sem extensão e anexo embutido preservam bytes e apresentaç�
     for (const source of [sample.name, url, "@embed:anexo"]) {
       const calls = [];
       await sendRenderedTemplate({
-        async sendMessage(_to, media, options) { calls.push({ media, options }); },
+        async sendMessage(_to, media, options) {
+          calls.push({ media, options });
+          return { id: { _serialized: "mensagem-de-teste" } };
+        },
       }, "teste", "![](" + source + ")", paths, { embeddedAttachments: attachments });
       assert.equal(calls.length, 1, source);
       const { media, options } = calls[0];
@@ -2712,6 +2740,7 @@ test("retry de OGG usa mídia nova e fallback para áudio comum após falha tran
       if (options && options.sendAudioAsVoice) {
         throw new Error("Protocol error (Runtime.callFunctionOn): Promise was collected");
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2764,6 +2793,7 @@ test("erro de frame destacado é transitório e aguarda contexto do WhatsApp vol
       if (sends === 1) {
         throw new Error("Attempted to use detached Frame 'ABC'.");
       }
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2801,6 +2831,7 @@ test("envia OGG externo absoluto com espaços usando nome seguro de arquivo", as
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2839,6 +2870,7 @@ test("não usa legenda automática para OGG de áudio no início ou final", asyn
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2873,6 +2905,7 @@ test("OGG que não é apenas áudio continua como documento", async () => {
         text: typeof content === "string" ? content : undefined,
         to,
       });
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 
@@ -2900,7 +2933,7 @@ test("baixa URL de anexo uma única vez e reutiliza o cache", async () => {
     const { port } = server.address();
     const url = `http://127.0.0.1:${port}/anexo.png`;
     const client = {
-      async sendMessage() {},
+      async sendMessage() { return { id: { _serialized: "mensagem-de-teste" } }; },
     };
 
     await sendRenderedTemplate(client, "5511999999999@c.us", `![](${url})`, paths);

@@ -62,6 +62,7 @@ function createClient(calls) {
     },
     async sendMessage(to, message) {
       calls.push(["sendMessage", to, message]);
+      return { id: { _serialized: "mensagem-de-teste" } };
     },
   };
 }

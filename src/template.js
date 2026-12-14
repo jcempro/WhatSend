@@ -675,10 +675,11 @@ function parseEmbeddedDataUri(value, expectedMime, id) {
   return match[2];
 }
 
-function validateEmbeddedReferences(template) {
+function inspectEmbeddedReferences(template) {
   const document = typeof template === "string" ? parseEmbeddedTemplate(template) : template;
   const used = new Set();
   const issues = [];
+  const unreferenced = [];
 
   for (const part of parseTemplateParts(document.content)) {
     if (part.type !== "media" || !isEmbeddedMediaReference(part.source)) continue;
@@ -688,10 +689,17 @@ function validateEmbeddedReferences(template) {
   }
 
   for (const id of document.attachments.keys()) {
-    if (!used.has(id)) issues.push(`Definição embedded sem referência: ${id}.`);
+    if (!used.has(id)) {
+      issues.push(`Definição embedded sem referência: ${id}.`);
+      unreferenced.push({ id, name: document.attachments.get(id).name });
+    }
   }
 
-  return issues;
+  return { issues, unreferenced };
+}
+
+function validateEmbeddedReferences(template) {
+  return inspectEmbeddedReferences(template).issues;
 }
 
 function isEmbeddedMediaReference(source) {
@@ -702,6 +710,7 @@ module.exports = {
   applyTemplate,
   decodeHtmlEntities,
   inspectTemplateSyntax,
+  inspectEmbeddedReferences,
   normalizeTemplateText,
   replaceTemplateExpressions,
   normalizeMediaSource,

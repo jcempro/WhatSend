@@ -47,6 +47,7 @@ const {
 const { parseListFilter } = require("./data");
 const {
   inspectTemplateSyntax,
+  inspectEmbeddedReferences,
   isEmbeddedMediaReference,
   parseEmbeddedTemplate,
   parseTemplateParts,
@@ -1141,7 +1142,9 @@ async function routeGuiRequest(req, res, context) {
       return;
     }
 
-    runGuiCampaign(payload, context).catch((err) => {
+    await runGuiCampaign(payload, context, () => {
+      sendJson(res, 202, { ok: true, campaign: context.state.campaign, message: "Pré-validação concluída." });
+    }).catch((err) => {
       context.state.busy = false;
       context.state.finishedAt = new Date().toISOString();
       context.state.lastError = err.message || String(err);
@@ -1154,12 +1157,7 @@ async function routeGuiRequest(req, res, context) {
         message: `Processamento interrompido: ${context.state.lastError}`,
         type: "error",
       });
-      scheduleAutoGuiShutdown(context, "gui_processing_finished");
-    });
-
-    sendJson(res, 202, {
-      message: "Processamento iniciado.",
-      ok: true,
+      if (!res.headersSent) sendJson(res, 422, { ok: false, error: context.state.lastError });
     });
     return;
   }
@@ -1170,12 +1168,12 @@ async function routeGuiRequest(req, res, context) {
   });
 }
 
-async function runGuiCampaign(payload, context) {
+async function runGuiCampaign(payload, context, onValidated) {
   const { state } = context;
   const acquired = state.campaign;
   const operationId = beginGuiOperation(state, "campaign", { interruptible: false });
   try {
-    await executeGuiCampaign(payload, context);
+    await executeGuiCampaign(payload, context, onValidated);
     endGuiOperation(state, operationId, "concluido");
   } catch (error) {
     endGuiOperation(state, operationId, "falhou");
@@ -1192,12 +1190,13 @@ async function runGuiCampaign(payload, context) {
   }
 }
 
-async function executeGuiCampaign(payload, context) {
+async function executeGuiCampaign(payload, context, onValidated) {
   const { state } = context;
   state.busy = true;
   state.finishedAt = null;
   state.lastError = "";
   state.log = [];
+  state.delivery = { sent: 0, skip: 0, error: 0 };
   state.progress = {
     active: true,
     current: 0,
@@ -1213,7 +1212,10 @@ async function executeGuiCampaign(payload, context) {
     campaignState: state.campaign,
     forceResend: Boolean(payload.forceResend),
     idempotencyKey: String(payload.operationKey || ""),
-    onProgress: (event) => pushGuiLog(state, event),
+    onProgress: (event) => {
+      if (Object.hasOwn(state.delivery, event.type)) state.delivery[event.type] += 1;
+      pushGuiLog(state, event);
+    },
     resetSent: Boolean(payload.resetSent),
     sender: String(payload.sender || ""),
     gui: true,
@@ -1257,14 +1259,15 @@ async function executeGuiCampaign(payload, context) {
   }
 
   state.status = "executando";
+  onValidated();
   const result = await processCampaign(context.client, executionPaths, options);
   state.campaign = result.state;
   state.busy = false;
   state.finishedAt = new Date().toISOString();
   state.progress = {
     active: false,
-    current: state.progress && state.progress.total ? state.progress.total : 0,
-    percent: 100,
+    current: result.interrupted ? state.progress.current : state.progress.total,
+    percent: result.interrupted ? state.progress.percent : 100,
     total: state.progress ? state.progress.total : 0,
   };
   state.status = result.interrupted ? "interrompido" : "concluido";
@@ -1272,7 +1275,8 @@ async function executeGuiCampaign(payload, context) {
 }
 
 function materializeGuiExecutionPaths(payload, basePaths = PATHS) {
-  fs.mkdirSync(GUI_RUNTIME_DIR, { recursive: true });
+  const runtimeDir = path.join(basePaths.root || ROOT_DIR, ".runtime", "gui");
+  fs.mkdirSync(runtimeDir, { recursive: true });
 
   const paths = {
     ...basePaths,
@@ -1286,7 +1290,7 @@ function materializeGuiExecutionPaths(payload, basePaths = PATHS) {
 
   if (templateText.trim() || templateFileContent.trim()) {
     const explicitTemplateBaseDir = resolveGuiTemplateBaseDir(payload.templateBaseDir);
-    const templatePath = path.join(GUI_RUNTIME_DIR, "template.md");
+    const templatePath = path.join(runtimeDir, "template.md");
     fs.writeFileSync(
       templatePath,
       normalizeTextContent(templateText.trim() ? templateText : templateFileContent),
@@ -1309,7 +1313,7 @@ function materializeGuiExecutionPaths(payload, basePaths = PATHS) {
   }
 
   if (payload.csvFile && String(payload.csvFile.content || "").trim()) {
-    const csvPath = path.join(GUI_RUNTIME_DIR, "clientes.csv");
+    const csvPath = path.join(runtimeDir, "clientes.csv");
     fs.writeFileSync(csvPath, normalizeTextContent(payload.csvFile.content || ""), "utf8");
     paths.csv = csvPath;
   }
@@ -1348,13 +1352,24 @@ function validateGuiPayload(payload = {}, basePaths = PATHS) {
     (templateFile && String(templateFile.content || "").trim()) ||
     readOptionalFile(basePaths.template);
 
-  if (containsSenderMarker(parseEmbeddedTemplate(templateCandidate).content)) {
+  let document;
+  try {
+    document = parseEmbeddedTemplate(templateCandidate);
+  } catch (error) {
+    return { ok: false, errors: [...errors, error.message] };
+  }
+  const embedded = inspectEmbeddedReferences(document);
+  errors.push(...embedded.issues);
+  for (const attachment of embedded.unreferenced) {
+    errors.push(`Insira ![Anexo](@embed:${attachment.id}) no ponto do modelo onde deseja enviar ${attachment.name}.`);
+  }
+  if (containsSenderMarker(document.content)) {
     const sender = validateSender(payload.sender);
     if (!sender.valid) errors.push(sender.error);
   }
 
-  const syntaxIssues = inspectTemplateSyntax(templateCandidate);
-  const editorialIssues = analyzeTemplate(templateCandidate);
+  const syntaxIssues = inspectTemplateSyntax(document.content);
+  const editorialIssues = analyzeTemplate(document.content);
 
   if (filter) {
     try {
@@ -1422,8 +1437,14 @@ function analyzeGuiTemplateMedia(payload = {}, basePaths = PATHS) {
       : providedTemplatePath
         ? path.dirname(providedTemplatePath)
         : undefined);
+  let document;
+  try {
+    document = parseEmbeddedTemplate(normalizeTextContent(templateCandidate));
+  } catch (error) {
+    return { ok: false, errors: [...errors, error.message] };
+  }
   const mediaIssues = validateTemplateMediaReferences(
-    normalizeTextContent(templateCandidate),
+    document,
     {
       ...basePaths,
       root: basePaths.root || ROOT_DIR,
@@ -1431,7 +1452,7 @@ function analyzeGuiTemplateMedia(payload = {}, basePaths = PATHS) {
       ...(templateBaseDir ? { templateBaseDir } : {}),
     },
   );
-  const localMediaCount = parseTemplateParts(templateCandidate)
+  const localMediaCount = parseTemplateParts(document.content)
     .filter((part) => part.type === "media" && !isUrl(part.source) && !isEmbeddedMediaReference(part.source))
     .length;
 
@@ -1439,8 +1460,9 @@ function analyzeGuiTemplateMedia(payload = {}, basePaths = PATHS) {
     errors,
     localMediaCount,
     mediaIssues,
+    unreferenced: inspectEmbeddedReferences(document).unreferenced,
     ok: errors.length === 0,
-    needsTemplateBaseDir: mediaIssues.length > 0 && !explicitTemplateBaseDir,
+    needsTemplateBaseDir: localMediaCount > 0 && mediaIssues.some((issue) => issue.includes("Anexo não encontrado")) && !explicitTemplateBaseDir,
   };
 }
 
@@ -3660,7 +3682,7 @@ function renderGuiHtml() {
           <button id="runButton" type="submit" data-hint="Iniciar a campanha com o modelo e os destinatários selecionados">Executar</button>
             <p id="summary">Usa os arquivos padrão quando nenhum substituto é informado.</p>
           </div>
-          <div id="message" class="message"></div>
+          <div id="message" class="message" role="status" aria-live="polite"></div>
         </section>
       </form>
 
@@ -3848,6 +3870,9 @@ function renderGuiHtml() {
     let currentEditorialIssues = [];
     let lastGuiState = null;
     let completionInvalidated = false;
+    let submitting = false;
+    let followedCampaignId = "";
+    let statusRequest = 0;
     const embeddedAttachmentCapabilities = ${JSON.stringify(getEmbeddedAttachmentCapabilities())};
     const maxEmbeddedAttachmentBytes = ${MAX_EMBEDDED_ATTACHMENT_BYTES};
     const tabDeleteIcon = ${JSON.stringify(renderGuiIcon("fontawesome:solid:trash"))};
@@ -4432,6 +4457,7 @@ function renderGuiHtml() {
 
     function handleTemplateInputChanged() {
       markTemplateDirty();
+      scheduleTemplateMediaAnalysis();
       if (!isComposingTemplate && hasTemplateSeparator(templateEditorInput.value)) {
         const splitBlocks = splitEditorBlocks(templateEditorInput.value);
         templateBlocks.splice(activeTemplateBlock, 1, ...splitBlocks);
@@ -5316,10 +5342,10 @@ function renderGuiHtml() {
     }
 
     function scheduleTemplateMediaAnalysis() {
+      templateAnalysisToken += 1;
       window.clearTimeout(templateAnalysisTimer);
       templateAnalysisTimer = window.setTimeout(() => {
         analyzeTemplateMedia().catch((err) => {
-          setTemplateBaseDirVisible(true);
           setTemplateMediaStatus(err.message, "error");
         });
       }, 350);
@@ -5337,8 +5363,6 @@ function renderGuiHtml() {
         return;
       }
 
-      setTemplateMediaStatus("Analisando anexos do modelo...", "info");
-
       const result = await postJson("/api/template/analyze", {
         templateBaseDir: templateBaseDirInput.value,
         templateFile: shouldUseSelectedTemplateFile(templateFile, templateTextHidden.value) ? templateFile : null,
@@ -5350,11 +5374,19 @@ function renderGuiHtml() {
       if (token !== templateAnalysisToken) return;
 
       if (result.mediaIssues && result.mediaIssues.length) {
-        setTemplateBaseDirVisible(true);
-        setTemplateMediaStatus(
-          "Anexo não localizado. Informe a pasta de referência dos anexos ou use fullpath no modelo.",
-          "error",
-        );
+        setTemplateBaseDirVisible(result.needsTemplateBaseDir || Boolean(templateBaseDirInput.value.trim()));
+        setTemplateMediaStatus(result.mediaIssues.join(" "), "error");
+        for (const attachment of result.unreferenced || []) {
+          const restore = document.createElement("button");
+          restore.type = "button";
+          restore.textContent = "Inserir referência a " + attachment.name;
+          restore.addEventListener("click", () => {
+            if (token !== templateAnalysisToken) return;
+            templateEditorInput.setSelectionRange(templateEditorInput.selectionStart, templateEditorInput.selectionStart);
+            insertTextAtCursor("![Anexo](@embed:" + attachment.id + ")");
+          });
+          templateMediaStatus.append(" ", restore);
+        }
         return;
       }
 
@@ -5495,12 +5527,29 @@ function renderGuiHtml() {
       const ready = Boolean(state.whatsappReady);
       const campaignActive = Boolean(state.campaign && ["preparando", "validando", "executando", "interrupcao_solicitada", "interrompendo"].includes(state.campaign.status));
       statusPill.textContent = campaignActive ? "Executando" : statusLabel(state.status, ready);
-      button.disabled = campaignActive || !ready;
+      button.disabled = submitting || campaignActive || !ready;
       form.classList.toggle("campaign-locked", campaignActive);
       if ("inert" in form) form.inert = campaignActive;
       interruptCampaignButton.hidden = !campaignActive;
       interruptCampaignButton.disabled = Boolean(state.campaign && ["interrupcao_solicitada", "interrompendo"].includes(state.campaign.status));
       if (campaignActive) completionInvalidated = false;
+      if (campaignActive && !followedCampaignId) followedCampaignId = state.campaign.id;
+      if (state.campaign && state.campaign.id === followedCampaignId) {
+        const counts = state.delivery;
+        const summary = counts ? " Enviados: " + counts.sent + ". Pulados: " + counts.skip + ". Com erro: " + counts.error + "." : "";
+        if (state.campaign.status === "falhou") {
+          showMessage((state.campaign.error || state.lastError || "A campanha falhou.") + summary, "error");
+        } else if (state.campaign.status === "interrompido") {
+          showMessage("Campanha interrompida." + summary, "warning");
+        } else if (state.campaign.status === "concluido") {
+          if (counts && counts.error) showMessage("Processamento concluído com falhas." + summary, "warning");
+          else showMessage("Processamento concluído." + summary, "ok");
+        } else {
+          const tip = state.status === "executando" ? " Para acompanhar áudio e anexos, mantenha a aba do WhatsApp Web visível." : "";
+          showMessage(statusLabel(state.status, ready) + "." + summary + tip, "info");
+        }
+        if (!campaignActive) followedCampaignId = "";
+      }
       renderTopProgress(state);
       renderSessions(state);
       renderUpdateCheck(state.updateCheck || {});
@@ -5688,9 +5737,10 @@ function renderGuiHtml() {
     }
 
     async function refreshStatus() {
+      const request = ++statusRequest;
       const response = await fetch("/api/status", { cache: "no-store" });
       const data = await response.json();
-      renderStatus(data.state);
+      if (request === statusRequest) renderStatus(data.state);
     }
 
     function startStatusPolling() {
@@ -5799,6 +5849,9 @@ function renderGuiHtml() {
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (submitting) return;
+      submitting = true;
+      followedCampaignId = "";
       clearMessage();
       button.disabled = true;
 
@@ -5841,16 +5894,15 @@ function renderGuiHtml() {
         }
         if (editorialErrors.length) payload.confirmEditorialIssues = true;
 
-        await postJson("/api/run", payload);
-        showMessage(
-          "Processamento iniciado. Se áudio ou anexos parecerem lentos, mantenha a aba do WhatsApp Web visível.",
-          "warning",
-        );
+        const accepted = await postJson("/api/run", payload);
+        followedCampaignId = accepted.campaign.id;
         await refreshStatus();
         startStatusPolling();
       } catch (err) {
         showMessage(err.message, "error");
-        button.disabled = false;
+      } finally {
+        submitting = false;
+        button.disabled = Boolean(lastGuiState && (lastGuiState.busy || !lastGuiState.whatsappReady));
       }
     });
 
@@ -5991,7 +6043,7 @@ function renderGuiHtml() {
         const data = await readEmbeddedAttachment(file);
         const id = createEmbeddedId(file.name);
         appendEmbeddedDefinition(id, file, data);
-        insertTextAtCursor("![" + file.name + "](@embed:" + id + ")");
+        insertTextAtCursor("![" + file.name.replaceAll("]", "") + "](@embed:" + id + ")");
         setTemplateMediaStatus("Anexo incorporado: " + file.name + " (" + Math.ceil(file.size / 1024) + " KiB).", "ok");
       } catch (err) {
         showMessage(err.message, "error");

@@ -587,6 +587,7 @@ async function sendOggVoiceMessage(client, chatId, filename, createMedia, part, 
       },
     );
   } catch (voiceErr) {
+    if (voiceErr?.code === "ENVIO_SEM_CONFIRMACAO") throw voiceErr;
     emitMediaProgress(progressOptions, {
       message: `Áudio ${filename}: envio como voz falhou; tentando como áudio comum.`,
       type: "warning",
@@ -653,8 +654,15 @@ async function sendConfirmedMessageWithRetry(client, chatId, contentFactory, opt
   for (let attempt = 1; attempt <= retries; attempt += 1) {
     try {
       await assertWhatsAppSendContextReady(client);
-      return await client.sendMessage(chatId, contentFactory(), options);
+      const message = await client.sendMessage(chatId, contentFactory(), options);
+      if (!message?.id?._serialized) {
+        const error = new Error("O WhatsApp não retornou o identificador da mensagem. Confira a conversa antes de reenviar.");
+        error.code = "ENVIO_SEM_CONFIRMACAO";
+        throw error;
+      }
+      return message;
     } catch (err) {
+      if (err?.code === "ENVIO_SEM_CONFIRMACAO") throw err;
       lastError = err;
 
       if (attempt >= retries || !isTransientSendError(err)) {
