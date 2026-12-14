@@ -343,3 +343,11 @@ O Worker gravou os dois pareceres. A etapa de validação terminou em `WORKER_IN
 | 728 | A verificação funcional do bundle em Chrome documentada nas linhas 569 e 575 impede o aceite integral da validação conjunta das barras, do editor e da distribuição. Os testes de ícones e de presença no HTML passaram. |
 
 Saldo das 242 lacunas iniciais: 164 vínculos históricos, 50 pendências de código e 28 sentenças sem mapa. A próxima unidade compara os controles do pacote nas linhas 590, 592 e 594.
+
+## Pacote interoperável e referências de marca
+
+O job `c4b352f3-aa14-4874-8248-9d906f0573d0` leu o recorte. Quatro ações consecutivas foram rejeitadas, a última por usar caminho absoluto na edição. Após 339,679 s, o provedor encerrou a unidade com `WORKER_INCOMPLETE`. O arquivo permaneceu igual ao checkpoint `49c087c`, sem parecer ou commit do Worker. Q8S 1/10 registrada na revisão 1. Os ensaios originais foram preservados.
+
+Os [pareceres de preservação e integridade](pacote-590-594.md) registram as pendências de código das linhas 590 e 592. A linha 594 foi separada em uma unidade com leitura de evidências e criação de um parecer próprio. A GUI passou pelos controles adicionais de confirmação de importação, edição e composição do pedido em Chrome com respostas simuladas.
+
+Nas linhas 610 e 612, o cabeçalho e o manifesto da marca referenciam quatro PNGs ausentes da fonte e da distribuição isolada: `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-192x192.png` e `web-app-manifest-512x512.png`. O verificador `validateStructure` aceitou essa árvore. O favicon SVG está presente. A completude dos recursos e a validação das referências ficam pendentes. Das 242 lacunas iniciais, 164 têm vínculo histórico, 54 têm pendência de código e 24 seguem sem mapa.
