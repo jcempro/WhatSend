@@ -29,7 +29,8 @@ function contrast(foreground, background) {
 }
 
 async function verifyControls(page, surface) {
-  for (const id of ["savePackageButton", "openPackageButton"]) {
+  const backgrounds = {};
+  for (const id of ["saveTemplateButton", "savePackageButton", "openPackageButton"]) {
     const selector = "#" + id;
     const measure = () => page.$eval(selector, async (button) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -40,6 +41,7 @@ async function verifyControls(page, surface) {
     });
     await page.mouse.move(0, 0);
     const normal = await measure();
+    backgrounds[id] = normal.background;
     await page.hover(selector);
     const hover = await measure();
     await page.mouse.down();
@@ -47,7 +49,10 @@ async function verifyControls(page, surface) {
     // Soltar fora do botão evita abrir o seletor ou iniciar um download nesta medição.
     await page.mouse.move(0, 0);
     await page.mouse.up();
-    await page.$eval(selector, (button) => button.previousElementSibling.focus());
+    await page.focus(selector);
+    await page.keyboard.down("Shift");
+    await page.keyboard.press("Tab");
+    await page.keyboard.up("Shift");
     await page.keyboard.press("Tab");
     const focus = await measure();
     assert.ok(focus.focus && focus.outline !== "none" && focus.width >= 2, surface + " foco " + id);
@@ -66,15 +71,59 @@ async function verifyControls(page, surface) {
     }
     console.log(surface, id, "repouso/hover/foco", ratios.map((n) => n.toFixed(2)).join("/"));
   }
+  assert.notEqual(backgrounds.savePackageButton, backgrounds.saveTemplateButton);
+  assert.notEqual(backgrounds.openPackageButton, backgrounds.saveTemplateButton);
+}
+
+async function verifyPaintedWord(page, word, selected) {
+  const region = await page.$eval("#templateEditorInput", (editor, { word, selected }) => {
+    const style = getComputedStyle(editor);
+    const highlight = document.querySelector("#templateHighlight");
+    const canvas = document.createElement("canvas").getContext("2d");
+    canvas.font = style.fontSize + " " + style.fontFamily;
+    const prefix = editor.value.slice(0, editor.value.lastIndexOf(word));
+    const bounds = editor.getBoundingClientRect();
+    const colors = getComputedStyle(editor, "::selection");
+    const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+    return {
+      clip: { x: Math.ceil(bounds.left + scrollX + parseFloat(style.paddingLeft) + canvas.measureText(prefix).width),
+        y: Math.ceil(bounds.top + scrollY + parseFloat(style.paddingTop)), width: Math.floor(canvas.measureText(word).width),
+        height: Math.floor(parseFloat(style.lineHeight)) },
+      foreground: rgb(selected ? colors.color : getComputedStyle(highlight).color),
+      background: selected ? rgb(colors.backgroundColor) : [255, 255, 255],
+    };
+  }, { word, selected });
+  const png = await page.screenshot({ clip: region.clip, encoding: "base64" });
+  const counts = await page.evaluate(async ({ png, foreground, background }) => {
+    const bitmap = new Image();
+    bitmap.src = "data:image/png;base64," + png;
+    await bitmap.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    return [foreground, background].map((rgb) => {
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (rgb.every((c, j) => Math.abs(c - pixels[i + j]) <= 32)) count++;
+      }
+      return count;
+    });
+  }, { png, foreground: region.foreground, background: region.background });
+  assert.ok(counts[0] >= word.length && counts[1] >= word.length, "Glifos e fundo da palavra " + word + ": " + counts);
 }
 
 async function selectLastWord(page, word) {
   const input = "#templateEditorInput";
   await page.focus(input);
   await page.keyboard.press("End");
+  await verifyPaintedWord(page, word, false);
   await page.keyboard.down("Shift");
   for (let index = 0; index < word.length; index++) await page.keyboard.press("ArrowLeft");
   await page.keyboard.up("Shift");
+  await verifyPaintedWord(page, word, true);
   const selection = await page.$eval(input, (editor) => {
     const style = getComputedStyle(editor, "::selection");
     const highlight = document.querySelector("#templateHighlight");
@@ -154,6 +203,16 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
       await page.bringToFront();
       await page.goto(surface === "node" ? "http://127.0.0.1/" : pathToFileURL(bundle.outputPath).href, { waitUntil: "domcontentloaded" });
       await verifyControls(page, surface);
+      const desktop = page.viewport();
+      await page.setViewport({ width: 375, height: 812 });
+      for (const id of ["templateEditorInput", "savePackageButton", "openPackageButton", "saveTemplateButton"]) {
+        const fits = await page.$eval("#" + id, (element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1;
+        });
+        assert.ok(fits, surface + ": " + id + " ultrapassou a largura de 375 px");
+      }
+      await page.setViewport(desktop);
     }
     assert.deepEqual(errors, []);
     const cdp = await nodePage.createCDPSession();

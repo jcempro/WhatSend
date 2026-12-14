@@ -2,6 +2,6 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Validar os pré-requisitos de ícones e atribuições do build de produto. Gerar e validar a distribuição em área isolada desta raiz para preservar o dist de governança existente. A suíte passou em 185/185 e o Chrome confirmou a conservação do pacote nas duas interfaces. Restam os aceites visuais, auditoria por cadeia (#2), verificação nos aparelhos (#1/#3) e aceite integrado.
+proximo_ponto_executavel=Executar a pré-validação CLI com fixtures sintéticas no produto extraído do ZIP e dependências já instaladas. A instalação limpa aguarda disponibilidade dos tarballs do lockfile. Build, 74 arquivos do ZIP, ícones, atribuições e verificação visual do editor passaram. Restam auditoria por cadeia (#2), verificação nos aparelhos (#1/#3) e aceites humanos.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
