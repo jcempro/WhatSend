@@ -52,3 +52,16 @@ O relatório citado na issue e a coleta anterior no início da FT têm datas e b
 | zod | 3.25.76 | alta | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | `<4.6.6` |
 
 O aviso de `csv-parse` informa a faixa anterior a 7.0.2. O manifesto admite essa correção pela regra `^7.0.0`. A consulta offline à versão 7.0.2 no cache do projeto retornou `ENOTCACHED`. A atualização exige resolver o artefato, validar a integridade e testar as entradas CSV do produto. As demais linhas também precisam de verificação de compatibilidade, inclusive os overrides de glob e minimatch. Nenhuma vulnerabilidade está marcada como resolvida por este inventário.
+
+## Dependências diretas que introduzem os pacotes inventariados
+
+A consulta local `npm ls --all --json --long` terminou com código 0. O cruzamento por nome, versão e caminho físico alcançou os 24 nomes da tabela. Alguns pacotes transitivos aparecem em mais de uma cadeia.
+
+| Dependência direta | Escopo | Pacotes do inventário alcançados |
+| --- | --- | --- |
+| csv-parse | Produção | csv-parse 7.0.1 |
+| proxy-agent | Produção | proxy-agent 8.0.2, pac-proxy-agent 9.1.0, get-uri 8.0.1, basic-ftp e ip-address |
+| whatsapp-web.js | Produção | whatsapp-web.js, puppeteer, puppeteer-core, @puppeteer/browsers, chromium-bidi, zod, ws, extract-zip, unzipper, proxy-agent 6.5.0, pac-proxy-agent 7.2.0, get-uri 6.0.5, basic-ftp, ip-address, archiver, archiver-utils, zip-stream, readdir-glob, glob, minimatch, brace-expansion e js-yaml |
+| terser | Desenvolvimento e build | terser 5.49.0 |
+
+O cache interno `.runtime/npm-cache-ft017` contém os 171 tarballs distintos requeridos para instalar o lockfile de produção no Windows. A instalação limpa offline do distribuidor confirmou os bytes necessários à versão atual. A listagem dos quatro caches internos não localizou o tarball corrigido de csv-parse 7.0.2. Consultar avisos atualizados e corrigir o lockfile permanecem pendentes.
