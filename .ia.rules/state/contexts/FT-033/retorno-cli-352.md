@@ -72,4 +72,4 @@ function emitUpdateState(state, stream = process.stdout) {
 
 ## Parecer
 
-Aguardando revisão local.
+Na falha, a CLI envia ao operador, via `stdout`, um estado estruturado (marcado e serializado em JSON) contendo `status: "falhou"`, `result`, `recovery`, `restart` e `rollback`; e, via `stderr`, uma mensagem curta de erro (`Atualização falhou: <message>`) com código de saída `1`. A orientação de recuperação está limitada ao que for declarado em `recovery`, sem suposições ou ações automáticas além do rollback automático já tentado.
