@@ -351,9 +351,9 @@ Devem existir scripts de atualização no root para Windows e macOS/Linux. [3afd
 
 O backend deve centralizar quatro ações: atualizar somente `whatsapp-web.js`; atualizar todas as dependências, incluindo esse motor; atualizar o software pela origem oficial e sincronizar as dependências declaradas pelo novo `package.json`; e reverter a última atualização válida. GUI e CLI devem apenas selecionar a ação, exigir confirmação explícita e exibir estado, progresso, resultado, erro relevante e recuperação sucinta. [996e99d]
 
-Cada operação deve publicar uma máquina de estados monotônica e observável, no mínimo `preparando`, `salvando snapshot`, `baixando` ou `resolvendo dependências`, `aplicando`, `validando`, `revertendo` quando aplicável e um terminal inequívoco `concluída`, `sem alteração`, `revertida` ou `falhou`. O estado terminal, a ação, o resultado, o erro e a orientação de recuperação devem ser persistidos atomicamente antes de qualquer substituição do processo, continuar consultáveis pela CLI e pela GUI e ser reapresentados pela nova instância até reconhecimento do usuário ou início de outra operação. Perda transitória da conexão da GUI não pode converter execução em sucesso, falha ou estado desconhecido.
+Cada operação deve publicar uma máquina de estados monotônica e observável, no mínimo `preparando`, `salvando snapshot`, `baixando` ou `resolvendo dependências`, `aplicando`, `validando`, `revertendo` quando aplicável e um terminal inequívoco `concluída`, `sem alteração`, `revertida` ou `falhou`. O estado terminal, a ação, o resultado, o erro e a orientação de recuperação devem ser persistidos atomicamente antes de qualquer substituição do processo, continuar consultáveis pela CLI e pela GUI e ser reapresentados pela nova instância até reconhecimento do usuário ou início de outra operação. Perda transitória da conexão da GUI não pode converter execução em sucesso, falha ou estado desconhecido. [PENDENTE-CODIGO]
 
-Antes de cada atualização ou reversão, o backend deve registrar em `.runtime/updates` o estado do software, `package.json`, lockfile, versões instaladas das dependências afetadas, origem, data, ação e dados suficientes para restaurar a última operação válida. O snapshot não deve conter dados de clientes, sessões, logs, configurações, `.env` ou outros dados operacionais do usuário.
+Antes de cada atualização ou reversão, o backend deve registrar em `.runtime/updates` o estado do software, `package.json`, lockfile, versões instaladas das dependências afetadas, origem, data, ação e dados suficientes para restaurar a última operação válida. O snapshot não deve conter dados de clientes, sessões, logs, configurações, `.env` ou outros dados operacionais do usuário. [PENDENTE-CODIGO]
 
 Atualização de software e de dependências deve avisar antes da confirmação que versões novas podem introduzir incompatibilidades e quebrar um ambiente estável. A operação deve validar a instalação e a compatibilidade aplicável, remover dependências órfãs por poda segura e, em falha, interromper sem estado parcial e restaurar automaticamente o snapshot quando possível. Reversão deve restaurar software, dependências e metadados do último snapshot, preservando dados operacionais.
 
@@ -367,13 +367,13 @@ O atualizador deve consultar `https://github.com/JeanCarloEM/WhatSend` por APIs 
 
 Antes de baixar qualquer pacote, o atualizador deve identificar a versão remota por metadados leves da API do GitHub. Para Release, o identificador deve usar o `tag_name` e o commit SHA associado ao tag ou ao `target_commitish` quando este já for um SHA completo. Para `main`, o identificador deve usar o commit SHA retornado pela API da branch. [74eca82]
 
-O atualizador deve manter no root o arquivo `whatsend-version.json`, contendo o repositório, tipo de origem, versão, canal, tag quando aplicável, commit SHA, nome do artefato, `versionId` determinístico e datas relevantes. Esse arquivo é operacional, pequeno, deve ser gerado pelo build distribuível e serve para comparar a instalação local com a versão remota sem depender de Git nem baixar o pacote completo.
+O atualizador deve manter no root o arquivo `whatsend-version.json`, contendo o repositório, tipo de origem, versão, canal, tag quando aplicável, commit SHA, nome do artefato, `versionId` determinístico e datas relevantes. Esse arquivo é operacional, pequeno, deve ser gerado pelo build distribuível e serve para comparar a instalação local com a versão remota sem depender de Git nem baixar o pacote completo. [PENDENTE-CODIGO]
 
 Quando `whatsend-version.json` indicar a mesma versão remota disponível, a atualização deve ser encerrada sem download do pacote, sem reinstalação de dependências e sem alteração de arquivos locais. [74eca82]
 
-Quando o arquivo de versão não existir, estiver inválido ou não corresponder à versão remota, o pacote remoto deve ser baixado e aplicado. O arquivo `whatsend-version.json` só deve ser gravado após a cópia dos arquivos, a sincronização das dependências npm e a validação do navegador terminarem com sucesso.
+Quando o arquivo de versão não existir, estiver inválido ou não corresponder à versão remota, o pacote remoto deve ser baixado e aplicado. O arquivo `whatsend-version.json` só deve ser gravado após a cópia dos arquivos, a sincronização das dependências npm e a validação do navegador terminarem com sucesso. [PENDENTE-CODIGO]
 
-Arquivos operacionais locais devem ser preservados durante a atualização, incluindo `clientes.csv`, `texto.md`, `.env`, logs, sessões do WhatsApp, runtime local e `node_modules`.
+Arquivos operacionais locais devem ser preservados durante a atualização, incluindo `clientes.csv`, `texto.md`, `.env`, logs, sessões do WhatsApp, runtime local e `node_modules`. [PENDENTE-CODIGO]
 
 Depois de atualizar os arquivos do projeto, o atualizador deve sincronizar dependências npm e revalidar navegador compatível. [df97388]
 
@@ -417,21 +417,21 @@ A release deve incluir somente arquivos necessários à execução e documentaç
 
 O arquivo `whatsend-version.json` deve ser gerado automaticamente em `./dist` antes do empacotamento e deve integrar tanto o ZIP distribuível quanto os assets independentes da Release quando publicados pelo workflow. [9d19ae2]
 
-Arquivos JavaScript distribuídos devem ser minificados por biblioteca Open Source mantida. Documentação, arquivos de configuração, scripts shell/batch e formatos em que a minificação possa alterar semântica não devem ser minificados.
+Arquivos JavaScript distribuídos devem ser minificados por biblioteca Open Source mantida. Documentação, arquivos de configuração, scripts shell/batch e formatos em que a minificação possa alterar semântica não devem ser minificados. [6dd238b]
 
-Quando um arquivo minificado possuir cabeçalho inicial de licença, copyright, autoria, atribuição, disclaimer ou aviso legal equivalente, esse cabeçalho deve ser preservado integralmente no início do arquivo distribuído, sem minificação, reformatação ou alteração. A minificação deve ser aplicada somente ao restante do conteúdo.
+Quando um arquivo minificado possuir cabeçalho inicial de licença, copyright, autoria, atribuição, disclaimer ou aviso legal equivalente, esse cabeçalho deve ser preservado integralmente no início do arquivo distribuído, sem minificação, reformatação ou alteração. A minificação deve ser aplicada somente ao restante do conteúdo. [6dd238b]
 
 A release não deve incluir `node_modules/`, `.git/`, diretórios iniciados por `.`, `AGENTS.md`, testes, caches, logs com conteúdo, sessões, `.wwebjs_sessions.json`, `.env` real ou qualquer arquivo operacional/sensível.
 
-O `package.json` distribuído em `dist` deve conter apenas dependências de runtime e scripts necessários à execução/atualização. Dependências exclusivas de desenvolvimento, testes, documentação, build, minificação, geração de assets ou validação não devem integrar o manifesto de runtime da distribuição nem ser instaladas por validações executadas dentro de `dist`.
+O `package.json` distribuído em `dist` deve conter apenas dependências de runtime e scripts necessários à execução/atualização. Dependências exclusivas de desenvolvimento, testes, documentação, build, minificação, geração de assets ou validação não devem integrar o manifesto de runtime da distribuição nem ser instaladas por validações executadas dentro de `dist`. [a0a136a]
 
 Recursos usados apenas para composição visual ou build, como ícones, CSS ou assets de bibliotecas, devem ser incorporados na distribuição somente nos subconjuntos efetivamente utilizados quando isso for tecnicamente viável. A biblioteca completa não deve permanecer como dependência de runtime quando sua função tiver sido absorvida pelo artefato distribuído.
 
-Os arquivos operacionais `clientes.csv` e `texto.md` localizados na raiz do projeto nunca devem ser copiados para a raiz de `./dist`. Essa regra deve proteger os arquivos reais do usuário sem bloquear automaticamente arquivos homônimos em outros diretórios que sejam necessários à documentação, testes internos de empacotamento ou funcionamento distribuível.
+Os arquivos operacionais `clientes.csv` e `texto.md` localizados na raiz do projeto nunca devem ser copiados para a raiz de `./dist`. Essa regra deve proteger os arquivos reais do usuário sem bloquear automaticamente arquivos homônimos em outros diretórios que sejam necessários à documentação, testes internos de empacotamento ou funcionamento distribuível. [6dd238b]
 
-Os diretórios operacionais `logs/`, `modelos/` e `listas/` devem existir na release apenas como diretórios vazios de topo, sem copiar arquivos nem subdiretórios do ambiente local.
+Os diretórios operacionais `logs/`, `modelos/` e `listas/` devem existir na release apenas como diretórios vazios de topo, sem copiar arquivos nem subdiretórios do ambiente local. [6dd238b]
 
-O comando `npm run build:dist` deve validar ao final da geração que cabeçalhos legais foram preservados e que `clientes.csv` e `texto.md` da raiz não foram incluídos. O comando `npm run validate:dist` deve validar a estrutura final, ausência de arquivos sensíveis, preservação de cabeçalhos legais e funcionamento da aplicação usando uma cópia temporária do conteúdo de `./dist`, com dependências instaladas a partir do próprio `package-lock.json` distribuído.
+O comando `npm run build:dist` deve validar ao final da geração que cabeçalhos legais foram preservados e que `clientes.csv` e `texto.md` da raiz não foram incluídos. O comando `npm run validate:dist` deve validar a estrutura final, ausência de arquivos sensíveis, preservação de cabeçalhos legais e funcionamento da aplicação usando uma cópia temporária do conteúdo de `./dist`, com dependências instaladas a partir do próprio `package-lock.json` distribuído. [6dd238b]
 
 ### RN031 - Release Notes Protegidas
 
@@ -443,7 +443,7 @@ O arquivo não deve ser alterado automaticamente por build, validação, atualiz
 npm run release-notes:generate -- HASH_INICIAL HASH_FINAL
 ```
 
-O arquivo deve ser Markdown e conter obrigatoriamente, nesta ordem, as seções:
+O arquivo deve ser Markdown e conter obrigatoriamente, nesta ordem, as seções: [809881d]
 
 ```text
 # Rastreio
@@ -451,11 +451,11 @@ O arquivo deve ser Markdown e conter obrigatoriamente, nesta ordem, as seções:
 # Correções
 ```
 
-A seção `# Rastreio` deve informar o intervalo no formato `commit A → commit B`, com hash inicial e final. As seções de conteúdo devem ser curtas, objetivas, orientadas ao usuário final e devem ignorar alterações triviais que não agreguem valor operacional.
+A seção `# Rastreio` deve informar o intervalo no formato `commit A → commit B`, com hash inicial e final. As seções de conteúdo devem ser curtas, objetivas, orientadas ao usuário final e devem ignorar alterações triviais que não agreguem valor operacional. [809881d]
 
-Toda alteração em `./dist/release-notes.md` deve ocorrer em commit exclusivo, sem qualquer outro arquivo modificado no mesmo commit. Esse commit representa apenas a consolidação da release; todas as melhorias, correções e ajustes descritos já devem existir em commits anteriores.
+Toda alteração em `./dist/release-notes.md` deve ocorrer em commit exclusivo, sem qualquer outro arquivo modificado no mesmo commit. Esse commit representa apenas a consolidação da release; todas as melhorias, correções e ajustes descritos já devem existir em commits anteriores. [809881d]
 
-Commits que misturem `./dist/release-notes.md` com código, documentação, configuração ou qualquer outro arquivo são proibidos. A regra deve ser validada em camadas, incluindo hook Git local quando possível, workflow do GitHub e scripts de validação. A mensagem de bloqueio deve explicar o motivo e indicar comandos compatíveis com Windows, Linux e macOS para remover apenas `./dist/release-notes.md` do commit, preservando as demais alterações.
+Commits que misturem `./dist/release-notes.md` com código, documentação, configuração ou qualquer outro arquivo são proibidos. A regra deve ser validada em camadas, incluindo hook Git local quando possível, workflow do GitHub e scripts de validação. A mensagem de bloqueio deve explicar o motivo e indicar comandos compatíveis com Windows, Linux e macOS para remover apenas `./dist/release-notes.md` do commit, preservando as demais alterações. [809881d]
 
 ### RN032 - Sequenciamento e Retentativas de Envio
 
