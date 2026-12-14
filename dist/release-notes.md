@@ -1,12 +1,9 @@
 # Rastreio
 
-`98226d98e6c0f82d608630395f317b657e3341e5 → 2875b64e942c38cf08da0caf2f4c5c6a8306da47`
+`6490fb78d41f876995cb42317804734cc2e02aca → ba942a586b59a1f4bbeb630fafb6be8361726a18`
 
 # Melhorias
 
-- No editor offline, a primeira linha já aceita dados. Tab no fim da grade cria uma linha e os filtros ficam disponíveis pelo botão de funil (#7).
-
-# Correções
-
-- As 11 ações da barra inserem o marcador correspondente na seleção. O HTML restaura os dados da grade e salva anexos que o executor consegue abrir. Modelos antigos com anexo em Data URI continuam legíveis (#1 e #7).
-- Os controles voltam a funcionar após o encerramento externo de uma campanha, inclusive para criar, renomear e remover sessões (#4 e #5).
+- Os editores Node e offline começam pelos comandos de abrir e salvar pacote. A segunda barra reúne formatação e inserções rápidas. As demais expressões ficam na terceira barra (#8).
+- A seção de clientes identifica a base incluída. Para selecionar outro CSV, marque a permissão ao lado do seletor. A abertura de um pacote reinicia essa permissão (#8).
+- Pacotes só com modelo podem ser abertos e salvos nos dois editores. O botão de download da GUI entrega `WhatSender-Editor-0.4.4-beta.html` (#8).
