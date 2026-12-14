@@ -64,3 +64,9 @@ Os 14 vínculos anteriores e as 7 pendências da FT-032 permanecem íntegros. O 
 | RNF007 | 2 | 810, 812 |
 
 Total pendente: 238.
+
+## Segundo lote
+
+As linhas 31, 40 e 42 completam a RN001. Os diffs históricos e os controles de comportamento estão em `verificacao-filtros.md`. Na RN002, as linhas 50, 52, 54 e 56 receberam vínculos materiais. Em `d50ce02`, `main.js` define `PATHS.template` e carrega `texto.md` por padrão. Em `3f204ff`, o nome opcional passa por `resolveModelTemplatePath` para resolver `modelos/NOME.md`. Em `3a684b8`, a GUI seleciona o arquivo ou o conteúdo editado para o payload daquela execução e o servidor usa o modelo temporário. Em `314ef82`, o parser recorta os segmentos pelo índice de cada anexo e o envio usa o texto do segmento na posição original.
+
+Saldo após este lote: 231 sentenças históricas. Os próximos itens da RN002 são a normalização de quebras de linha e a decodificação de entidades HTML, nas linhas 58 e 60.

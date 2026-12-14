@@ -1,0 +1,74 @@
+# RN002 — Diferenças entre cada commit e seu pai
+
+58  Quebras de linha de Windows (`CRLF`), Linux/macOS (`LF`), `CR` isolado e separadores Unicode devem ser normalizados para `LF` antes do envio, por ser o formato mais estável para WhatsApp Web. Recuos, espaços e tabulações intencionais do texto devem ser preservados.
+60  Entidades HTML numéricas e nomeadas comuns, como `&#x20;`, `&#32;`, `&nbsp;`, `&amp;`, `&lt;` e `&ccedil;`, devem ser convertidas para caracteres Unicode reais antes do envio e antes da interpretação de anexos. O WhatsApp não deve receber essas entidades cruas.
+
+a752b916fb71ede22b51b90c7079a4cf82dd88d0 (pai 7e3d31476eebe7b5b77a7682f0ee50e060560620)
+src/template.js
+@@ -17,0 +18 @@ function applyTemplate(template, data, options = {}) {
++  const normalizedTemplate = normalizeTemplateText(template);
+@@ -107,0 +109,165 @@ function replaceTemplateExpressions(template, callback) {
++  const source = normalizeTemplateText(template);
++function normalizeTemplateText(text) {
++    .replace(/\r\n/g, "\n")
++    .replace(/\r/g, "\n")
++    .replace(/[\u2028\u2029]/gu, "\n");
+@@ -163,0 +330 @@ function parseTemplateParts(renderedTemplate) {
++  const source = normalizeTemplateText(renderedTemplate);
+@@ -203 +370 @@ function splitTemplateVariants(template, minLength = TEMPLATE_VARIANT_MIN_LENGTH
++  const source = normalizeTemplateText(template);
+@@ -217,0 +385,2 @@ module.exports = {
++  normalizeTemplateText,
+test/rcf.test.js
+@@ -34,0 +38,2 @@ const {
++  normalizeTemplateText,
+@@ -370,0 +376,37 @@ test("substitui $diatarde$ conforme horário e início de frase", () => {
++test("normaliza quebras Windows/Linux para envio sem remover recuos", () => {
++    template: "Linha 1\r\n  Linha recuada\rLinha antiga\u2028Linha unicode\u2029${nome}",
++  const applied = applyTemplate(loaded, { nome: "joão ação" });
++    normalizeTemplateText("\ufeffA\r\n\tB\rC\u2028D"),
++    "A\n\tB\nC\nD",
+@@ -372 +414 @@ test("interpreta notação markdown de anexo preservando a ordem", () => {
+-  const parts = parseTemplateParts("Antes\n![](arquivo.pdf)\nDepois");
++  const parts = parseTemplateParts("Antes\r\n![](arquivo.pdf)\r\nDepois");
+
+844ba6ba98143a82509f15e0ed326b52b4196c3e (pai a752b916fb71ede22b51b90c7079a4cf82dd88d0)
+src/template.js
+@@ -14,0 +15,46 @@ const {
++  ["amp", "&"],
++  ["lt", "<"],
++  ["nbsp", " "],
++  ["ccedil", "ç"],
++  ["Ccedil", "Ç"],
+@@ -41 +87 @@ function applyTemplate(template, data, options = {}) {
++        const value = decodeHtmlEntities(record.value ?? "");
+@@ -267 +315 @@ function normalizeTemplateText(text) {
++  const normalized = normalizeTemplateLineBreaks(String(text || "")
+@@ -268,0 +317,7 @@ function normalizeTemplateText(text) {
++  return normalizeTemplateLineBreaks(decodeHtmlEntities(normalized));
++function normalizeTemplateLineBreaks(text) {
+@@ -273,0 +329,39 @@ function normalizeTemplateText(text) {
++function decodeHtmlEntities(text) {
++    .replace(/&([a-z][a-z0-9]+);/gi, (match, name) => {
++    .replace(
++      /&#x([0-9a-f]{1,6});|&#x([0-9a-f]{1,6})(?=$|[^\p{L}\p{N}])/giu,
++        decodeCodePoint(withSemicolon || withoutSemicolon, 16, match),
++    .replace(
++      /&#([0-9]{1,7});|&#([0-9]{1,7})(?=$|[^\p{L}\p{N}])/gu,
++        decodeCodePoint(withSemicolon || withoutSemicolon, 10, match),
++function decodeCodePoint(value, radix, fallback) {
++  return codePoint === 0xa0 ? " " : String.fromCodePoint(codePoint);
+@@ -299 +393 @@ function expressionResultToString(value) {
++  return decodeHtmlEntities(String(value));
+@@ -384,0 +479 @@ module.exports = {
++  decodeHtmlEntities,
+test/rcf.test.js
+@@ -16,0 +17 @@ const {
++  decodeHtmlEntities,
+@@ -396,0 +398,14 @@ test("normaliza quebras Windows/Linux para envio sem remover recuos", () => {
++test("converte entidades HTML para caracteres reais antes do envio", () => {
++    "A&#x20;B C&#32;D OK&#x21;\n${extra}\n${nome}",
++      extra: "&#231; &amp; &lt;ok&gt;&nbsp;fim",
++      nome: "jo&#xE3;o teste",
++  assert.equal(decodeHtmlEntities("Fim&#x21"), "Fim!");
++  assert.equal(decodeHtmlEntities("Valor inválido &#xD800; preservado"), "Valor inválido &#xD800; preservado");

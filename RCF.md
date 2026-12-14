@@ -28,7 +28,7 @@ Os destinatários devem ser carregados por padrão de `./clientes.csv`. [52c0700
 
 Opcionalmente, a execução pode receber um nome de lista sem extensão, fazendo os destinatários serem carregados de `./listas/NOME.csv`. [ef1034f]
 
-Se o parâmetro de lista contiver operadores de comparação ou funções lógicas, ele deve ser interpretado como filtro aplicado ao `./clientes.csv` padrão. Exemplos:
+Se o parâmetro de lista contiver operadores de comparação ou funções lógicas, ele deve ser interpretado como filtro aplicado ao `./clientes.csv` padrão. Exemplos: [030c02c]
 
 ```text
 coluna=valor
@@ -37,9 +37,9 @@ valor>=10,5 && status=ativo
 ($.isnum(valor) && valor>0) || $.istrue(vigente)
 ```
 
-O nome da coluna do filtro deve ser insensível a maiúsculas e minúsculas. O filtro deve aceitar `=`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`, `^^`, `!`, parênteses, operações `+`, `-`, `*` e `/`, valores numéricos com `.` ou `,` decimal e funções `$.vazio()`, `$.isnum()`, `$.isfloat()`, `$.isint()`, `$.isbool()`, `$.istrue()` e `$.istring()`.
+O nome da coluna do filtro deve ser insensível a maiúsculas e minúsculas. O filtro deve aceitar `=`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`, `^^`, `!`, parênteses, operações `+`, `-`, `*` e `/`, valores numéricos com `.` ou `,` decimal e funções `$.vazio()`, `$.isnum()`, `$.isfloat()`, `$.isint()`, `$.isbool()`, `$.istrue()` e `$.istring()`. [030c02c]
 
-O CSV deve conter obrigatoriamente apenas as colunas `nome` e `telefone`. Colunas adicionais devem ficar disponíveis automaticamente como variáveis no template.
+O CSV deve conter obrigatoriamente apenas as colunas `nome` e `telefone`. Colunas adicionais devem ficar disponíveis automaticamente como variáveis no template. [ef1034f]
 
 O carregamento do CSV deve aceitar codificações comuns em arquivos salvos por Excel, Bloco de Notas e planilhas, incluindo UTF-8 com ou sem BOM, UTF-16 e ANSI/Windows-1252, preservando acentuação, `ç` e símbolos compatíveis. [75989cf]
 
@@ -47,13 +47,13 @@ O parser deve inferir delimitadores comuns de arquivo e campo, incluindo vírgul
 
 ### RN002 - Template de Mensagem
 
-O template padrão deve ser carregado de `./texto.md`.
+O template padrão deve ser carregado de `./texto.md`. [52c0700]
 
-Opcionalmente, a execução pode receber um nome de modelo sem extensão, fazendo o template ser carregado de `./modelos/NOME.md`.
+Opcionalmente, a execução pode receber um nome de modelo sem extensão, fazendo o template ser carregado de `./modelos/NOME.md`. [e2a5261]
 
-Quando a GUI fornecer conteúdo via editor textual ou arquivo `.md`, esse conteúdo deve substituir o uso de `texto.md` somente naquela execução.
+Quando a GUI fornecer conteúdo via editor textual ou arquivo `.md`, esse conteúdo deve substituir o uso de `texto.md` somente naquela execução. [98b563a]
 
-O conteúdo textual deve ser preservado conforme definido no arquivo, após substituição de variáveis e interpretação dos anexos Markdown.
+O conteúdo textual deve ser preservado conforme definido no arquivo, após substituição de variáveis e interpretação dos anexos Markdown. [b523452]
 
 Quebras de linha de Windows (`CRLF`), Linux/macOS (`LF`), `CR` isolado e separadores Unicode devem ser normalizados para `LF` antes do envio, por ser o formato mais estável para WhatsApp Web. Recuos, espaços e tabulações intencionais do texto devem ser preservados.
 
