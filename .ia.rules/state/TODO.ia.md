@@ -204,8 +204,8 @@ Este marcador encerra a seção de governança e inicia exclusivamente as TO-DOs
   - [ ] **`evidencia7.png` — Hover da toolbar:** refatorar os estados visuais dos botões, corrigindo especialmente o contraste inadequado entre fundo verde-escuro e ícones igualmente escuros. Harmonizar fundo, ícone, bordas e transições para garantir feedback inequívoco, agradável e elegante; preservar consistência entre estados normal, hover, foco, ativo e desabilitado, sem prejudicar a acessibilidade.
   - [ ] **Preservação:** manter identidade visual, paleta, iconografia, layout, responsividade, funcionalidades e contratos existentes. Reutilizar estilos/componentes compartilhados quando aplicável; evitar duplicações, mudanças estruturais, soluções paliativas e regressões entre as duas versões.
   - [ ] **Validação bloqueante:** testar texto com/sem seleção, edição e formatação; verificar os dois botões e suas ações reais em ambas as versões; inspecionar contraste e feedback visual em todos os estados pertinentes. **TODOS os requisitos DEVEM ser atendidos cumulativamente**; cumprimento parcial, correção apenas estética ou validação presumida NÃO constituem conclusão.
-  - 📌 FT-031 e FT-032, vinculadas ao requisito de paridade da issue #1.
+  - 📜 RN052 registrada pela FT-031. Implementação da FT-032 e verificação visual pendentes.
 
 - [x] Integrar as cinco issues abertas de WhatSend ao TODO visual e aos contratos da FT-030
-  - 📌 FT-031 reúne a normatização. FT-032 cobre a implementação posterior e a validação por issue.
+  - 📜 A FT-031 registrou os critérios na RN052. A validação global está bloqueada pelo mapa histórico. A FT-032 aguarda decisão e autorização para implementação.
   - O plano, as evidências e a ordem de dependências estão em `contexts/REQ-20261213-001/master.md`. Os critérios originais constam de `requests/REQ-20261213-001/issues.json`.

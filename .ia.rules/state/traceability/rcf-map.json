@@ -309,6 +309,109 @@
       "sentenceSha256": "f37d7453309c3f1c6c84cac78bf8ed74d5d8c654c09a5b3a6188561063cf11b1",
       "state": "synchronized",
       "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/campaign-state.js",
+        "src/gui.js",
+        "test/campaign-state.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "084ffcd810a527280acf393a",
+      "line": 768,
+      "rcf": "RCF.md",
+      "sentenceSha256": "6f8561d0642a05e8323b9bbf0149dd77ad4a984e838c1edeb7733488135971d0",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js",
+        "src/sessions.js",
+        "test/gui-ui.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "395b9429313293f0acf4a9cd",
+      "line": 770,
+      "rcf": "RCF.md",
+      "sentenceSha256": "b577dbbb63e45fcff3e7486352d03df518b901688ddb9265f14830fe70ef323e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/media.js",
+        "test/rcf.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "8f3c7e16fdc9605c012fcac2",
+      "line": 772,
+      "rcf": "RCF.md",
+      "sentenceSha256": "d57108e576911ab224604a39e32d87d753122b0be741119a445b31f7f1bcaf9b",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/campaign.js",
+        "src/media.js",
+        "test/rcf.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "bd3bf940f5a4056ca52c7806",
+      "line": 774,
+      "rcf": "RCF.md",
+      "sentenceSha256": "0eab58023f13fd43ea70d86b51832fa01ee6f99ae19b3441111e60c8ebecb8a1",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/build-offline-bundle.js",
+        "src/gui.js",
+        "test/rcf.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "fee944347f8574648916bacb",
+      "line": 776,
+      "rcf": "RCF.md",
+      "sentenceSha256": "095467f5c8e8248c6cb03d4ca1815cd5249f3bf825eecd2462137910aef17103",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/build-offline-bundle.js",
+        "src/gui.js",
+        "test/gui-ui.test.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "2b899f10224dd0bba9a687ec",
+      "line": 778,
+      "rcf": "RCF.md",
+      "sentenceSha256": "9f754ce6cece2acae962f2dfde3de27c5cbb6c863b2ad39f11587b5a6b807144",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "bbcd8ec50096222a1f534299",
+      "line": 780,
+      "rcf": "RCF.md",
+      "sentenceSha256": "abf6d3de0f42fda8e9d2b6e254a70a14f7634d9c5b3793c368a27c07b9e20291",
+      "state": "pending",
+      "syncCommit": ""
     }
   ]
 }

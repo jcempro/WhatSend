@@ -763,6 +763,22 @@ Depois das substituições seguras, o preview DEVE aplicar a representação vis
 
 RCF, README, guia de uso, ajuda contextual, GUI Node e bundle offline DEVEM permanecer sincronizados quanto à notação, ao botão comum, à exclusividade do campo Node e à semântica do preview; a validação DEVE cobrir caixa, colisão CSV, formatos válidos e inválidos, Unicode, espaços, adjacência textual e não textual, fluxos sequencial e intercalado, reatividade entre múltiplas abas, CLI, persistência, toolbar, acessibilidade e previews com valor real, determinístico, fictício e literal. [4035c86]
 
+### RN052 - Critérios integrados de campanha, mídia e compatibilidade
+
+Se a preparação ou a pré-validação falhar após a aquisição de RN044, o servidor DEVE registrar `falhou` com o ID original, término e causa, liberar a exclusividade pertencente à operação e encerrar a operação de GUI correspondente, inclusive com o processo proprietário vivo. A consulta ou recarga da GUI DEVE exibir a falha e restabelecer as ações elegíveis. A validação DEVE comprovar ausência de envio e de registro de sucesso nessa falha, nova tentativa válida com novo ID, reutilização da mesma chave durante campanha ativa e rejeição de uma operação concorrente distinta. [PENDENTE-CODIGO]
+
+Depois da reconciliação, a GUI e as rotas de RN024 DEVEM permitir criar, renomear e remover sessões nas condições aplicáveis, refletindo e preservando a lista e a sessão ativa após a operação e o reinício previsto. Durante campanha ativa ou estado indeterminado, continuam aplicáveis as proteções de RN044. O aceite DEVE exercitar as três operações em sessões de teste, inclusive remoção da última, e verificar que uma operação rejeitada preserva os dados. [PENDENTE-CODIGO]
+
+A classificação de mídia de RN006 e RN007 DEVE produzir a mesma apresentação para conteúdo equivalente proveniente de arquivo, URL ou definição embutida. Imagens suportadas DEVEM abrir como imagens na conversa e os formatos de áudio suportados DEVEM usar a apresentação nativa de voz. Ao esgotar as tentativas de voz em OGG, a contingência de áudio comum de RN007 DEVE identificar o modo efetivamente utilizado. A validação DEVE distinguir voz, áudio comum e documento, conferir download íntegro e reprodução ou visualização no destinatário e preservar os demais tipos de anexo. [PENDENTE-CODIGO]
+
+Nos fluxos sequencial e alternado, o aceite de RN032 DEVE confrontar o plano de cada destinatário com os itens efetivamente transmitidos, sua ordem e as confirmações obtidas, incluindo texto longo, postagens, legendas, anexos, retentativas e falha parcial. O histórico e a GUI DEVEM distinguir envio confirmado pela biblioteca, falha e evidência de recebimento ou disponibilidade no destinatário conforme o que foi efetivamente observado. [PENDENTE-CODIGO]
+
+A verificação de RN039 e RN040 DEVE abrir, editar, salvar, exportar e reimportar os formatos legados suportados e o pacote v1 nos dois sentidos entre Node e o HTML distribuído, preservando conteúdo, ordem, integridade e campos adicionais permitidos. A grade CSV do bundle DEVE manter a edição de células e a navegação por teclado, com valores, seleção e foco legíveis depois de importar ou reabrir os dados. [PENDENTE-CODIGO]
+
+O editor comum de RN047 DEVE manter texto, seleção, cursor e formatação legíveis durante a edição nas duas distribuições. Os controles de salvar e abrir pacote identificados na evidência visual 6 DEVEM ter destaque coerente com a paleta, conservar ações e nomes acessíveis distintos e manter contraste de ícone, fundo e borda nos estados normal, hover, foco, ativo e desabilitado. A validação DEVE usar cada ação real e verificar a seleção de texto no HTML offline aberto diretamente e na GUI Node. [PENDENTE-CODIGO]
+
+A manutenção das dependências de RN043 DEVE identificar cada ocorrência de auditoria por pacote, cadeia direta ou transitiva, faixa afetada, exposição, correção disponível e resultado. A escolha de versão DEVE preservar os contratos do produto e ser validada com lockfile coerente, nova auditoria, testes e artefatos distribuídos. Cada ocorrência residual DEVE registrar a limitação técnica e a mitigação avaliada. [PENDENTE-CODIGO]
+
 ## Requisitos Não Funcionais
 
 ### RNF001 - Plataforma
