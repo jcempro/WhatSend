@@ -1120,15 +1120,17 @@
     },
     {
       "artifacts": [
-        "src/gui.js"
+        "scripts/build-offline-bundle.js",
+        "src/gui.js",
+        "src/whatsend-package.js"
       ],
-      "commit": "e742008f5f44695f4daf5642c6deeec46d6192fc",
-      "ft": "FT-035",
-      "id": "f11604c1b86bf2dce62238bd",
+      "commit": "",
+      "ft": "FT-039",
+      "id": "84351c5f2ef77d09eafc7492",
       "line": 300,
       "rcf": "RCF.md",
-      "sentenceSha256": "84b668669b6c22443a1d21f8f648da0b5b593e58ee3132655d4da929ca01898c",
-      "state": "synchronized",
+      "sentenceSha256": "10b041474030bf8036a7103d9f0ae55d39621f79cf40c8cd2993b0c1abd1135f",
+      "state": "pending",
       "syncCommit": ""
     },
     {
@@ -2504,14 +2506,16 @@
     },
     {
       "artifacts": [
+        "scripts/build-offline-bundle.js",
+        "src/gui.js",
         "src/whatsend-package.js"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "23ab093b4416b364a055b02a",
+      "ft": "FT-039",
+      "id": "fb7ae90592ee48dbc97e6b0c",
       "line": 590,
       "rcf": "RCF.md",
-      "sentenceSha256": "c286d596a846e30c08604840894ccea34f9c389adc8ee1ee0cfeb5f5a60eba9f",
+      "sentenceSha256": "24e64715dcaaf3cc8b7361a3d39478cd9f7ff75e3f07f81481e5d6616879624c",
       "state": "pending",
       "syncCommit": ""
     },
@@ -2535,11 +2539,11 @@
         "src/whatsend-package.js"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "60bf24ac9b0f5b4f96dd3878",
+      "ft": "FT-039",
+      "id": "2a69f1dff80199cea8e16b43",
       "line": 594,
       "rcf": "RCF.md",
-      "sentenceSha256": "c9c91e5852661ac305125c02ae7d179d7c3bac41c5f9842eb1c68e2fb3200f9c",
+      "sentenceSha256": "6f60e4c6d44e9509cf94ae416a617af9638330c3d147c7a72e719b25a21aa12d",
       "state": "pending",
       "syncCommit": ""
     },
@@ -3055,14 +3059,14 @@
       "artifacts": [
         "scripts/build-offline-bundle.js",
         "src/gui.js",
-        "test/equalizer-expression.test.js"
+        "src/whatsend-package.js"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "3d0421c171f3f2cc2aa667d0",
+      "ft": "FT-039",
+      "id": "d7ea997bf04e5a4100e791d4",
       "line": 696,
       "rcf": "RCF.md",
-      "sentenceSha256": "8ccaa7a6fbfd987ecf2999e7143ca0cb16dc84b44b9371762bc628127039883a",
+      "sentenceSha256": "cfbebe4f390fb475167ad74fa8e8907b3694b971c8cb968e6bb72edc544d0474",
       "state": "pending",
       "syncCommit": ""
     },
@@ -3243,28 +3247,30 @@
     {
       "artifacts": [
         "scripts/build-offline-bundle.js",
-        "src/gui.js"
+        "src/gui.js",
+        "src/whatsend-package.js"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "65432d3e4cc6f495cd42e43b",
+      "ft": "FT-039",
+      "id": "1a5db6758b7a3bf9fc6bb0a2",
       "line": 726,
       "rcf": "RCF.md",
-      "sentenceSha256": "a754c9f1a4dd7fb771dd830ba4f81e8a17a7bcfcfac028ab093be0f27ab2f042",
+      "sentenceSha256": "4ecccf267244254043f96b4dba92ab37944f399a7b46328331aefa735dc5f1aa",
       "state": "pending",
       "syncCommit": ""
     },
     {
       "artifacts": [
         "scripts/build-offline-bundle.js",
-        "test/todo-integrated.test.js"
+        "src/gui.js",
+        "src/whatsend-package.js"
       ],
       "commit": "",
-      "ft": "FT-033",
-      "id": "304b04936cb063f827609796",
+      "ft": "FT-039",
+      "id": "f348639d1075848da4adf317",
       "line": 728,
       "rcf": "RCF.md",
-      "sentenceSha256": "507bcefa1f6f7e772cbeee3882153aeaac1244478e4d301f58550ae6b4b723ac",
+      "sentenceSha256": "5ccd730585ada4bc32154a69a94c0dd9e1901329cad6f0d7850dc5f42f1e2a1a",
       "state": "pending",
       "syncCommit": ""
     },
