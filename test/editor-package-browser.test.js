@@ -14,7 +14,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { pathToFileURL } = require("node:url");
 const { buildOfflineBundle } = require("../scripts/build-offline-bundle");
 const { resolveBrowserExecutablePath } = require("../src/browser");
-const { renderGuiHtml } = require("../src/gui");
+const { buildGuiTemplatePreview, renderGuiHtml } = require("../src/gui");
 const { parseCsv } = require("../src/csv-contract");
 const { createPackage, parsePackage, stringifyPackage } = require("../src/whatsend-package");
 
@@ -26,6 +26,50 @@ function contrast(foreground, background) {
   }, 0);
   const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+async function editPreview(page, text) {
+  await page.$eval("#templateEditorInput", (field, value) => {
+    field.value = value;
+    field.setSelectionRange(0, 0);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }, text);
+}
+
+async function verifyPostingPreview(nodePage, offlinePage) {
+  const template = "*Primeira*\ncontinua <b>literal</b>$PoStAgEm$![](foto.png)\n_Legenda_\n$postagem$\n![](voz.ogg)\nDepois";
+  for (const width of [1024, 375]) {
+    const snapshots = [];
+    for (const page of [nodePage, offlinePage]) {
+      await page.bringToFront();
+      await page.setViewport({ width, height: 812 });
+      await editPreview(page, template);
+      const bubbles = "#templatePreview .wa-preview-group > .wa-bubble";
+      await page.waitForFunction((selector) => document.querySelectorAll(selector).length === 4, {}, bubbles);
+      const snapshot = await page.$$eval(bubbles, (nodes) => nodes.map((node, i) => {
+        const box = node.getBoundingClientRect();
+        const css = getComputedStyle(node);
+        return { text: node.textContent, media: node.classList.contains("media"),
+          formatted: [...node.querySelectorAll("strong, em, b")].map((tag) => tag.tagName),
+          radius: css.borderRadius, background: css.backgroundColor,
+          visible: box.width > 0 && box.height > 0 && (!i || box.top > nodes[i - 1].getBoundingClientRect().bottom) };
+      }));
+      assert.deepEqual(snapshot.map((item) => item.text), ["Primeira\ncontinua <b>literal</b>", "▧foto.pngLegenda", "♪voz.ogg", "\nDepois"]);
+      assert.deepEqual(snapshot.map((item) => item.media), [false, true, true, false]);
+      assert.deepEqual(snapshot[0].formatted, ["STRONG"]);
+      assert.deepEqual(snapshot[1].formatted, ["STRONG", "EM"]);
+      assert.ok(snapshot.every((item) => item.visible && parseFloat(item.radius) > 0));
+      snapshots.push(snapshot);
+    }
+    assert.deepEqual(snapshots[0], snapshots[1], "Balões da GUI e do HTML em " + width + " px");
+  }
+  await editPreview(offlinePage, "Primeiro\n^^^\nSegundo$postagem$Terceiro");
+  await offlinePage.click('#templateTabs [aria-label="Modelo 2"]');
+  assert.deepEqual(await offlinePage.$$eval(".wa-bubble", (nodes) => nodes.map((n) => n.textContent)), ["Segundo", "Terceiro"]);
+  await offlinePage.click('#templateTabs [aria-label="Modelo 1"]');
+  assert.equal(await offlinePage.$eval(".wa-bubble", (node) => node.textContent), "Primeiro");
+  await editPreview(offlinePage, "");
+  await offlinePage.waitForSelector("#templatePreview .wa-preview-empty");
 }
 
 async function verifyControls(page, surface) {
@@ -205,6 +249,10 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
         if (["file:", "data:", "blob:"].includes(url.protocol)) return request.continue();
         if (surface !== "node" || url.hostname !== "127.0.0.1") return request.abort();
         if (request.isNavigationRequest()) return request.respond({ contentType: "text/html; charset=utf-8", body: renderGuiHtml() });
+        if (url.pathname === "/api/template/preview") {
+          const result = buildGuiTemplatePreview(JSON.parse(request.postData()));
+          return request.respond({ contentType: "application/json", body: JSON.stringify(result) });
+        }
         if (url.pathname === "/api/offline-bundle/download") {
           return request.respond(offlineDownloadAvailable
             ? { contentType: "text/html; charset=utf-8", body: offlineHtml }
@@ -411,6 +459,8 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     assert.equal(attachment.name, "áudio.ogg");
     assert.equal(attachment.mime, "audio/ogg");
     assert.deepEqual(attachment.bytes, audio);
+    await offlinePage.waitForFunction(() => document.querySelector("#templatePreview .wa-media-card")?.textContent.includes("áudio.ogg"));
+    await verifyPostingPreview(nodePage, offlinePage);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

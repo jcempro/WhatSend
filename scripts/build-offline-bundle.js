@@ -20,6 +20,7 @@ const {
 } = require("../src/notice");
 const { MAX_EMBEDDED_ATTACHMENT_BYTES, getEmbeddedAttachmentCapabilities } = require("../src/media-capabilities");
 const { COMMON_EDITOR_ACTIONS, bindPackageCsvControls, renderPackageCsvControls } = require("../src/editor-actions");
+const { editorPreviewRuntime } = require("../src/editor-preview");
 const { renderGuiHintRuntime } = require("../src/gui-hints");
 const { renderGuiIcon } = require("../src/gui-icons");
 
@@ -67,6 +68,8 @@ function buildParityManifest() {
     "src/whatsend-package.js",
     "src/template-advisory.js",
     "src/template-contract.js",
+    "src/posting-layout.js",
+    "src/editor-preview.js",
     "src/brand/html-favicon/favicon.svg",
   ];
   return Object.fromEntries(sources.map((relativePath) => {
@@ -144,12 +147,16 @@ function renderOfflineHtml(parts) {
 <script>${parts.advisorySource}</script>
 <script>${parts.templateContractSource}</script>
 <script>${parts.expressionSource}</script>
+<script>${wrapCommonJsSource(readInlineSource("src/posting-layout.js"), "WhatSendPostingLayout")}</script>
 <script>
 (function(){"use strict";
+${editorPreviewRuntime()}
 var STORAGE_KEY="whatsend.offline-editor.v1";var NAMED_KEY="whatsend.offline-editor.v1.named.";var headers=["nome","telefone"];var preservedPackage=null;var templateText=document.getElementById("templateEditorInput");var templateTextHidden=document.getElementById("templateText");var templateHighlight=document.getElementById("templateHighlight");var modelStatus=document.getElementById("templateMediaStatus");var csvStatus=document.getElementById("csvStatus");var advisories=document.getElementById("templateAdvisories");var preview=document.getElementById("templatePreview");var modelTabs=document.getElementById("templateTabs");
 var guiTooltip=document.getElementById("guiTooltip");
 ${renderGuiHintRuntime()}
 var embeddedFooter="";
+var previewAttachmentNames=new Map();
+var activePreviewBlock=0;
 var restored=false;
 var packageCsvName=null;
 var selectedCsvName=null;
@@ -166,6 +173,14 @@ function setModel(source){
   var parts=WhatSendTemplateContract.splitAttachmentFooter(String(source||"").replace(/\\r\\n?/gu,"\\n"));
   templateText.value=parts.content;
   embeddedFooter=parts.footer;
+  previewAttachmentNames.clear();
+  for(const definition of embeddedFooter.split(/\\n[ \\t]*\\n+/u)){
+    const id=/^\\[id=([^\\]]+)\\]$/mu.exec(definition);
+    const name=/^name=(.+)$/mu.exec(definition);
+    if(id && name)previewAttachmentNames.set("@embed:"+id[1],name[1]);
+  }
+  activePreviewBlock=0;
+  templateText.setSelectionRange(0,0);
 }
 function modelContent(){
   return embeddedFooter ? templateText.value.replace(/\\n+$/u,"")+"\\n\\n"+embeddedFooter : templateText.value;
@@ -173,10 +188,84 @@ function modelContent(){
 function setStatus(element,message,type){element.textContent=message||"";var base=element.id==="templateMediaStatus"?"field-message":"status";element.className=base+(type?" "+type:"");}
 function readFile(file){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onerror=function(){reject(new Error("Não foi possível ler o arquivo."));};reader.onload=function(){resolve(String(reader.result||""));};reader.readAsText(file);});}
 function download(name,content,type){var blob=new Blob([content],{type:type||"application/octet-stream"});var url=URL.createObjectURL(blob);var link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},0);}
-function previewHtml(value){var source=String(value||"").replace(/!\\[([^\\]]*)\\]\\([^)]+\\)/gu,"📎 Anexo: $1");var html=source.replace(/&/gu,"&amp;").replace(/</gu,"&lt;").replace(/>/gu,"&gt;");var fence=String.fromCharCode(96).repeat(3);html=html.split(fence).map(function(part,index){return index%2?"<code>"+part+"</code>":part;}).join("");html=html.replace(/\\*([^*\\n]+)\\*/gu,"<strong>$1</strong>").replace(/_([^_\\n]+)_/gu,"<em>$1</em>").replace(/~([^~\\n]+)~/gu,"<s>$1</s>").replace(/\\n/gu,"<br>");return html;}
 function renderExpressions(source,data){var output="";var index=0;while(index<source.length){if(source[index]!=="$"||source[index+1]!=="{"){output+=source[index++]||"";continue;}var start=index;index+=2;var depth=1;var expression="";var quote="";while(index<source.length&&depth>0){var character=source[index];if(quote){expression+=character;if(character==="\\\\"){expression+=source[++index]||"";}else if(character===quote){quote="";}index+=1;continue;}if(character==="'"||character==='"'){quote=character;expression+=character;index+=1;continue;}if(character==="{"){depth+=1;}else if(character==="}"){depth-=1;if(depth===0){index+=1;break;}}if(depth>0)expression+=character;index+=1;}if(depth!==0){output+=source.slice(start);break;}var marker=source.slice(start,index);if(WhatSendTemplateContract.isSenderExpression(expression)){var sender=WhatSendTemplateContract.renderSender(WhatSendTemplateContract.SENDER_PREVIEW_EXAMPLE);output+=WhatSendTemplateContract.appendSenderSpacing(sender,source.slice(index));continue;}try{var evaluated=WhatSendExpression.evaluateExpression(expression,data,{conversation:{capturedAt:"",lastMessageAt:""},identifierMode:"field",reserved:{}}).value;if(String(expression).trim().toLocaleLowerCase("pt-BR")==="nome")evaluated=WhatSendTemplateContract.formatNameForMessage(evaluated);output+=evaluated==null?marker:String(evaluated);}catch(error){output+=marker;}}return output;}
-function renderPreview(){var selected=table.getSelectedData();var row=selected[0]||table.getData()[0]||{};var byName={};Object.keys(row).forEach(function(key){byName[WhatSendCsv.normalizeHeader(key)]=String(row[key]==null?"":row[key]);});var text=renderExpressions(templateText.value,byName);var hour=new Date().getHours();text=text.replace(/\\$diatarde\\$/giu,hour<12?"bom dia":"boa tarde");preview.innerHTML=previewHtml(text||"A prévia aparecerá aqui. Selecione uma linha do CSV para conferir as substituições.");}
-function renderModelTabs(){var source=templateText.value;var starts=[0];var pattern=/^\\s*\\^\\^\\^\\s*$/gmu;var match;while((match=pattern.exec(source)))starts.push(match.index+match[0].length);modelTabs.innerHTML="";starts.forEach(function(start,index){var button=document.createElement("button");button.type="button";button.className="wa-tab";button.textContent="M"+(index+1);button.setAttribute("aria-label","Modelo "+(index+1));button.addEventListener("click",function(){var end=index+1<starts.length?starts[index+1]:source.length;templateText.focus();templateText.setSelectionRange(start,end);});modelTabs.append(button);});var create=document.createElement("button");create.id="newTemplateTabButton";create.type="button";create.className="wa-tab wa-tab-create";create.setAttribute("aria-label","Novo modelo");create.textContent="+";create.addEventListener("click",function(){templateText.value+="\\n^^^\\n";renderAdvisories();templateText.focus();});modelTabs.append(create);}
+function previewMedia(part){
+  const source=part.source;
+  const legacy=source.startsWith("data:");
+  const label=legacy && /^!\\[([^\\]]*)\\]/u.exec(part.raw);
+  const filename=previewAttachmentNames.get(source) || (legacy ? label?.[1] || "anexo" : source.split(/[\\\\/]/u).pop());
+  const extension=filename.split(/[?#]/u)[0].split(".").pop().toLowerCase();
+  const type=["ogg","opus"].includes(extension) ? "audio" :
+    ["jpg","jpeg","gif","png","webp"].includes(extension) ? "image" : "document";
+  return {filename,type,caption:part.caption};
+}
+function previewBlocks(){
+  const blocks=[];
+  const source=templateText.value;
+  let start=0;
+  for(const match of source.matchAll(/^[ \\t]*\\^{3,}[ \\t]*$/gmu)){
+    blocks.push({start,end:match.index});
+    start=match.index+match[0].length;
+  }
+  blocks.push({start,end:source.length});
+  return blocks;
+}
+function renderPreview(){
+  const row=table.getSelectedData()[0] || table.getData()[0] || {};
+  const data=Object.fromEntries(Object.entries(row).map(([key,value])=>[WhatSendCsv.normalizeHeader(key),String(value??"")]));
+  const blocks=previewBlocks();
+  activePreviewBlock=Math.min(activePreviewBlock,blocks.length-1);
+  const {start,end}=blocks[activePreviewBlock];
+  const text=renderExpressions(templateText.value.slice(start,end),data);
+  const rendered=WhatSendPostingLayout.replaceDayPeriodMarkers(text);
+  const postings=WhatSendPostingLayout.splitPostingContent(rendered).map(function(posting){
+    const parts=WhatSendPostingLayout.parsePostingParts(posting);
+    const plan=WhatSendPostingLayout.planPosting(parts,part=>previewMedia(part).type==="audio");
+    return {items:plan.map(part=>part.type==="text" ? part : previewMedia(part))};
+  });
+  renderEditorPreview(preview,{variants:postings.length ? [{index:0,postings}] : []});
+}
+function renderModelTabs(){
+  const blocks=previewBlocks();
+  modelTabs.replaceChildren();
+  blocks.forEach(function(block,index){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="wa-tab"+(index===activePreviewBlock?" active":"");
+    button.textContent="M"+(index+1);
+    button.setAttribute("aria-label","Modelo "+(index+1));
+    button.addEventListener("click",function(){
+      activePreviewBlock=index;
+      templateText.focus();
+      templateText.setSelectionRange(block.start,block.end);
+      renderPreview();
+      renderModelTabs();
+    });
+    modelTabs.append(button);
+  });
+  const create=document.createElement("button");
+  create.id="newTemplateTabButton";
+  create.type="button";
+  create.className="wa-tab wa-tab-create";
+  create.setAttribute("aria-label","Novo modelo");
+  create.textContent="+";
+  create.addEventListener("click",function(){
+    templateText.value+="\\n^^^\\n";
+    activePreviewBlock=blocks.length;
+    templateText.focus();
+    templateText.setSelectionRange(templateText.value.length,templateText.value.length);
+    renderAdvisories();
+  });
+  modelTabs.append(create);
+}
+function followEditorSelection(){
+  const index=previewBlocks().findLastIndex(block=>block.start<=templateText.selectionStart);
+  if(index===activePreviewBlock)return;
+  activePreviewBlock=index;
+  renderPreview();
+  renderModelTabs();
+}
+templateText.addEventListener("selectionchange",followEditorSelection);
 function renderAdvisories(){var issues=WhatSendAdvisory.analyzeTemplate(templateText.value);templateTextHidden.value=templateText.value;templateHighlight.textContent=templateText.value+"\\n";document.getElementById("templateSaveState").textContent="Salvo localmente";renderPreview();renderModelTabs();advisories.innerHTML="";templateText.classList.toggle("editor-alert",issues.length>0);if(!issues.length){advisories.textContent="Nenhuma ocorrência ativa.";}issues.forEach(function(issue){var button=document.createElement("button");button.type="button";button.className="issue "+issue.severity;button.textContent=(issue.severity==="error"?"Erro":"Aviso")+" — linha "+issue.line+", coluna "+issue.column+": "+issue.message;button.addEventListener("click",function(){templateText.focus();templateText.setSelectionRange(issue.index,issue.index+issue.length);});advisories.append(button);});saveState();}
 function validateGrid(){table.getRows().forEach(function(row){row.getCells().forEach(function(cell){cell.getElement().classList.remove("invalid-cell");});});var validation=WhatSendCsv.validateRecords(headers,gridRecords());if(!validation.ok){validation.issues.forEach(function(issue){if(issue.row<2||!issue.column)return;var row=table.getRows()[issue.row-2];var cell=row&&row.getCell(issue.column);if(cell)cell.getElement().classList.add("invalid-cell");});setStatus(csvStatus,validation.issues.map(function(issue){return "Linha "+issue.row+(issue.column?", coluna "+issue.column:"")+": "+issue.message;}).join(" "),"error");return false;}setStatus(csvStatus,"Estrutura válida. Linhas: "+gridRecords().length+".","ok");return true;}
 function applyCsv(content){var parsed=WhatSendCsv.parseCsv(content);starterRow=false;headers=parsed.headers.slice();table.setColumns(columnsFor(headers));return table.setData(parsed.records).then(function(){validateGrid();saveState();});}
@@ -275,6 +364,7 @@ document.getElementById("embeddedAttachmentInput").addEventListener("change",asy
       reader.readAsDataURL(file.slice(0,file.size,capability.mime));
     });
     var id="embed-"+crypto.randomUUID();
+    previewAttachmentNames.set("@embed:"+id,file.name);
     embeddedFooter=WhatSendTemplateContract.appendAttachmentDefinition(embeddedFooter,id,file.name,capability.mime,data);
     replaceSelection("","","!["+file.name.replaceAll("]","")+"](@embed:"+id+")");
     setStatus(modelStatus,"Anexo incorporado: "+file.name,"ok");

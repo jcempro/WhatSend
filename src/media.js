@@ -24,7 +24,7 @@ const {
 } = require("./template");
 const { inferSupportedMediaMimeType } = require("./media-capabilities");
 
-const CAPTION_POSITION = Symbol("captionPosition");
+const { CAPTION_POSITION, normalizeCaption, planPosting } = require("./posting-layout");
 const MESSAGE_SEND_RETRIES = Math.max(1, readIntegerEnv("MESSAGE_SEND_RETRIES", 3));
 const MESSAGE_SEND_RETRY_DELAY_MS = readIntegerEnv("MESSAGE_SEND_RETRY_DELAY_MS", 1200);
 const MESSAGE_SEND_RETRY_MAX_DELAY_MS = readIntegerEnv("MESSAGE_SEND_RETRY_MAX_DELAY_MS", 10000);
@@ -374,73 +374,8 @@ function bufferIncludes(buffer, marker) {
   return buffer.indexOf(marker) !== -1;
 }
 
-function normalizeCaption(value) {
-  return String(value || "").trim();
-}
-
 function buildSendPlan(parts, embeddedAttachments = new Map()) {
-  const plan = [];
-  const mediaCaptions = new Map();
-  const consumedText = new Set();
-  const firstTextIndex = parts.findIndex((part) => part.type === "text");
-  const lastTextIndex = parts.findLastIndex((part) => part.type === "text");
-
-  if (
-    firstTextIndex > 0 &&
-    parts
-      .slice(0, firstTextIndex)
-      .every((part) => part.type === "media" && !isOggSource(part.source, embeddedAttachments))
-  ) {
-    mediaCaptions.set(firstTextIndex - 1, {
-      position: "after",
-      value: normalizeCaption(parts[firstTextIndex].value),
-    });
-    consumedText.add(firstTextIndex);
-  }
-
-  if (
-    lastTextIndex >= 0 &&
-    lastTextIndex < parts.length - 1 &&
-    !consumedText.has(lastTextIndex) &&
-    parts
-      .slice(lastTextIndex + 1)
-      .every((part) => part.type === "media" && !isOggSource(part.source, embeddedAttachments))
-  ) {
-    mediaCaptions.set(lastTextIndex + 1, {
-      position: "before",
-      value: normalizeCaption(parts[lastTextIndex].value),
-    });
-    consumedText.add(lastTextIndex);
-  }
-
-  for (let index = 0; index < parts.length; index += 1) {
-    const part = parts[index];
-
-    if (part.type === "text") {
-      if (!consumedText.has(index)) {
-        plan.push(part);
-      }
-
-      continue;
-    }
-
-    const plannedPart = {
-      ...part,
-      ...(mediaCaptions.has(index)
-        ? { caption: mediaCaptions.get(index).value }
-        : {}),
-    };
-
-    if (mediaCaptions.has(index)) {
-      Object.defineProperty(plannedPart, CAPTION_POSITION, {
-        value: mediaCaptions.get(index).position,
-      });
-    }
-
-    plan.push(plannedPart);
-  }
-
-  return plan;
+  return planPosting(parts, (part) => isOggSource(part.source, embeddedAttachments));
 }
 
 function validateTemplateMediaReferences(template, paths = PATHS) {
