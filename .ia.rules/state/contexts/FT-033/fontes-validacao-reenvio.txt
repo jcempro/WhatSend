@@ -1,0 +1,373 @@
+# FT-033 — validação de número e histórico de envio
+
+128 Nenhuma mensagem deve ser enviada sem validação prévia do número via `client.getNumberId()`.
+130 Números inexistentes ou inválidos devem ser registrados em log e não devem interromper o lote.
+134 O controle de envio deve usar `./logs/enviados.csv` e `./logs/mensagens.json`.
+136 O sistema deve registrar telefone, hash do template nativo e data/hora.
+138 Se a mensagem nativa atual for menos de 10% diferente de uma mensagem já enviada para o mesmo telefone dentro da janela configurada, o registro deve ser pulado.
+140 Se a mensagem nativa atual diferir 10% ou mais, deve ser considerada nova e pode ser enviada sem força manual.
+142 Se a mensagem similar tiver sido enviada há mais de 48 horas, por padrão, pode ser reenviada.
+144 Os limites devem ser configuráveis via `MESSAGE_DIFF_THRESHOLD_PERCENT` e `RESEND_AFTER_HOURS`.
+
+## d50ce026bfd9569d974f8093ec1ea058e52c0700 — main.js
+
+…
+ 592 async function processCampaign(client, paths = PATHS) {
+ 593   const enviados = loadAlreadySent(paths.sent);
+ 594   const template = loadTemplate(paths.template);
+ 595   const clientes = loadCsv(paths.csv);
+ 596
+ 597   console.log(`Clientes encontrados: ${clientes.length}`);
+ 598
+ 599   for (const cliente of clientes) {
+ 600     const telefone = sanitizePhone(cliente.telefone);
+ 601
+ 602     try {
+ 603       if (!telefone) {
+ 604         appendLog(paths.errors, [
+ 605           cliente.telefone,
+ 606           "TELEFONE_INVALIDO",
+ 607           "Telefone vazio ou sem dígitos.",
+ 608           new Date().toISOString(),
+ 609         ]);
+ 610
+ 611         console.log("Pulando registro sem telefone válido.");
+ 612         continue;
+ 613       }
+ 614
+ 615       if (enviados.has(telefone)) {
+ 616         console.log(`Pulando ${telefone} (já enviado)`);
+ 617         continue;
+ 618       }
+ 619
+ 620       const numberId = await client.getNumberId(telefone);
+ 621
+ 622       if (!numberId) {
+ 623         appendLog(paths.errors, [
+ 624           telefone,
+ 625           "NAO_REGISTRADO",
+ 626           "Número não encontrado no WhatsApp.",
+ 627           new Date().toISOString(),
+ 628         ]);
+ 629
+ 630         console.log(`${telefone} sem WhatsApp`);
+ 631         continue;
+ 632       }
+ 633
+ 634       const missingVariables = new Set();
+ 635       const mensagem = applyTemplate(template, cliente, {
+ 636         onMissingVariable: (field) => missingVariables.add(field),
+ 637       });
+ 638
+ 639       for (const field of missingVariables) {
+ 640         appendLog(paths.warnings, [
+ 641           telefone,
+ 642           "VARIAVEL_AUSENTE",
+ 643           field,
+ 644           new Date().toISOString(),
+ 645         ]);
+ 646
+ 647         console.warn(`Variável ausente para ${telefone}: ${field}`);
+ 648       }
+ 649
+ 650       await client.sendMessage(numberId._serialized, mensagem);
+ 651
+ 652       appendLog(paths.sent, [telefone, new Date().toISOString()]);
+ 653       enviados.add(telefone);
+ 654
+ 655       console.log(`Enviado para ${telefone}`);
+ 656
+ 657       await sleep(randomDelay());
+ 658     } catch (err) {
+ 659       appendLog(paths.errors, [
+ 660         telefone || cliente.telefone,
+ 661         "ERRO_ENVIO",
+ 662         err.message,
+ 663         new Date().toISOString(),
+ 664       ]);
+ 665
+ 666       console.error(`Erro em ${cliente.telefone}`, err.message);
+ 667     }
+ 668   }
+ 669 }
+
+## c0a12734fb3bacb33f1625845ab7be5021c3fc02 — main.js
+
+…
+ 260   sent: path.resolve(ROOT_DIR, "logs", "enviados.csv"),
+ 261   errors: path.resolve(ROOT_DIR, "logs", "erros.csv"),
+ 262   messageCache: path.resolve(ROOT_DIR, "logs", "mensagens.json"),
+ 263   skipped: path.resolve(ROOT_DIR, "logs", "pulos.csv"),
+ 264   warnings: path.resolve(ROOT_DIR, "logs", "avisos.csv"),
+ 265   auth: path.resolve(ROOT_DIR, ".wwebjs_auth"),
+…
+ 271 const MESSAGE_DIFF_THRESHOLD_PERCENT = readNumberEnv(
+ 272   "MESSAGE_DIFF_THRESHOLD_PERCENT",
+ 273   10,
+ 274 );
+ 275 const RESEND_AFTER_HOURS = readNumberEnv("RESEND_AFTER_HOURS", 48);
+ 276
+ 277 const COLORS = Object.freeze({
+ 278   blue: "\x1b[34m",
+…
+ 472 function calculateDifferencePercent(a, b) {
+ 473   const left = normalizeTemplateForTracking(a);
+ 474   const right = normalizeTemplateForTracking(b);
+ 475   const maxLength = Math.max(left.length, right.length);
+ 476
+ 477   if (maxLength === 0) {
+ 478     return 0;
+ 479   }
+ 480
+ 481   return (levenshteinDistance(left, right) / maxLength) * 100;
+ 482 }
+…
+ 555 function registerTemplateInCache(template, paths = PATHS) {
+ 556   const fingerprint = getTemplateFingerprint(template);
+ 557   const cache = loadMessageCache(paths.messageCache);
+ 558
+ 559   if (!cache.messages[fingerprint.hash]) {
+ 560     cache.messages[fingerprint.hash] = {
+ 561       content: fingerprint.content,
+ 562       createdAt: new Date().toISOString(),
+ 563       hash: fingerprint.hash,
+ 564     };
+ 565     saveMessageCache(cache, paths.messageCache);
+ 566   }
+ 567
+ 568   return {
+ 569     cache,
+ 570     ...fingerprint,
+ 571   };
+ 572 }
+…
+ 583 function getSendDecision(telefone, sentRecords, messageContext, options = {}) {
+ 584   const now = options.now || new Date();
+ 585   const resendAfterMs =
+ 586     (options.resendAfterHours ?? RESEND_AFTER_HOURS) * 3600000;
+ 587   const resendAfterHours = options.resendAfterHours ?? RESEND_AFTER_HOURS;
+ 588   const differenceThresholdPercent =
+ 589     options.messageDiffThresholdPercent ?? MESSAGE_DIFF_THRESHOLD_PERCENT;
+ 590
+ 591   const records = sentRecords.filter((record) => record.telefone === telefone);
+ 592
+ 593   if (records.length === 0) {
+ 594     return { shouldSend: true, reason: "Nenhum envio anterior para este telefone." };
+ 595   }
+ 596
+ 597   let lastDifferentRecent;
+ 598   let lastExpired;
+ 599
+ 600   for (const record of records) {
+ 601     const sentAtMs = parseDateMs(record.dataHora);
+ 602     const ageMs = sentAtMs === undefined ? 0 : now.getTime() - sentAtMs;
+ 603     const expired = sentAtMs !== undefined && ageMs > resendAfterMs;
+ 604
+ 605     if (expired) {
+ 606       lastExpired = { ageMs, record };
+ 607       continue;
+ 608     }
+ 609
+ 610     if (!record.mensagemHash) {
+ 611       return {
+ 612         code: "JA_ENVIADO_LEGADO",
+ 613         shouldSend: false,
+ 614         reason:
+ 615           "Telefone já consta em logs/enviados.csv em formato antigo; use --force-resend, --reset-sent ou aguarde o prazo de reenvio.",
+ 616       };
+ 617     }
+ 618
+ 619     const previousContent =
+ 620       messageContext.cache.messages[record.mensagemHash]?.content;
+ 621
+ 622     if (!previousContent) {
+ 623       return {
+ 624         code: "JA_ENVIADO_SEM_CACHE",
+ 625         shouldSend: false,
+ 626         reason:
+ 627           "Telefone já consta como enviado, mas o cache da versão anterior não foi encontrado; use --force-resend ou --reset-sent.",
+ 628       };
+ 629     }
+ 630
+ 631     const differencePercent =
+ 632       record.mensagemHash === messageContext.hash
+ 633         ? 0
+ 634         : calculateDifferencePercent(messageContext.content, previousContent);
+ 635
+ 636     if (differencePercent < differenceThresholdPercent) {
+ 637       return {
+ 638         code: "JA_ENVIADO_MENSAGEM_SIMILAR",
+ 639         differencePercent,
+ 640         shouldSend: false,
+ 641         reason: `Mensagem similar já enviada há ${formatAgeHours(ageMs)}h (${differencePercent.toFixed(1)}% diferente; limite ${differenceThresholdPercent}%).`,
+ 642       };
+ 643     }
+ 644
+ 645     lastDifferentRecent = { differencePercent, record };
+ 646   }
+ 647
+ 648   if (lastDifferentRecent) {
+ 649     return {
+ 650       shouldSend: true,
+ 651       reason: `Mensagem atual é ${lastDifferentRecent.differencePercent.toFixed(1)}% diferente da enviada anteriormente.`,
+ 652     };
+ 653   }
+ 654
+ 655   if (lastExpired) {
+ 656     return {
+ 657       shouldSend: true,
+ 658       reason: `Último envio similar passou do prazo configurado (${formatAgeHours(lastExpired.ageMs)}h > ${resendAfterHours}h).`,
+ 659     };
+ 660   }
+ 661
+ 662   return { shouldSend: true, reason: "Nenhum envio bloqueante encontrado." };
+ 663 }
+…
+1091 function parseSentRecord(line) {
+1092   const parts = line.split(";");
+1093   const telefone = parts[0];
+1094
+1095   if (!telefone) {
+1096     return undefined;
+1097   }
+1098
+1099   if (parts.length >= 3) {
+1100     return {
+1101       dataHora: parts[2],
+1102       mensagemHash: parts[1],
+1103       telefone,
+1104     };
+1105   }
+1106
+1107   return {
+1108     dataHora: parts[1],
+1109     mensagemHash: undefined,
+1110     telefone,
+1111   };
+1112 }
+…
+1331 async function processCampaign(client, paths = PATHS, options = {}) {
+1332   const forceResend = Boolean(options.forceResend);
+1333   const sentRecords = loadSentRecords(paths.sent);
+1334   const template = loadTemplate(paths.template);
+1335   const messageContext = registerTemplateInCache(template, paths);
+1336   const clientes = loadCsv(paths.csv);
+1337   const status = createStatusReporter(clientes.length);
+1338
+1339   console.log(`Clientes encontrados: ${clientes.length}`);
+1340
+1341   for (const cliente of clientes) {
+1342     const telefone = sanitizePhone(cliente.telefone);
+1343     status.current(`Validando ${maskPhone(telefone)}`);
+1344
+1345     try {
+1346       if (!telefone) {
+1347         const reason = "Telefone vazio ou sem dígitos.";
+1348
+1349         appendLog(paths.errors, [
+1350           cliente.telefone,
+1351           "TELEFONE_INVALIDO",
+1352           reason,
+1353           new Date().toISOString(),
+1354         ]);
+1355
+1356         status.event(`Pulando registro: ${reason}`, "red");
+1357         status.error("Telefone inválido");
+1358         continue;
+1359       }
+1360
+1361       const sendDecision = getSendDecision(
+1362         telefone,
+1363         sentRecords,
+1364         messageContext,
+1365         options,
+1366       );
+1367
+1368       if (!forceResend && !sendDecision.shouldSend) {
+1369         appendLog(paths.skipped, [
+1370           telefone,
+1371           sendDecision.code || "JA_ENVIADO",
+1372           sendDecision.reason,
+1373           new Date().toISOString(),
+1374         ]);
+1375
+1376         status.event(
+1377           `Pulando ${maskPhone(telefone)}: ${sendDecision.reason}`,
+1378           "yellow",
+1379         );
+1380         status.skip(`Já enviado ${maskPhone(telefone)}`);
+1381         continue;
+1382       }
+1383
+1384       if (forceResend && sentRecords.some((record) => record.telefone === telefone)) {
+1385         status.event(
+1386           `Reenviando ${maskPhone(telefone)}: --force-resend ativo.`,
+1387           "yellow",
+1388         );
+1389       } else if (sendDecision.reason && sendDecision.reason !== "Nenhum envio anterior para este telefone.") {
+1390         status.event(`Enviando ${maskPhone(telefone)}: ${sendDecision.reason}`, "yellow");
+1391       }
+1392
+1393       const numberId = await client.getNumberId(telefone);
+1394
+1395       if (!numberId) {
+1396         const reason = "Número não encontrado no WhatsApp.";
+1397
+1398         appendLog(paths.errors, [
+1399           telefone,
+1400           "NAO_REGISTRADO",
+1401           reason,
+1402           new Date().toISOString(),
+1403         ]);
+1404
+1405         status.event(`Pulando ${maskPhone(telefone)}: ${reason}`, "red");
+1406         status.error(`Sem WhatsApp ${maskPhone(telefone)}`);
+1407         continue;
+1408       }
+1409
+1410       const missingVariables = new Set();
+1411       const mensagem = applyTemplate(template, cliente, {
+1412         onMissingVariable: (field) => missingVariables.add(field),
+1413       });
+1414
+1415       for (const field of missingVariables) {
+1416         appendLog(paths.warnings, [
+1417           telefone,
+1418           "VARIAVEL_AUSENTE",
+1419           field,
+1420           new Date().toISOString(),
+1421         ]);
+1422
+1423         status.warning(`Variável ausente: ${field}`);
+1424       }
+1425
+1426       await sendRenderedTemplate(client, numberId._serialized, mensagem, paths);
+1427
+1428       const sentAt = new Date().toISOString();
+1429
+1430       appendLog(paths.sent, [telefone, messageContext.hash, sentAt]);
+1431       sentRecords.push({
+1432         dataHora: sentAt,
+1433         mensagemHash: messageContext.hash,
+1434         telefone,
+1435       });
+1436
+1437       status.sent(`Enviado ${maskPhone(telefone)}`);
+1438
+1439       const delay = randomDelay();
+1440       status.current(`Aguardando ${Math.round(delay / 1000)}s`);
+1441       await sleep(delay);
+1442     } catch (err) {
+1443       appendLog(paths.errors, [
+1444         telefone || cliente.telefone,
+1445         "ERRO_ENVIO",
+1446         err.message,
+1447         new Date().toISOString(),
+1448       ]);
+1449
+1450       status.error(`Erro ${maskPhone(telefone)}: ${err.message}`);
+1451     }
+1452   }
+1453
+1454   status.finish();
+1455 }

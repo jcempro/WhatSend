@@ -91,3 +91,20 @@ Os nove testes focais de nome, variáveis, saudação, cálculo, sintaxe, quebra
 O job `d131cb25-1f69-4d84-8b5e-563d3ea7ac54` terminou em `NEEDS_SUPERVISOR` na admissão. O provedor informou estagnação de escritas e zero ações iniciadas. O recibo não trouxe seção de estado Git nem duração de execução. Na conferência local, o relatório esperado estava ausente, o HEAD era `23180c5` e as fontes do lote estavam preservadas. Q8S da entrega registrado em 0/10, revisão 1.
 
 O supervisor conferiu a pré-validação, o caminho temporário e a reutilização do download; sete testes focais e o controle de texto passaram. Os cinco vínculos incorporados estão em `verificacao-texto-anexos.md`. Restam 218 sentenças históricas. A próxima unidade usa a rota determinística disponível para inventariar a origem textual de todas as pendências por commit e arquivos alterados. Cada vínculo material continuará a exigir o confronto com código e comportamento.
+
+## Inventário e quinto lote
+
+O localWorker executou os dois comandos do job `b52c010e-8fa9-4982-a825-b6b2adc1b8c9` e entregou `origens-0019d8fe7348.md` como arquivo novo, sem commit. O Git local concordou com o estado determinístico do recibo. O supervisor confrontou as 218 lacunas com os textos e números de linha nos objetos históricos e conferiu as 39 listas de caminhos alterados. Q8S do inventário determinístico registrado em 10/10, revisão 1.
+
+A atualização oficial publicou seis arquivos gerenciados na v0.1.21 em `b232acb` de `origin/dev`. O commit local de conciliação foi `40187ba`; a verificação posterior confirmou a versão. Na preparação do próximo repasse de escrita, a consulta à instalação não retornou resumo de memória operacional.
+
+| Linha | Commit | Evidência de implementação |
+| --- | --- | --- |
+| 104 | `991807e` | O parser separa o rodapé terminal antes de interpretar expressões, postagens e variantes. Valida ID, campos, tipo, extensão e Base64. A pré-validação compara referências com definições. |
+| 108 | `c0a1273` | `buildSendPlan` associa o texto adjacente à mídia nas extremidades. O envio repassa a legenda em `options.caption`. |
+| 110 e 112 | `314ef82` | O laço de envio aguarda cada peça na ordem do modelo. O MIME de imagem segue como mídia e o PDF/ZIP como documento. |
+| 114 | `68f9fe6` | Fixa `audio/ogg` no envio de voz. A inspeção de contêiner e codecs, a exclusão de legenda e as opções de voz já estavam no diff de `fd40b5e`. |
+| 116 | `8729bb2` | Acrescenta espera pelo contexto do WhatsApp e identificação de frame destacado e comunicação não iniciada. `095fb49` introduziu a leitura local em memória, a criação de mídia por tentativa e o fallback para áudio comum. |
+| 284 | `991807e` | A GUI usa seletor nativo e capacidades de mídia do backend; verifica tamanho e tipo, lê Data URI com FileReader, insere a referência na seleção e acrescenta a definição ao rodapé. |
+
+Passaram 13 testes focais do pipeline de mídia e um de renderização da GUI para anexos incorporados. Saldo após o lote: 211 lacunas. A seleção numerada `fontes-validacao-reenvio.txt` reúne as fontes históricas para confrontar as próximas oito linhas.
