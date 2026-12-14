@@ -131,6 +131,44 @@ test("CLI bloqueia remetente na pré-validação e a GUI autoriza valor válido"
 });
 
 for (const interleavingEnabled of [false, true]) {
+  for (const stage of ["número", "histórico", "interrupção"]) {
+    test(`consulta pendente de ${stage} com alternância ${interleavingEnabled}`, { timeout: 4000 }, async (t) => {
+      const paths = createFixture("Olá.");
+      t.after(() => fs.rmSync(paths.root, { recursive: true, force: true }));
+      const calls = [];
+      const events = [];
+      const client = createClient(calls);
+      let finishLookup;
+      const pending = new Promise((resolve) => { finishLookup = resolve; });
+      if (stage === "histórico") {
+        client.getChatById = async () => ({ fetchMessages: () => pending });
+      } else {
+        client.getNumberId = () => {
+          if (stage === "interrupção") {
+            require("../src/campaign-state").requestCampaignInterrupt(paths.root, "default");
+          }
+          return pending;
+        };
+      }
+      const result = await processCampaign(client, paths, {
+        interleavingEnabled, lookupTimeoutMs: stage === "interrupção" ? 3000 : 40,
+        onProgress: (event) => events.push(event),
+      });
+      finishLookup({ _serialized: "resposta-atrasada" });
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(result.interrupted, stage === "interrupção");
+      assert.equal(calls.filter(([action]) => action === "sendMessage").length, stage === "histórico" ? 1 : 0);
+      if (stage === "histórico") {
+        assert.ok(events.some((event) => event.type === "warning" && /limite.*histórico/u.test(event.message)));
+      } else if (stage === "número") {
+        assert.ok(events.some((event) => event.type === "error" && /limite.*número/u.test(event.message)));
+      } else {
+        assert.equal(result.state.status, "interrompido");
+        assert.ok(!events.some((event) => event.type === "error"));
+      }
+    });
+  }
+
   test(`campanha ${interleavingEnabled ? "intercalada" : "sequencial"} preserva anexo parametrizado de origem declarada`, async (t) => {
     const requests = [];
     const server = http.createServer((req, res) => {

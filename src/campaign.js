@@ -317,7 +317,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
         status.event(`Enviando ${maskPhone(telefone)}: ${sendDecision.reason}`, "yellow");
       }
 
-      const numberId = await client.getNumberId(telefone);
+      const numberId = await queryWhatsApp(() => client.getNumberId(telefone), "consulta do número", options);
 
       if (!numberId) {
         const reason = "Número não encontrado no WhatsApp.";
@@ -341,6 +341,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
         continue;
       }
 
+      emitProgress(options, { current: index + 1, total: clientes.length, type: "current", message: `Consultando histórico de ${maskPhone(telefone)}` });
       const conversation = await captureConversationContext(client, numberId._serialized, options);
       const missingVariables = new Set();
       const { text: mensagem, remoteAttachments } = renderRecipientTemplate(selectedTemplate, cliente, {
@@ -425,6 +426,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
       });
       await sleep(delay);
     } catch (err) {
+      if (err instanceof InterruptedLookup) return { interrupted: true };
       const nome = String(getRecordValue(cliente, "nome") || "").trim();
       const detail = nome ? `Cliente ${nome}: ${err.message}` : err.message;
 
@@ -511,6 +513,7 @@ async function processInterleavedRecipients(context) {
   } = context;
   const recipients = [];
   for (let index = 0; index < clientes.length; index += 1) {
+    if (options.shouldInterrupt?.()) return { interrupted: true };
     const cliente = clientes[index];
     const telefoneOriginal = getRecordValue(cliente, "telefone");
     const telefone = sanitizePhone(telefoneOriginal);
@@ -525,8 +528,10 @@ async function processInterleavedRecipients(context) {
         emitProgress(options, { current: index + 1, message: `Pulando ${maskPhone(telefone)}: ${sendDecision.reason}`, telefone: maskPhone(telefone), total: clientes.length, type: "skip" });
         continue;
       }
-      const numberId = await client.getNumberId(telefone);
+      emitProgress(options, { current: index + 1, total: clientes.length, type: "current", message: `Validando ${maskPhone(telefone)}` });
+      const numberId = await queryWhatsApp(() => client.getNumberId(telefone), "consulta do número", options);
       if (!numberId) throw new Error("Número não encontrado no WhatsApp.");
+      emitProgress(options, { current: index + 1, total: clientes.length, type: "current", message: `Consultando histórico de ${maskPhone(telefone)}` });
       const conversation = await captureConversationContext(client, numberId._serialized, options);
       const missingVariables = new Set();
       const { text: rendered, remoteAttachments } = renderRecipientTemplate(templateVariants[templateIndex], cliente, {
@@ -550,6 +555,7 @@ async function processInterleavedRecipients(context) {
         telefone,
       });
     } catch (error) {
+      if (error instanceof InterruptedLookup) return { interrupted: true };
       appendLog(paths.errors, [telefone || telefoneOriginal, "ERRO_PREPARACAO", error.message, new Date().toISOString()]);
       status.error(`Erro ${maskPhone(telefone)}: ${error.message}`);
       emitProgress(options, { current: index + 1, message: error.message, telefone: maskPhone(telefone), total: clientes.length, type: "error" });
@@ -614,39 +620,58 @@ async function processInterleavedRecipients(context) {
   return { interrupted: false };
 }
 
+class InterruptedLookup extends Error {}
+
+// Apenas consultas de leitura podem ser abandonadas enquanto a biblioteca ainda aguarda o navegador.
+async function queryWhatsApp(read, stage, options) {
+  const timeoutMs = options.lookupTimeoutMs ?? 30000;
+  let timeout;
+  let poll;
+  const checkInterrupt = () => {
+    if (options.shouldInterrupt?.()) throw new InterruptedLookup();
+  };
+  try {
+    checkInterrupt();
+    const limit = new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error(`Tempo limite na ${stage} do WhatsApp.`)), timeoutMs);
+      if (options.shouldInterrupt) {
+        poll = setInterval(() => {
+          try { checkInterrupt(); } catch (error) { reject(error); }
+        }, 250);
+      }
+    });
+    const value = await Promise.race([read(), limit]);
+    checkInterrupt();
+    return value;
+  } finally {
+    clearTimeout(timeout);
+    clearInterval(poll);
+  }
+}
+
 async function captureConversationContext(client, chatId, options = {}) {
   const capturedAt = new Date().toISOString();
-  if (typeof options.captureConversation === "function") {
-    const supplied = await options.captureConversation(chatId, capturedAt);
-    return Object.freeze({
-      capturedAt,
-      lastMessageAt: supplied && supplied.lastMessageAt ? String(supplied.lastMessageAt) : "",
-    });
-  }
+  let lastMessageAt = "";
   try {
-    if (!client || typeof client.getChatById !== "function") {
-      return Object.freeze({ capturedAt, lastMessageAt: "" });
+    if (typeof options.captureConversation === "function") {
+      const supplied = await queryWhatsApp(() => options.captureConversation(chatId, capturedAt), "consulta do histórico", options);
+      lastMessageAt = String(supplied?.lastMessageAt || "");
+    } else if (typeof client?.getChatById === "function") {
+      const chat = await queryWhatsApp(() => client.getChatById(chatId), "abertura da conversa", options);
+      if (typeof chat?.fetchMessages === "function") {
+        const messages = await queryWhatsApp(() => chat.fetchMessages({ limit: 1 }), "consulta do histórico", options);
+        const timestamp = Number(messages?.[0]?.timestamp);
+        if (Number.isFinite(timestamp) && timestamp > 0) lastMessageAt = new Date(timestamp * 1000).toISOString();
+      }
     }
-    const chat = await client.getChatById(chatId);
-    const messages = chat && typeof chat.fetchMessages === "function"
-      ? await chat.fetchMessages({ limit: 1 })
-      : [];
-    const timestamp = messages && messages[0] && Number(messages[0].timestamp);
-    return Object.freeze({
-      capturedAt,
-      lastMessageAt: Number.isFinite(timestamp) && timestamp > 0
-        ? new Date(timestamp * 1000).toISOString()
-        : "",
-    });
   } catch (error) {
-    if (typeof options.onProgress === "function") {
-      options.onProgress({
-        message: `Histórico da conversa indisponível; contexto congelado sem mensagem anterior: ${error.message}`,
-        type: "warning",
-      });
-    }
-    return Object.freeze({ capturedAt, lastMessageAt: "" });
+    if (error instanceof InterruptedLookup) throw error;
+    emitProgress(options, {
+      message: `Histórico da conversa indisponível; contexto congelado sem mensagem anterior: ${error.message}`,
+      type: "warning",
+    });
   }
+  return Object.freeze({ capturedAt, lastMessageAt });
 }
 
 function emitProgress(options, event) {

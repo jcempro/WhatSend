@@ -220,7 +220,8 @@ function transitionCampaign(rootDir, state, nextStatus, changes = {}) {
 }
 
 function updateCampaignProgress(rootDir, state, progress = {}) {
-  const current = normalizeCampaignState(state);
+  const current = state && readCampaignState(rootDir, state.sessionId);
+  if (current?.id !== state?.id) return state;
   if (!current || TERMINAL_CAMPAIGN_STATES.has(current.status)) return current;
   const total = Math.max(0, Number(progress.total ?? current.progress.total) || 0);
   const currentValue = Math.max(0, Math.min(Number(progress.current ?? current.progress.current) || 0, total || Infinity));

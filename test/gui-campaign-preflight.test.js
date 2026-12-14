@@ -195,7 +195,7 @@ test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusi
   const browser = await require("puppeteer").launch({ executablePath, headless: true, args: ["--disable-background-networking"],
     userDataDir: path.join(paths.root, "perfil") });
   try {
-    const names = [source ? path.basename(source) : "voz original.ogg", "áudio [renomeado].ogg"];
+    const names = [source ? path.basename(source) : "voz original.ogg", "áudio [renomeado].opus"];
     for (const [index, name] of names.entries()) {
       const page = await browser.newPage();
       page.setDefaultTimeout(12000);

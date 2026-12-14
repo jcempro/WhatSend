@@ -324,20 +324,19 @@ function isOggSource(source, embeddedAttachments = new Map()) {
   }
 
   if (isEmbeddedMediaReference(source)) {
-    return path.extname(embeddedAttachments.get(source.slice(7))?.name || "")
-      .toLocaleLowerCase("pt-BR") === ".ogg";
+    return inferMediaMimeType(embeddedAttachments.get(source.slice(7))?.name || "") === "audio/ogg";
   }
 
   try {
     const value = isUrl(source) ? new URL(source).pathname : source;
-    return path.extname(value).toLocaleLowerCase("pt-BR") === ".ogg";
+    return inferMediaMimeType(value) === "audio/ogg";
   } catch {
-    return path.extname(String(source)).toLocaleLowerCase("pt-BR") === ".ogg";
+    return inferMediaMimeType(String(source)) === "audio/ogg";
   }
 }
 
 function isOggAudioOnly(filePath, embeddedBytes) {
-  if (path.extname(filePath).toLocaleLowerCase("pt-BR") !== ".ogg") {
+  if (inferMediaMimeType(filePath) !== "audio/ogg") {
     return false;
   }
 
