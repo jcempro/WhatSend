@@ -194,6 +194,7 @@ function writeRuntimePackageFiles() {
   const runtimePackage = {
     author: packageJson.author,
     dependencies: packageJson.dependencies || {},
+    engines: packageJson.engines,
     description: packageJson.description,
     license: packageJson.license,
     main: packageJson.main,

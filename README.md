@@ -52,7 +52,7 @@ O andamento operacional das FTs fica em [handoff.md](handoff.md), gerado por `np
 
 ## Requisitos
 
-- Node.js LTS.
+- Node.js LTS a partir de 22.12.0.
 - npm.
 - Google Chrome, Chromium ou Microsoft Edge.
 - WhatsApp ativo no celular para autenticar a primeira sessao.

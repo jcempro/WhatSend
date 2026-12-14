@@ -6,6 +6,9 @@
   "author": "JeanCarloEM.com",
   "type": "commonjs",
   "main": "main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "browser:ensure": "node scripts/ensure-browser.js",
     "prepare": "npm run agent:setup",
@@ -138,8 +141,9 @@
     "agent:query-data": "node .ia.rules/core/runtime/scripts/repo-tools.js agent:query-data",
     "build": "npm run agent:build",
     "clean": "npm run agent:clean",
-    "check": "npm run agent:verify",
-    "check:test": "npm run check",
+    "precheck": "npm run agent:verify",
+    "check": "node main.js --check",
+    "check:test": "npm run check -- --check-csv test/check-clientes.csv --check-template test/check-texto.md",
     "release": "npm run shared:lifecycle:release --",
     "publish": "npm run shared:lifecycle:publish --",
     "agent:workflows": "node .ia.rules/core/runtime/scripts/workflow-manager.js",
@@ -157,7 +161,8 @@
     "dotenv": "^17.4.2",
     "proxy-agent": "^8.0.2",
     "qrcode-terminal": "^0.12.0",
-    "whatsapp-web.js": "^1.34.7"
+    "whatsapp-web.js": "^1.34.7",
+    "puppeteer": "25.19.0"
   },
   "devDependencies": {
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
@@ -177,10 +182,8 @@
       "glob": "15.0.3"
     },
     "whatsapp-web.js": {
-      "unzipper": "0.12.5"
-    },
-    "get-uri@6.0.5": {
-      "basic-ftp": "6.2.6"
+      "unzipper": "0.12.5",
+      "puppeteer": "$puppeteer"
     }
   },
   "agentsGovernance": {

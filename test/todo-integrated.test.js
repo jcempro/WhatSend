@@ -206,12 +206,14 @@ test("instalação usa motor atual, skipDownload oficial e overrides auditáveis
   assert.equal(lock.packages["node_modules/readdir-glob"].version, manifest.overrides.archiver["readdir-glob"]);
   assert.equal(lock.packages["node_modules/unzipper"].version, manifest.overrides["whatsapp-web.js"].unzipper);
   assert.equal(lock.packages["node_modules/whatsapp-web.js"].version, "1.34.8");
-  assert.equal(lock.packages["node_modules/puppeteer"].version, "24.38.0");
+  assert.equal(lock.packages["node_modules/puppeteer"].version, manifest.dependencies.puppeteer);
+  const fromClient = require("node:module").createRequire(require.resolve("whatsapp-web.js"));
+  assert.equal(fromClient.resolve("puppeteer"), require.resolve("puppeteer"));
 });
 
-test("cliente abre e encerra o navegador local antes da autenticação", async (t) => {
+test("cliente encerra o navegador e reabre a sessão antes de efetuar logout", async (t) => {
   const { resolveBrowserExecutablePath } = require("../src/browser");
-  const { Client, LocalAuth } = require("whatsapp-web.js");
+  const { createWhatsAppClient } = require("../src/whatsapp");
   let executablePath;
   try {
     executablePath = resolveBrowserExecutablePath();
@@ -220,20 +222,34 @@ test("cliente abre e encerra o navegador local antes da autenticação", async (
     throw error;
   }
   await withTempDir(async (directory) => {
-    const client = new Client({
-      authStrategy: new LocalAuth({ dataPath: directory }),
-      puppeteer: { executablePath, headless: true, args: ["--disable-background-networking"] },
-    });
-    const stopBeforeNavigation = new Error("Perfil local inicializado");
-    client.authStrategy.afterBrowserInitialized = async () => { throw stopBeforeNavigation; };
-    try {
-      await assert.rejects(client.initialize(), (error) => error === stopBeforeNavigation);
-      assert.equal(await client.pupPage.url(), "about:blank");
-      assert.equal(client.pupBrowser.connected, true);
-      await client.destroy();
-      assert.equal(client.pupBrowser.connected, false);
-    } finally {
-      if (client.pupBrowser?.connected) await client.pupBrowser.close();
+    const launch = { executablePath, headless: true, args: ["--disable-background-networking"] };
+    const paths = { auth: directory, sessionClientId: "fixture" };
+    for (const operation of ["destroy", "logout"]) {
+      const client = createWhatsAppClient(paths);
+      let existingBrowser;
+      try {
+        if (operation === "logout") {
+          existingBrowser = await require("puppeteer").launch({ ...launch, userDataDir: path.join(directory, "session-fixture") });
+          client.options.puppeteer = { browserWSEndpoint: existingBrowser.wsEndpoint() };
+        } else {
+          client.options.puppeteer = launch;
+        }
+        const stopBeforeNavigation = new Error("Perfil local inicializado");
+        client.initWebVersionCache = async () => { throw stopBeforeNavigation; };
+        await assert.rejects(client.initialize(), (error) => error === stopBeforeNavigation);
+        assert.equal(client.pupPage.url(), "about:blank");
+        assert.equal(client.pupBrowser.connected, true);
+        if (operation === "logout") {
+          // A página local substitui somente a operação de rede de logout do WhatsApp.
+          await client.pupPage.evaluate(() => { window.require = () => ({ Socket: { logout() {} } }); });
+        }
+        await client[operation]();
+        assert.equal(client.pupBrowser.connected, false);
+        assert.equal(fs.existsSync(client.authStrategy.userDataDir), operation === "destroy");
+      } finally {
+        if (client.pupBrowser?.connected) await client.pupBrowser.close();
+        if (existingBrowser?.connected) await existingBrowser.close();
+      }
     }
   });
 });

@@ -294,8 +294,10 @@ function validateExecutableDist(distDir) {
   run(
     process.execPath,
     [
-      "main.js",
-      "--check",
+      resolveNpmCli(),
+      "run",
+      "check",
+      "--",
       "--check-csv",
       path.join("dist-check", "clientes.csv"),
       "--check-template",

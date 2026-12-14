@@ -26,22 +26,10 @@ function resolveBrowserExecutablePath() {
     return resolvedPath;
   }
 
-  const candidatePaths = [];
-
-  try {
-    const puppeteer = require("puppeteer");
-    const executablePath = puppeteer.executablePath();
-
-    if (executablePath) {
-      candidatePaths.push(executablePath);
-    }
-  } catch {
-    // Continua procurando navegadores instalados na plataforma.
-  }
-
-  candidatePaths.push(...getInstalledBrowserCandidates());
-  candidatePaths.push(...getPathBrowserCandidates());
-  candidatePaths.push(...findPuppeteerCacheBrowsers());
+  const cached = findPuppeteerCacheBrowsers();
+  const buildId = process.env.PUPPETEER_CHROME_VERSION || require("puppeteer").PUPPETEER_REVISIONS.chrome;
+  const preferred = cached.filter((file) => file.split(path.sep).some((part) => part.endsWith("-" + buildId)));
+  const candidatePaths = [...preferred, ...getInstalledBrowserCandidates(), ...getPathBrowserCandidates(), ...cached];
 
   const executablePath = uniqueValues(candidatePaths).find((candidatePath) => {
     return candidatePath && fs.existsSync(candidatePath);
@@ -192,9 +180,7 @@ function findExecutableOnPath(name) {
 function findPuppeteerCacheBrowsers() {
   const cacheRoots = [
     process.env.PUPPETEER_CACHE_DIR,
-    process.env.USERPROFILE
-      ? path.join(process.env.USERPROFILE, ".cache", "puppeteer")
-      : undefined,
+    path.join(os.homedir(), ".cache", "puppeteer"),
     process.env.LOCALAPPDATA
       ? path.join(process.env.LOCALAPPDATA, "puppeteer")
       : undefined,

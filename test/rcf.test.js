@@ -152,6 +152,18 @@ test("anexos embedded inválidos bloqueiam referências e integridade", () => {
     "MIME ou extensão não suportado no embedded: x.pdf.",
   ]);
 });
+
+test("fixture embedded aceita quebra final LF ou CRLF e bloqueia conteúdo após o rodapé", () => {
+  const fixture = fs.readFileSync(path.join(__dirname, "check-texto.md"), "utf8").trimEnd();
+  for (const newline of ["\n", "\r\n"]) {
+    const source = fixture.split(/\r?\n/u).join(newline) + newline;
+    const document = parseEmbeddedTemplate(source);
+    assert.deepEqual(validateTemplateMediaReferences(document), []);
+    assert.equal(document.attachments.get("imagem-fixture").mime, "image/png");
+    assert.throws(() => parseEmbeddedTemplate(source + "Outro conteúdo"), /terminar o modelo/u);
+    assert.throws(() => parseEmbeddedTemplate(source + "@@end"), /terminar o modelo/u);
+  }
+});
 const {
   MAIN_TARBALL_URL,
   VERSION_FILE_NAME,

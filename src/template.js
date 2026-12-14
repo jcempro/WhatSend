@@ -599,9 +599,9 @@ function parseEmbeddedTemplate(template) {
   const start = markers[0].index;
   const content = source.slice(0, start).replace(/[ \t]*\n?$/u, "");
   const definitionText = source.slice(start);
-  const endMatch = /\n@@end[ \t]*$/u.exec(definitionText);
+  const endMatch = /\n@@end[ \t]*(?=\n|$)/u.exec(definitionText);
 
-  if (!endMatch || /\n@@end[\s\S]+$/u.test(definitionText)) {
+  if (!endMatch || definitionText.slice(endMatch.index + endMatch[0].length).trim() !== "") {
     throw new Error("Bloco @@embedded deve terminar o modelo com @@end.");
   }
 

@@ -4215,7 +4215,7 @@ function renderGuiHtml() {
 
     function splitEmbeddedFooter(text) {
       const normalized = normalizeUploadedText(text);
-      const match = /(?:^|\\n)@@embedded[ \\t]*\\n[\\s\\S]*\\n@@end[ \\t]*$/u.exec(normalized);
+      const match = /(?:^|\\n)@@embedded[ \\t]*\\n[\\s\\S]*\\n@@end[ \\t\\n]*$/u.exec(normalized);
       if (!match) return { content: normalized, footer: "" };
       return { content: normalized.slice(0, match.index).replace(/\\n+$/u, ""), footer: match[0].replace(/^\\n/u, "") };
     }
@@ -4534,7 +4534,7 @@ function renderGuiHtml() {
     function appendEmbeddedDefinition(id, file, data) {
       const definition = "[id=" + id + "]\\nname=" + file.name + "\\nmime=" + file.type + "\\nencoding=base64\\ndata=" + data;
       embeddedFooter = embeddedFooter
-        ? embeddedFooter.replace(/\\n@@end[ \\t]*$/u, "\\n\\n" + definition + "\\n@@end")
+        ? embeddedFooter.replace(/\\n@@end[ \\t\\n]*$/u, (end) => "\\n\\n" + definition + end)
         : "@@embedded\\n\\n" + definition + "\\n@@end";
     }
 

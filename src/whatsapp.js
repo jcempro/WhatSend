@@ -16,9 +16,20 @@ const { updateSessionPhone } = require("./sessions");
 const CLIENT_DESTROY_TIMEOUT_MS = readIntegerEnv("CLIENT_DESTROY_TIMEOUT_MS", 10000);
 const CLIENT_SHUTDOWN_GRACE_MS = readIntegerEnv("CLIENT_SHUTDOWN_GRACE_MS", 700);
 
+class WhatSendLocalAuth extends LocalAuth {
+  async afterBrowserInitialized() {
+    await super.afterBrowserInitialized();
+    // whatsapp-web.js 1.34 usa o método em destroy e logout. Puppeteer 25 expõe a propriedade.
+    const browser = this.client.pupBrowser;
+    if (typeof browser.isConnected !== "function") {
+      browser.isConnected = () => browser.connected;
+    }
+  }
+}
+
 function createWhatsAppClient(paths = PATHS) {
   return new Client({
-    authStrategy: new LocalAuth({
+    authStrategy: new WhatSendLocalAuth({
       dataPath: paths.auth,
       clientId: paths.sessionClientId || getWhatsAppClientId(),
     }),

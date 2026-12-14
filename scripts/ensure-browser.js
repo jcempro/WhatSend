@@ -6,7 +6,6 @@
 // Disclaimer: fornecido "AS IS", sem garantias de qualquer tipo.
 
 const childProcess = require("child_process");
-const fs = require("fs");
 const path = require("path");
 
 const {
@@ -61,9 +60,7 @@ function findCompatibleBrowser() {
 
 function installPuppeteerChrome() {
   const command = resolvePuppeteerCommand();
-  const args = command.local
-    ? ["browsers", "install", "chrome"]
-    : ["exec", "--", "puppeteer", "browsers", "install", "chrome"];
+  const args = [command.script, "browsers", "install", "chrome"];
 
   const result = childProcess.spawnSync(command.path, args, {
     cwd: ROOT_DIR,
@@ -84,21 +81,10 @@ function installPuppeteerChrome() {
 }
 
 function resolvePuppeteerCommand() {
-  const localBin = path.join(
-    ROOT_DIR,
-    "node_modules",
-    ".bin",
-    process.platform === "win32" ? "puppeteer.cmd" : "puppeteer",
-  );
-
-  if (fs.existsSync(localBin)) {
-    return { local: true, path: localBin };
-  }
-
-  return {
-    local: false,
-    path: process.platform === "win32" ? "npm.cmd" : "npm",
-  };
+  const manifest = require("puppeteer/package.json");
+  const directory = path.dirname(require.resolve("puppeteer/package.json"));
+  const entry = typeof manifest.bin === "string" ? manifest.bin : manifest.bin.puppeteer;
+  return { local: true, path: process.execPath, script: path.resolve(directory, entry) };
 }
 
 if (require.main === module) {
