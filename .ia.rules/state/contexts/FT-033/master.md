@@ -247,3 +247,11 @@ As cinco pendências ficam identificadas no mapa pela frente de diagnóstico FT-
 | 446, 454, 456, 458 | `7fd4f4f` adicionou a estrutura e validação do Markdown de release, geração por intervalo de commits, filtragem de mensagens triviais e exigência de commit exclusivo, com validação local e em CI e instruções de correção para cada plataforma. |
 
 Cinco testes focais passaram. O build distribuível e a publicação não foram executados. Saldo das 242 lacunas iniciais: 123 vínculos históricos, 11 pendências de código e 108 sentenças sem mapa. O próximo recorte aborda o que a validação da instalação comprova na linha 358.
+
+## Instalação e retomada do atualizador
+
+Na linha 358, o [parecer revisado](validacao-instalacao-358.md) registra o teste com dependência ausente e a falha ao invocar o Node em caminho com espaços no Windows. O commit do parecer original foi preservado. A evidência exige manter a linha pendente.
+
+Na linha 360, duas chamadas a `prepareUpdateRestart` receberam o mesmo estado terminal persistido em um diretório de teste. Geraram tokens distintos, embora a contagem persistida permanecesse em uma tentativa. `completeUpdateRestart` só aceitou o segundo token. A GUI passa porta, sessão, token e PID do processo pai ao auxiliar. O evento `spawn` confirma a criação do processo. A proteção contra preparo duplicado precisa consultar o estado vigente. O ensaio exercitou o protocolo em disco sem reiniciar a GUI nem simular várias abas.
+
+Saldo das 242 lacunas iniciais após esse recorte: 123 vínculos históricos, 13 pendências de código e 106 sentenças sem mapa. A linha 362 é a próxima unidade, com exame separado do resultado da atualização e do erro de reinício.

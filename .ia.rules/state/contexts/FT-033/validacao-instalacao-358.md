@@ -38,4 +38,8 @@ function validateUpdate(rootDir = ROOT_DIR) {
 
 ## Parecer
 
-Os verificadores testam a integridade dos arquivos `package.json` e `package-lock.json`, a validade sintática do `main.js` (via `node --check`), a instalação correta das dependências (via `npm install` e `npm prune`), a disponibilidade do navegador para o Puppeteer (via `scripts/ensure-browser.js`) e a execução da função `validateUpdate` como último passo antes de confirmar a atualização. A compatibilidade funcional é demonstrada ao executar todos esses passos em sequência, garantindo que a aplicação possa iniciar com as dependências instaladas e o ambiente configurado corretamente.
+O atualizador lê os dois manifestos como JSON e verifica a sintaxe do ponto de entrada. O instalador do navegador aceita um endpoint configurado ou procura um executável, tentando instalá-lo se necessário. Esse fluxo termina antes de estabelecer uma conexão com o navegador ou de carregar os módulos da aplicação.
+
+Na revisão local de `544c930`, uma cópia isolada continha dois manifestos com `{}` e um `main.js` que importava uma dependência ausente. O Node retornou 0 para `--check main.js` e 1 ao executar o mesmo arquivo, com `MODULE_NOT_FOUND`. Nesse Windows, chamar a função real `validateUpdate` expôs outra falha. O auxiliar `run` usou shell com o caminho do Node em `C:\Program Files\nodejs`; a execução parou em `C:\Program` antes da checagem sintática.
+
+Os lançadores Windows e Unix e a GUI avisam do risco antes da confirmação. O atualizador chama `npm prune`, tenta restaurar o snapshot disponível após uma falha e persiste o desfecho dessa tentativa. A validação funcional e a preservação de modelos operacionais continuam pendentes (ver também as linhas 356 e 376). O ensaio usou somente a cópia sintética, sem executar instalação ou restauração no ambiente de uso.
