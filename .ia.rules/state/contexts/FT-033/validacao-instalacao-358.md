@@ -38,4 +38,4 @@ function validateUpdate(rootDir = ROOT_DIR) {
 
 ## Parecer
 
-Aguardando revisão local.
+Os verificadores testam a integridade dos arquivos `package.json` e `package-lock.json`, a validade sintática do `main.js` (via `node --check`), a instalação correta das dependências (via `npm install` e `npm prune`), a disponibilidade do navegador para o Puppeteer (via `scripts/ensure-browser.js`) e a execução da função `validateUpdate` como último passo antes de confirmar a atualização. A compatibilidade funcional é demonstrada ao executar todos esses passos em sequência, garantindo que a aplicação possa iniciar com as dependências instaladas e o ambiente configurado corretamente.
