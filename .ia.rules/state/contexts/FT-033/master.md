@@ -285,3 +285,23 @@ Na linha 402, duas chamadas ao construtor real `scripts/build-dist.js`, em uma c
 | 716, 722 e 724 | `35b8c91` introduziu o registro por provedor e aliases explícitos, os dois ícones específicos do cabeçalho e o grupo de quatro rádios separado da confirmação. Os testes conferiram o catálogo, as projeções dos controles e a exclusão dos controles executores no HTML offline. |
 
 Dezoito testes focais passaram. Saldo das 242 lacunas originais: 147 vínculos históricos, 16 pendências de código e 79 sentenças sem mapa. O próximo recorte examina a seleção dos arquivos de distribuição na linha 416.
+
+## Estrutura da distribuição, expressões e alternância
+
+O job da linha 416 leu e editou o parecer. A validação final `git diff --check` retornou 2 por espaços no fim das linhas 14 e 15. O diff permaneceu no checkout sem commit do Worker. O supervisor reproduziu a falha, preservou os dados corretos da amostra e corrigiu a atribuição de uma garantia inexistente a `validateStructure`. Q8S 5/10 registrada. O [parecer revisado](estrutura-dist-416.md) identifica uma ferramenta de desenvolvimento entregue no pacote.
+
+| Linhas | Vínculos históricos recuperados |
+| --- | --- |
+| 428 e 561 | `66b9c7d` incorporou os ícones usados e gerou o manifesto e o lockfile de runtime. Na distribuição examinada, as bibliotecas de extração de ícones e a biblioteca da grade estão ausentes das dependências de runtime. `944121e` acrescentou o gerador do HTML offline com recursos incorporados e teste de integridade e autonomia. |
+| 650, 666 e 668 | `5bb236b` introduziu a avaliação de `emconversa` a partir do contexto capturado, o planejador cooperativo opcional e os sete defaults da alternância. Foram conferidos os caminhos de envio sequencial e alternado, o cálculo do limiar e os valores do JSON central. |
+| 732 e 734 | `2d9aea6` implementou as duas rotas na GUI local. `34c56a6` vinculou o inventário versionado, os avisos integrais no distribuível e suas validações. Os testes compararam o inventário gerado, as licenças dos recursos incorporados e os avisos. |
+
+| Linhas | Pendências confirmadas no produto |
+| --- | --- |
+| 416 e 440 | O pacote de runtime inclui o instalador de hooks. O build preserva as notas de release, mas o auxiliar real `copyTree` usado na atualização substituiu o conteúdo de `dist/release-notes.md` em uma cópia sintética. |
+| 648, 655 e 658 | O contexto congela datas como texto ISO e o avaliador as converte de volta por `Date.parse`. As três funções lógicas exigiram dois argumentos e rejeitaram as chamadas com um ou três. Uma multiplicação de números finitos gerou `Infinity` sem erro no avaliador. |
+| 660 e 662 | A condição aninhada retornou `ok` quando avaliada diretamente. Ao renderizar a mesma expressão dentro de um modelo, `applyTemplate` devolveu parte do ramo literal em vez de `ok`, tanto com LF quanto com CRLF. Isso impede o aceite na entrada de modelos e da paridade entre entradas. |
+| 680 e 682 | O planejador aceitou grupo unitário e limitou o turno solicitado de 101 a 100 itens. O cursor aceitou o marcador de pausa no meio de uma linha e gerou dois itens. A RN046 exige um mínimo de dois no grupo configurado, turnos positivos sem teto arbitrário e rejeição dessa posição do marcador. |
+| 686 e 690 | Com intervalo de 100 ms, dois itens por turno e relógio simulado, o mesmo destinatário recebeu os dois itens no instante zero. O teste existente exercita o intervalo com um item por turno; esse caso adicional demonstrou a lacuna de comportamento e de cobertura. |
+
+Quinze testes distintos passaram. O teste HTTP das duas rotas locais falhou no sandbox e passou em uma reexecução autorizada em loopback. Os controles adicionais usaram dados fictícios, sem envio externo nem aplicação de atualização. Saldo das 242 lacunas iniciais: 154 vínculos históricos, 27 pendências de código e 61 sentenças sem mapa. A linha 424 é a próxima unidade.

@@ -11,4 +11,6 @@ O RCF requer os arquivos necessários à execução e à documentação. O build
 
 ## Alcance das verificações
 
-Aguardando parecer.
+Os dois builds isolados produziram os mesmos 74 nomes. A função `validateStructure` confirmou a presença e o tipo das entradas obrigatórias nessa amostra. Ela percorre as listas de itens obrigatórios e deixa em aberto a necessidade de cada arquivo adicional.
+
+A amostra incluiu `scripts/install-git-hooks.js`, que instala um hook de desenvolvimento em um checkout Git. A distribuição exclui o diretório Git e nenhum script do manifesto de runtime invoca o instalador. A linha 416 permanece pendente pela inclusão dessa ferramenta de desenvolvimento.
