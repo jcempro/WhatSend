@@ -427,13 +427,15 @@ function copyEntry(sourcePath, targetPath, relativePath) {
 
 function run(command, args, options = {}) {
   console.log(`> ${[command, ...args].join(" ")}`);
-  const result = childProcess.spawnSync(command, args, {
+  const executable = command === "node" ? process.execPath : command;
+  const result = childProcess.spawnSync(executable, args, {
     cwd: options.rootDir || ROOT_DIR,
     env: {
       ...process.env,
       PUPPETEER_SKIP_DOWNLOAD: "true",
     },
-    shell: process.platform === "win32",
+    // No Windows, apenas o lançador npm.cmd precisa do interpretador de comandos.
+    shell: process.platform === "win32" && command === "npm",
     stdio: "inherit",
     ...options,
   });

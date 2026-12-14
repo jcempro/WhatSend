@@ -253,6 +253,8 @@ A GUI permite ajustar parâmetros operacionais em três escopos: execução atua
 
 ## Atualizacao
 
+No Windows, as versões 0.4.0-beta e 0.4.1-beta podem reverter a atualização quando o Node está em `C:\Program Files` e a validação informa que `C:\Program` não foi reconhecido. Para a primeira atualização nesse caso, extraia o ZIP oficial da v0.4.2-beta em outra pasta, copie apenas `scripts/update-project.js` dele para a pasta `scripts` da instalação antiga e execute `atualizar.cmd`. O atualizador preserva listas, registros e sessões pelo fluxo normal.
+
 Os inicializadores de atualizacao nao dependem de `git` nem de existir `.git` na pasta local. Eles consultam a API oficial de `https://github.com/JeanCarloEM/WhatSend`, priorizam a Release marcada como Latest e usam a branch `main` somente quando nao houver release valida. Quando a Release tiver asset `WhatSend-v<versao>[-<canal>].zip`, esse ZIP distribuivel e preferido ao tarball de codigo-fonte.
 
 ```powershell

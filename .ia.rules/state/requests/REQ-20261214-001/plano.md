@@ -20,3 +20,7 @@ A coleta paginada em jcempro/WhatSend retornou seis issues abertas, nenhuma fech
 A suíte de base passou em 193/193 no host com Chrome e loopback. Na versão corrigida, 199/199 testes passaram, incluindo a versão .opus do exemplo real. O check oficial com fixtures e a auditoria npm passaram. O ensaio em uma sessão autorizada retornou duas mensagens com mídia, uma do tipo ptt e uma do tipo image, ambas com ACK 2. Foram processados um destinatário, zero pulos e zero erros. Autorização, perfis, áudio e destino de teste permanecem locais. A publicação fica vinculada à FT-035 e ao corpo da issue preservado em issue-6.json.
 
 O operador confirmou no destinatário que o áudio toca como mensagem de voz e a imagem abre. Este aceite corresponde aos dois arquivos enviados no ensaio da FT-032.
+
+## Ensaio de atualização no Windows
+
+A publicação v0.4.1-beta (workflow 49317635045) produziu quatro assets íntegros. O arquivo HTML tem 660.679 bytes e corresponde ao HTML do ZIP e ao manifesto. O atualizador da v0.4.0-beta selecionou e aplicou o pacote correto em instalação isolada, mas a validação final com Node em Program Files usou shell e provocou reversão. A FT-035 incorpora a correção no lançador e um teste com diretório contendo espaços e JavaScript inválido. Repetir a atualização completa, incluindo a retomada sem alteração e a preservação da lista local. A correção requer a próxima versão de patch, v0.4.2-beta.

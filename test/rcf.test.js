@@ -522,6 +522,17 @@ test("atualizador evita consulta extra quando release já informa SHA completo",
   ]);
 });
 
+test("atualizador valida a instalação com o executável Node do processo em caminhos com espaços", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "WhatSend instalado "));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, "package.json"), "{}");
+  fs.writeFileSync(path.join(root, "package-lock.json"), "{}");
+  fs.writeFileSync(path.join(root, "main.js"), "console.log('ok');");
+  require("../scripts/update-project").validateUpdate(root);
+  fs.writeFileSync(path.join(root, "main.js"), "function (");
+  assert.throws(() => require("../scripts/update-project").validateUpdate(root), /Comando falhou/u);
+});
+
 test("seleciona ZIP distribuível da release e ignora assets inadequados", () => {
   const asset = selectReleaseAsset({
     assets: [

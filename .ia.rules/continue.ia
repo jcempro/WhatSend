@@ -86,4 +86,4 @@ origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
 objetivo=Disponibilizar o HTML validado ao lado de Desligar e em cada release, preservando a atualização automática.
 etapas=1/3 Implementar download e publicação. 2/3 Validar GUI, integridade, atualização e ZIP. 3/3 Publicar e conferir remotamente.
 dependencias=FT-034;integração da FT-032.
-release=0.4.1-beta;issue=github:jcempro/WhatSend#6;norma=f71a518;codigo=e742008;aceite=GUI Chrome e seleção do ZIP conferidos, publicação e integridade remota pendentes.
+release=0.4.2-beta;issue=github:jcempro/WhatSend#6;norma=f71a518;codigo=e742008;aceite=Distribuição inicial 0.4.1-beta publicada e quatro hashes conferidos. Atualizador corrigido passou em instalação Windows isolada, preservou a lista e detectou a repetição sem alteração. Conferir publicação do patch e upgrade final.
