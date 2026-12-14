@@ -52,27 +52,26 @@ restricoes=
 - Bloquear envio da GUI Node quando qualquer modelo aberto exigir remetente e o valor estiver vazio ou invalido.
 - Nao publicar, liberar, fazer push ou iniciar release sem autorizacao especifica.
 
-FT-031|nome=Equalizar contratos das issues #1 a #5 e TODO visual|tipo=implementacao_normativa|escopo=Negocio|prioridade=alta|status=norma_registrada_validacao_global_pendente
-origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-032,FT-030
+FT-031|nome=Equalizar contratos das issues #1 a #5 e TODO visual|tipo=implementacao_normativa|escopo=Negocio|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T10:16:07.222Z|validacao=pendente_desenvolvedor
 objetivo=Fixar lacunas normativas de apresentação de mídias, integridade de envio, falha de pré-validação, sessões disponíveis, interoperabilidade, editor e segurança das dependências.
-etapas=1. Inventário e classificação [concluída]; 2. RCF e rastreabilidade da RN052 [concluída]; 3. Validar globalmente [bloqueada na linha de base].
+origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-032,FT-030
 resultado=Sete critérios da RN052 com marcadores de código pendente e mapa da FT-032 conferido contra as linhas, IDs, hashes e fontes correspondentes.
-validacao=21/21 testes focais; 169/170 na suíte com loopback, mesma falha do teste de release da base b852836. O verificador global da base já acusava RCF.md:27; a cobertura histórica ausente alcança 242 de 256 sentenças materiais anteriores à RN052.
-proximo_ponto_executavel=Concluir FT-033 e repetir o verificador global. A implementação da FT-032 já tem autorização condicionada a esse resultado.
-contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
+verificacoes=RCF global aprovado, 263 sentenças.
+pendencias=Aceites funcionais e implementação continuam na FT-032.
+historico=.ia.rules/state/history/FT-031.ia|sha256=b1d6235bb311a02c2561fc256a3404ded3b646979bcffbde25b51503cab4ec8c
 
-FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=implementacao_codigo|escopo=Tecnico|prioridade=alta|status=pendente
+FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=implementacao_codigo|escopo=Tecnico|prioridade=alta|status=em andamento
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
-dependencias=Validação global da FT-031 após FT-033; autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
+dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
+proximo_ponto_executavel=Corrigir a falha de pré-validação após aquisição e validar campanha, nova tentativa e controles de sessão nas issues #4 e #5.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
 
-FT-033|nome=Recuperar rastreabilidade histórica do RCF|tipo=manutencao_rastreabilidade|escopo=Tecnico|prioridade=alta|status=em andamento
-origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
-autorizacao=humana; governança atualizada para v0.1.21 em b232acb e confirmada na conferência registrada no contexto da FT-033.
+FT-033|nome=Recuperar rastreabilidade histórica do RCF|tipo=manutencao_rastreabilidade|escopo=Tecnico|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T10:16:07.222Z|validacao=pendente_desenvolvedor
 objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
-etapas=1. Inventariar por regra; 2. Confrontar histórico do produto, implementação e testes por lote; 3. Sincronizar assinaturas com evidência; 4. Validar o mapa global e retomar a FT-032.
-resultado=Das 242 lacunas iniciais, 164 têm vínculo material histórico, 66 têm pendência de código e 12 seguem sem mapa. Foram confirmadas a falha offline da linha 594, a manutenção de controles após perda de status e o acesso ao painel de configuração durante campanha projetada. O contexto preserva os resultados de pacote, marca, instalação, configuração, editor e layout. Permanecem as divergências da linha 372 e dos aliases npm de checagem.
-contexto=.ia.rules/state/contexts/FT-033/master.md
-proximo_ponto_executavel=Revisar a linha 616 com o resolvedor de Puppeteer, o manifesto, a CI e o alcance da evidência por sistema operacional. Prosseguir pelas linhas restantes até aprovação global antes da FT-032.
+origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
+resultado=Das 242 lacunas iniciais, 167 têm vínculo histórico material e 75 têm pendência de código. O mapa completo em ec919f2 foi aprovado pelo verificador oficial.
+verificacoes=263 entradas para 263 sentenças; VERIFY_CONSUMER_OK.
+pendencias=Validação humana distinta da implementação autorizada da FT-032.
+historico=.ia.rules/state/history/FT-033.ia|sha256=e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46

@@ -1,0 +1,11 @@
+FT-033|nome=Recuperar rastreabilidade histórica do RCF|tipo=manutencao_rastreabilidade|escopo=Tecnico|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T10:16:07.222Z
+origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
+autorizacao=humana; governança atualizada para v0.1.21 em b232acb e confirmada na conferência registrada no contexto da FT-033.
+objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
+etapas=1. Inventariar por regra; 2. Confrontar histórico do produto, implementação e testes por lote; 3. Sincronizar assinaturas com evidência; 4. Validar o mapa global e retomar a FT-032.
+resultado=Das 242 lacunas iniciais, 167 têm vínculo histórico material e 75 têm pendência de código. O mapa completo em ec919f2 foi aprovado pelo verificador oficial.
+contexto=.ia.rules/state/contexts/FT-033/master.md
+proximo_ponto_executavel=Dar continuidade à implementação na FT-032, começando pelas issues #4 e #5.
+resultado=242 lacunas regularizadas no mapa; 167 vínculos históricos e 75 pendências de código.
+verificacoes=263 entradas para 263 sentenças; VERIFY_CONSUMER_OK.
+pendencias=Validação humana distinta da implementação autorizada da FT-032.

@@ -31,3 +31,5 @@
 - FT-027 — Delimitar atribuicoes no servidor local; estado: validada; histórico: `history/FT-027.ia`; sha256: `17d48f96478d88713ceab957e452d4846203b38549aa6d6be84c4eaa937bdf1e`.
 - FT-028 — Servir atribuicoes localmente; estado: validada; histórico: `history/FT-028.ia`; sha256: `d94675144d37bcb896a5f6aa365c92f3812f5f80e04a184070f6fd40dfb4a826`.
 - FT-029 — Normatizar remetente condicional e preview representativo; estado: pendente-validacao; histórico: `history/FT-029.ia`; sha256: `a561a92bb81a25bb1c7f2cbd4562eab5f59ab43d97ea79b3665f5c6bd270ab48`.
+- FT-031 — Equalizar contratos das issues #1 a #5 e TODO visual; estado: pendente-validacao; histórico: `history/FT-031.ia`; sha256: `b1d6235bb311a02c2561fc256a3404ded3b646979bcffbde25b51503cab4ec8c`.
+- FT-033 — Recuperar rastreabilidade histórica do RCF; estado: pendente-validacao; histórico: `history/FT-033.ia`; sha256: `e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46`.

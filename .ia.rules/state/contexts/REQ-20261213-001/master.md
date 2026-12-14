@@ -39,3 +39,7 @@ A revisão da linha 196 identificou uma segunda pendência de código. Ao tratar
 Na FT-032, o aceite do editor inclui a linha 300 (download no painel Modelo de mensagem e retorno coerente com o resultado HTTP) e a linha 302 (hints dos controles interativos, inclusive filtro e execução). O aceite de sessões inclui a linha 304: o carregamento dos ajustes deve usar a sessão que a aplicação efetivamente selecionou, inclusive pelo alias --sessao. As evidências estão no contexto da FT-033.
 
 A linha 306 acrescenta duas verificações ao painel. O resumo da consulta deve preservar a incerteza quando ambas as fontes de versão falham. Os hints dos controles no cabeçalho devem abrir abaixo também quando há espaço suficiente acima. Ambos os desvios foram observados localmente com dados sintéticos.
+
+## Início da FT-032
+
+A FT-033 completou o mapa no commit `ec919f2`. A validação oficial aprovou as 263 sentenças e o verificador de governança aprovou a instalação consumidora. A FT-032 começa pelas issues #4 e #5, com a [matriz de regressão](04-05-regressao.md). A autorização já registrada cobre a execução técnica. A FT-030 conserva seu aceite humano próprio.

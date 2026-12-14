@@ -367,3 +367,18 @@ O Worker entregou o [parecer da linha 594](parecer-594.md) e passou no verificad
 | 810 | A medida no Chrome com viewport de 320 px foi 350 px de largura da página principal da GUI. Há rolagem horizontal da página nessa largura. A medição não avalia a experiência de todos os perfis de usuário. |
 
 Quatorze testes focais passaram. O saldo das 242 lacunas iniciais é de 164 vínculos históricos, 66 pendências de código e 12 sentenças sem mapa. A próxima unidade examina o alcance da [evidência de instalação](instalacao-616.md).
+
+## Conclusão da rastreabilidade histórica
+
+O Worker entregou o [parecer de instalação](parecer-616.md) sem commit. O supervisor registrou Q8S 6/10. O texto identificou a política versionada e os limites da CI, mas atribuiu à distribuição um arquivo omitido já na entrada da fixture. O controle da rotina de cópia preservou os bytes quando a configuração estava presente. A comprovação da matriz completa de comandos e sistemas continua pendente.
+
+| Linhas | Evidência e decisão |
+| --- | --- |
+| 616, 640 e 806 | `944121e` introduziu a política de instalação e sua cópia. `5bb236b` introduziu exclusividade e o teste que recusa outra operação durante campanha ativa. A confirmação da linha 640 é condicional à criação futura de uma capacidade simultânea. `e86a7cc` separou campanha, modelos, mídia e aplicação em módulos, estabelecendo a extensão do fluxo. A linha 806 trata de extensibilidade, sem exigir um agendador já disponível. |
+| 626 e 628 | A GUI verifica campanha antes de gerir sessões, enquanto a CLI chama renomeação e remoção sem essa verificação. A aquisição escreve o lock e depois publica o estado da campanha. A implementação pode tratar a ausência temporária do registro como lock removível. A suíte comprova a sequência comum de aquisição e reutilização. A exclusividade sob concorrência permanece pendente. |
+| 634 e 636 | O botão que abre configurações dispara carregamento assíncrono sem guarda de reentrada. A adoção de processos pela GUI cobre o atualizador. O registro da campanha inicializa a coleção de filhos, mas não há vinculação correspondente entre o navegador do cliente e o ID dessa operação. Não se declarou ocorrência de processo órfão. |
+| 638 | Há opções contra throttling, tentativa de trazer a página à frente e espera pela prontidão do cliente. A tentativa de foco devolve falso ao falhar, e o chamador ignora esse resultado. Permanecem sem comprovação a ativação inicial e o tratamento observável da restrição externa prevista na regra. |
+| 646 e 684 | Duas linhas de CSV com representações distintas do mesmo telefone produziram o mesmo identificador de conversa. O adaptador de teste recebeu duas capturas de contexto e duas chamadas de mensagem no fluxo alternado. O preparador cria um cursor por linha elegível. A unicidade por conversa fica pendente. O teste não usou serviço externo. |
+| 694 e 812 | Ao abrir as configurações pelo teclado no Chrome, o foco ficou no botão externo e o Tab seguinte chegou ao botão de desligar. No botão Salvar pacote, o contraste medido entre ícone e fundo foi 14,76:1 em repouso e 2,29:1 no hover. |
+
+O commit `ec919f2` completa as 242 lacunas originais com 167 vínculos históricos e 75 pendências. O verificador oficial aprovou 263 entradas para 263 sentenças materiais, incluindo os 21 registros preexistentes. O verificador de governança aprovou o perfil consumidor com 174 arquivos e 53 nós. O aceite funcional das issues continua na FT-032.

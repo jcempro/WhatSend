@@ -203,6 +203,20 @@
       "path": ".ia.rules/state/history/FT-029.ia",
       "sha256": "a561a92bb81a25bb1c7f2cbd4562eab5f59ab43d97ea79b3665f5c6bd270ab48",
       "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-031",
+      "name": "Equalizar contratos das issues #1 a #5 e TODO visual",
+      "path": ".ia.rules/state/history/FT-031.ia",
+      "sha256": "b1d6235bb311a02c2561fc256a3404ded3b646979bcffbde25b51503cab4ec8c",
+      "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-033",
+      "name": "Recuperar rastreabilidade histórica do RCF",
+      "path": ".ia.rules/state/history/FT-033.ia",
+      "sha256": "e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46",
+      "state": "pendente-validacao"
     }
   ]
 }
