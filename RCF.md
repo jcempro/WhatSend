@@ -387,7 +387,7 @@ O workflow de CI deve executar testes, checagem RCF com fixtures, geração de `
 
 Deve existir workflow de Release com disparo manual por `workflow_dispatch`, usando campos explícitos para versão, canal e confirmação de publicação oficial. Esse fluxo deve permitir execução integral pela interface web do GitHub, sem prompts interativos. [9d19ae2]
 
-O workflow de Release deve usar a mesma lógica de versionamento do `build:dist`, criar automaticamente a tag `v<versão>[-<canal>]`, criar ou atualizar a Release correspondente, anexar o ZIP distribuível e `whatsend-version.json`, e marcar a Release como Latest por mecanismo oficial do GitHub. Como Releases marcadas como prerelease não são elegíveis a Latest no fluxo esperado, canais como `beta` e `alpha` devem ser representados no nome/tag/canal, sem marcar a publicação GitHub como prerelease. A execução oficial deve partir de `dev`, publicar a tag no commit validado e, depois da publicação, registrar `release: v<versão>` e convergir `dev` para `main` por fast-forward; qualquer divergência bloqueia a conclusão.
+O workflow de Release deve usar a mesma lógica de versionamento do `build:dist`, criar automaticamente a tag `v<versão>[-<canal>]`, criar ou atualizar a Release correspondente, anexar o ZIP distribuível e `whatsend-version.json`, e marcar a Release como Latest por mecanismo oficial do GitHub. Como Releases marcadas como prerelease não são elegíveis a Latest no fluxo esperado, canais como `beta` e `alpha` devem ser representados no nome/tag/canal, sem marcar a publicação GitHub como prerelease. A execução oficial deve partir de `dev`, publicar a tag no commit validado e, depois da publicação, registrar `release: v<versão>` e convergir `dev` para `main` por fast-forward; qualquer divergência bloqueia a conclusão. [PENDENTE-CODIGO]
 
 ### RN029 - Reutilização de Instância Local
 
@@ -399,7 +399,7 @@ Se os scripts tiverem mudado, a nova execução deve encerrar a instância regis
 
 ### RN030 - Release Distribuível
 
-O comando `npm run build:dist` deve gerar `./dist` de forma limpa, reproduzível e funcional, removendo conteúdo anterior antes de recriar a release.
+O comando `npm run build:dist` deve gerar `./dist` de forma limpa, reproduzível e funcional, removendo conteúdo anterior antes de recriar a release. [PENDENTE-CODIGO]
 
 Além da pasta `./dist`, o comando deve gerar automaticamente o pacote ZIP distribuível dentro de `./dist`, pronto para anexação em Release. O nome deve seguir o padrão: [9d19ae2]
 
@@ -467,7 +467,7 @@ Chamadas simultâneas para o mesmo destinatário devem ser serializadas por fila
 
 Falhas transitórias do WhatsApp Web, navegador, contexto de execução, conexão ou transporte devem ser retentadas com quantidade de tentativas e atraso configuráveis, usando backoff entre tentativas. O sistema deve interromper a sequência daquele destinatário quando a mensagem atual falhar definitivamente após esgotar as tentativas, sem transmitir mensagens subsequentes desse mesmo plano. [0babc28]
 
-O lote só deve avançar para o próximo telefone após o destinatário atual ter todos os itens do plano confirmados como enviados ou após falha definitiva registrada para o item corrente. Um telefone só pode ser registrado em `enviados.csv` depois da confirmação de envio bem-sucedido de todos os textos, anexos, áudios e legendas previstos para aquele destinatário.
+O lote só deve avançar para o próximo telefone após o destinatário atual ter todos os itens do plano confirmados como enviados ou após falha definitiva registrada para o item corrente. Um telefone só pode ser registrado em `enviados.csv` depois da confirmação de envio bem-sucedido de todos os textos, anexos, áudios e legendas previstos para aquele destinatário. [0babc28]
 
 As retentativas de texto devem ser configuráveis por: [0babc28]
 
@@ -499,11 +499,11 @@ Cada ocorrência de `$postagem$` deve atuar como ponto de divisão do conteúdo 
 
 Quando o marcador estiver sozinho em uma linha, espaços ou tabulações ao redor do marcador e a quebra da própria linha separadora não devem ser enviados ao WhatsApp. Quando usado no meio de uma linha, a divisão deve ocorrer exatamente no ponto do marcador. [345fef2]
 
-Cada segmento resultante deve ser enviado como postagem independente, preservando a ordem original e usando o fluxo sequencial normatizado em RN032, incluindo confirmação de envio, retry, backoff, fila por destinatário e bloqueio do avanço para o próximo telefone até conclusão ou falha definitiva.
+Cada segmento resultante deve ser enviado como postagem independente, preservando a ordem original e usando o fluxo sequencial normatizado em RN032, incluindo confirmação de envio, retry, backoff, fila por destinatário e bloqueio do avanço para o próximo telefone até conclusão ou falha definitiva. [345fef2]
 
 A divisão por `$postagem$` é subordinada ao mecanismo de múltiplos modelos `^^^`: primeiro o sistema deve processar e selecionar os modelos válidos separados por `^^^`; somente depois a variante escolhida deve ser renderizada e dividida por `$postagem$`. O marcador `$postagem$` não pode alterar, invalidar ou interferir no comportamento de `^^^`. [345fef2]
 
-Antes da prévia e do envio, cada postagem resultante deve ser normalizada individualmente, removendo espaços e quebras excedentes no início e no fim, caracteres não imprimíveis excedentes e recuos acidentais. Recuos intencionais de pelo menos quatro espaços na própria linha de conteúdo devem ser preservados quando não forem precedidos por linha em branco. Essa normalização não deve recombinar postagens, anexos, áudio ou variantes `^^^`.
+Antes da prévia e do envio, cada postagem resultante deve ser normalizada individualmente, removendo espaços e quebras excedentes no início e no fim, caracteres não imprimíveis excedentes e recuos acidentais. Recuos intencionais de pelo menos quatro espaços na própria linha de conteúdo devem ser preservados quando não forem precedidos por linha em branco. Essa normalização não deve recombinar postagens, anexos, áudio ou variantes `^^^`. [a0a136a]
 
 ### RN034 - Governança por Frentes de Trabalho
 
@@ -519,7 +519,7 @@ Quando arquitetura, regras, UX, build, distribuição, documentação ou fluxos 
 
 ### RN035 - Configurações Centralizadas
 
-Restrições de configuração operacional devem ser centralizadas em arquivo JSON dentro de `src`, contendo defaults, mínimos, máximos e relações obrigatórias quando existirem.
+Restrições de configuração operacional devem ser centralizadas em arquivo JSON dentro de `src`, contendo defaults, mínimos, máximos e relações obrigatórias quando existirem. [a0a136a]
 
 A resolução de configuração deve seguir a hierarquia:
 
@@ -544,17 +544,17 @@ Alteração explícita em modelo, anexos embedded, arquivo ou conteúdo CSV, fil
 
 ### RN037 - Aviso de Desenvolvimento
 
-O painel superior `Licença` da GUI principal e de toda saída que reutilize esse painel deve conservar integralmente o conteúdo legal existente e acrescentar, como texto real, visível sem interação e associado semanticamente ao painel, o aviso: `Em desenvolvimento: este software pode conter erros.`
+O painel superior `Licença` da GUI principal e de toda saída que reutilize esse painel deve conservar integralmente o conteúdo legal existente e acrescentar, como texto real, visível sem interação e associado semanticamente ao painel, o aviso: `Em desenvolvimento: este software pode conter erros.` [7d6b8c7]
 
 O aviso deve ser legível, responsivo, acessível a leitores de tela e não pode depender apenas de cor, ícone, tooltip, modal ou rodapé. A interface atual é pt-BR; qualquer idioma adicional deve fornecer mensagem semanticamente equivalente sem suavizar os dois fatos obrigatórios: produto em desenvolvimento e possibilidade de erros.
 
 ### RN038 - Identidade das Colunas de Telefone
 
-O CSV deve conter `nome` e exatamente um dos aliases `telefone` ou `fone`. Os três nomes são reconhecidos sem distinção de caixa. `telefone` e `fone` representam uma única função lógica e recebem as mesmas regras de leitura, validação, normalização, filtragem, mensagem, processamento, log e interoperabilidade.
+O CSV deve conter `nome` e exatamente um dos aliases `telefone` ou `fone`. Os três nomes são reconhecidos sem distinção de caixa. `telefone` e `fone` representam uma única função lógica e recebem as mesmas regras de leitura, validação, normalização, filtragem, mensagem, processamento, log e interoperabilidade. [7d6b8c7]
 
 Cabeçalhos devem ser normalizados antes da validação. Cabeçalho vazio, repetição do mesmo nome normalizado, ou coexistência de `telefone` e `fone` constitui erro impeditivo e acionável. Não é permitido escolher uma coluna arbitrariamente, mesclar valores ou consolidar aliases automaticamente. O cabeçalho original deve ser preservado em importações e exportações que não exijam normalização.
 
-Internamente, consumidores devem resolver a função telefônica por utilitário comum e não por acesso direto exclusivo a `telefone`. Entradas legadas que possuam somente `telefone` permanecem válidas; entradas que possuam somente `fone` passam a ser equivalentes. Colunas adicionais continuam preservadas e disponíveis como variáveis. Mensagens e documentação devem indicar `telefone ou fone`, sem tornar `nome` opcional.
+Internamente, consumidores devem resolver a função telefônica por utilitário comum e não por acesso direto exclusivo a `telefone`. Entradas legadas que possuam somente `telefone` permanecem válidas; entradas que possuam somente `fone` passam a ser equivalentes. Colunas adicionais continuam preservadas e disponíveis como variáveis. Mensagens e documentação devem indicar `telefone ou fone`, sem tornar `nome` opcional. [7d6b8c7]
 
 ### RN039 - Bundle Offline do Editor
 
@@ -703,25 +703,25 @@ README, guia avançado, ajuda contextual e exemplos DEVEM documentar sintaxe, ca
 
 A configuração central de RN035 DEVE declarar `TEMPLATE_VARIANT_RANDOMIZATION_ENABLED=true`. A opção DEVE ser habilitada por padrão, resolvida pela hierarquia Execução → Sessão → Global → Default e aplicada exclusivamente por superfícies executoras. A GUI DEVE expor controle inequívoco para habilitar ou desabilitar a aleatorização; a CLI DEVE oferecer equivalentes explícitos. O bundle offline de RN039 NÃO DEVE receber configuração nem capacidade de campanha.
 
-Depois de validar e separar os modelos de RN025, o início de cada nova campanha material DEVE criar, somente quando a opção estiver habilitada e houver mais de um modelo válido, uma única permutação temporária da lista. A permutação DEVE conter cada modelo exatamente uma vez, sem perda, duplicação ou alteração de conteúdo; resultado aleatório igual à ordem original permanece válido. A distribuição circular de RN025 e a alternância de RN046 DEVEM usar essa mesma ordem durante toda a campanha.
+Depois de validar e separar os modelos de RN025, o início de cada nova campanha material DEVE criar, somente quando a opção estiver habilitada e houver mais de um modelo válido, uma única permutação temporária da lista. A permutação DEVE conter cada modelo exatamente uma vez, sem perda, duplicação ou alteração de conteúdo; resultado aleatório igual à ordem original permanece válido. A distribuição circular de RN025 e a alternância de RN046 DEVEM usar essa mesma ordem durante toda a campanha. [89d60d0]
 
-A ordem temporária DEVE existir somente na memória da operação viva. Ela NÃO DEVE alterar, regravar, reordenar nem ser persistida no editor, arquivo `.md`, configuração, sessão, registro de campanha, pacote, autosave ou qualquer outra fonte permanente. Pausa, continuação, alternância, troca de grupo, destinatário, item, retry ou reconexão da GUI à mesma operação viva DEVEM reutilizar a permutação já definida e NÃO DEVEM consumir novo sorteio. Perda do processo continua sujeita à reconciliação terminal de RN044; nova tentativa após interrupção constitui nova campanha material e PODE criar nova permutação.
+A ordem temporária DEVE existir somente na memória da operação viva. Ela NÃO DEVE alterar, regravar, reordenar nem ser persistida no editor, arquivo `.md`, configuração, sessão, registro de campanha, pacote, autosave ou qualquer outra fonte permanente. Pausa, continuação, alternância, troca de grupo, destinatário, item, retry ou reconexão da GUI à mesma operação viva DEVEM reutilizar a permutação já definida e NÃO DEVEM consumir novo sorteio. Perda do processo continua sujeita à reconciliação terminal de RN044; nova tentativa após interrupção constitui nova campanha material e PODE criar nova permutação. [89d60d0]
 
-Quando a opção estiver desabilitada, a ordem original DEVE ser preservada integralmente. Com zero ou um modelo válido, o sistema NÃO DEVE invocar o mecanismo de aleatorização nem introduzir efeito colateral. A criação da permutação NÃO DEVE alterar isolamento, contexto, cursores, delays, confirmação, histórico, progresso, interrupção ou ordem interna dos itens de cada modelo.
+Quando a opção estiver desabilitada, a ordem original DEVE ser preservada integralmente. Com zero ou um modelo válido, o sistema NÃO DEVE invocar o mecanismo de aleatorização nem introduzir efeito colateral. A criação da permutação NÃO DEVE alterar isolamento, contexto, cursores, delays, confirmação, histórico, progresso, interrupção ou ordem interna dos itens de cada modelo. [89d60d0]
 
 A implementação DEVE permitir injetar uma fonte determinística de aleatoriedade em teste sem transformar seed em configuração pública nem fixá-la em produção. A validação DEVE cobrir default habilitado, opção desabilitada, zero, um e múltiplos modelos, cardinalidade e identidade da permutação, ausência de mutação da entrada, estabilidade durante toda a operação viva, retomada por pausa e reconexão, retry, alternância ligada e desligada, nova campanha, ausência de persistência e paridade de configuração entre GUI e CLI.
 
 ### RN049 - Registro Multiprovedor de Ícones e Toolbars
 
-O sistema DEVE manter um único registro autoritativo de ícones com suporte simultâneo a Font Awesome Free, Lucide e Iconify. Toda referência canônica DEVE identificar explicitamente o provedor e, quando aplicável, coleção, estilo e nome, como `fontawesome:solid:download`, `lucide:file-down` ou `iconify:game-icons:upgrade`. Alias legado somente PODE ser preservado por mapeamento explícito e testado para uma chave qualificada; nome não qualificado, ausência ou falha em um provedor NÃO PODE pesquisar, importar, resolver, identificar nem usar fallback de outro provedor. Chaves, caches, IDs de sprite, manifests, logs e erros DEVEM conservar o namespace de origem e impedir colisão entre nomes iguais.
+O sistema DEVE manter um único registro autoritativo de ícones com suporte simultâneo a Font Awesome Free, Lucide e Iconify. Toda referência canônica DEVE identificar explicitamente o provedor e, quando aplicável, coleção, estilo e nome, como `fontawesome:solid:download`, `lucide:file-down` ou `iconify:game-icons:upgrade`. Alias legado somente PODE ser preservado por mapeamento explícito e testado para uma chave qualificada; nome não qualificado, ausência ou falha em um provedor NÃO PODE pesquisar, importar, resolver, identificar nem usar fallback de outro provedor. Chaves, caches, IDs de sprite, manifests, logs e erros DEVEM conservar o namespace de origem e impedir colisão entre nomes iguais. [5ed2471]
 
 Dados vetoriais DEVEM ser obtidos de pacote oficial e licença compatível durante desenvolvimento/build, sanitizados e convertidos para a representação SVG comum do projeto. Runtime da GUI e bundle offline NÃO DEVEM consultar CDN, API ou rede para resolver ícones. O manifesto de build DEVE enumerar chave qualificada, provedor, coleção/estilo, versão da fonte, licença, atribuição quando exigida, geometria e consumidores. Somente ícones referenciados por superfícies alcançáveis DEVEM integrar `dist`; pacote completo, componente remoto, fonte de ícones ou dependência usada apenas para extração NÃO DEVE integrar o manifesto de runtime. Geometria byte ou semanticamente idêntica PODE compartilhar um único símbolo emitido apenas quando o manifesto preserva todas as chaves qualificadas e suas licenças, sem transformar compartilhamento físico em resolução cruzada ou fallback. Recurso comum DEVE ser centralizado e emitido uma única vez por artefato quando tecnicamente evitável.
 
 Font Awesome permanece suportado sem exclusividade. Lucide DEVE conservar suas características oficiais de traço quando o ícone escolhido for dessa coleção; a preferência por flat/solid e monocromático orienta a seleção sem autorizar deformação de geometria, preenchimento arbitrário ou troca de provedor. Coleção Iconify DEVE ser tratada como origem independente, inclusive quanto à licença do conjunto: a licença do framework Iconify NÃO substitui a licença do ícone ou da coleção. O projeto DEVE documentar, no RCF e no README antes de declarar a implementação disponível, as páginas diretas de pesquisa [Lucide Icons](https://lucide.dev/icons/), [Iconify Icon Sets](https://icon-sets.iconify.design/) e [Font Awesome Free](https://fontawesome.com/icons?m=free), além das atribuições exigidas pelos ícones efetivamente incorporados.
 
-No cabeçalho da GUI executora, `Atualizar` DEVE usar exatamente `iconify:game-icons:upgrade` e `Baixar versão offline` exatamente `iconify:streamline-sharp:download-box-1-solid`, com funções, hints, nomes acessíveis, estados e eventos existentes preservados. O bundle offline NÃO DEVE projetar controles exclusivos da GUI executora nem qualquer estado de autenticação ou conexão; controles locais equivalentes DEVEM usar semântica própria do editor. Nenhum dos dois ícones obrigatórios PODE ser substituído por nuvem genérica, resolvido por outro provedor ou compartilhado por identidade visual ambígua.
+No cabeçalho da GUI executora, `Atualizar` DEVE usar exatamente `iconify:game-icons:upgrade` e `Baixar versão offline` exatamente `iconify:streamline-sharp:download-box-1-solid`, com funções, hints, nomes acessíveis, estados e eventos existentes preservados. O bundle offline NÃO DEVE projetar controles exclusivos da GUI executora nem qualquer estado de autenticação ou conexão; controles locais equivalentes DEVEM usar semântica própria do editor. Nenhum dos dois ícones obrigatórios PODE ser substituído por nuvem genérica, resolvido por outro provedor ou compartilhado por identidade visual ambígua. [5ed2471]
 
-As quatro opções do painel de atualização constituem um único grupo de alternativas mutuamente exclusivas. DEVEM ser implementadas como controles de rádio nativos ou semântica ARIA equivalente completa, operáveis por teclado, com indicador persistente de seleção e aparência de switch/seletor de aplicativo. O botão `Confirmar atualização` permanece ação separada, desabilitada sem seleção válida, e NÃO DEVE compartilhar aparência, papel, foco ou estado de seleção das opções. Controles booleanos independentes em outras superfícies permanecem checkbox/switch e NÃO DEVEM herdar exclusividade artificial.
+As quatro opções do painel de atualização constituem um único grupo de alternativas mutuamente exclusivas. DEVEM ser implementadas como controles de rádio nativos ou semântica ARIA equivalente completa, operáveis por teclado, com indicador persistente de seleção e aparência de switch/seletor de aplicativo. O botão `Confirmar atualização` permanece ação separada, desabilitada sem seleção válida, e NÃO DEVE compartilhar aparência, papel, foco ou estado de seleção das opções. Controles booleanos independentes em outras superfícies permanecem checkbox/switch e NÃO DEVEM herdar exclusividade artificial. [5ed2471]
 
 As duas barras dos editores definidas em RN047 e a barra CSV de RN039 DEVEM derivar de componente e catálogo comuns. Cada ação DEVE receber ícone semanticamente específico quando existir opção autorizada adequada, hint, `aria-label`, foco visível, estado desabilitado e área clicável equivalentes. Repetição de ícone entre funções distintas exige ausência comprovada de alternativa semanticamente melhor nos três provedores e registro no manifesto; texto curto PODE acompanhar ícone somente quando o padrão global ou a compreensão acessível exigir, nunca como botão textual paralelo. Inputs nativos de arquivo permanecem no DOM para acesso programático e tecnologias assistivas, mas DEVEM ser visualmente ocultos e acionados pelo controle `Abrir` padronizado.
 
