@@ -5,12 +5,16 @@
 // Resumo da Licenca: uso, copia, modificacao e distribuicao permitidos conforme os termos da MPL-2.0.
 // Disclaimer: fornecido AS IS, sem garantias de qualquer tipo.
 
+process.env.MIN_DELAY_MS = "0";
+process.env.MAX_DELAY_MS = "0";
+
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
+const { setTimeout: delay } = require("node:timers/promises");
 const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require("../src/gui");
 const { readCampaignState } = require("../src/campaign-state");
 
@@ -25,6 +29,7 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
     csv: path.join(root, "clientes.csv"),
     template: path.join(root, "modelo.md"),
     templateBaseDir: root,
+    messageCache: path.join(logsDir, "mensagens.json"),
     sent: path.join(logsDir, "enviados.csv"),
     errors: path.join(logsDir, "erros.csv"),
     skipped: path.join(logsDir, "pulos.csv"),
@@ -32,8 +37,16 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   };
   fs.writeFileSync(paths.csv, "nome,telefone\nTeste,11955550000\n");
   fs.writeFileSync(paths.template, "Imagem de teste ![imagem](ausente.png)");
-  let sends = 0;
-  const client = { sendMessage: async () => { sends += 1; } };
+  const sends = [];
+  let releaseSend;
+  const sendGate = new Promise((resolve) => { releaseSend = resolve; });
+  const client = {
+    getNumberId: async (number) => ({ _serialized: number + "@c.us" }),
+    sendMessage: async (to, body) => {
+      sends.push({ to, body });
+      await sendGate;
+    },
+  };
   const state = createGuiState(paths);
   state.whatsappReady = true;
   const server = createGuiHttpServer(client, paths, {}, state);
@@ -42,19 +55,23 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  async function attempt(operationKey) {
-    const response = await fetch(base + "/api/run", {
+  function submit(operationKey) {
+    return fetch(base + "/api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ operationKey }),
     });
-    assert.equal(response.status, 202, await response.text());
+  }
+
+  async function status() {
     const result = await fetch(base + "/api/status");
     assert.equal(result.status, 200);
     return (await result.json()).state;
   }
 
-  const first = await attempt("primeira");
+  const start = await submit("primeira");
+  assert.equal(start.status, 202, await start.text());
+  const first = await status();
   const persisted = readCampaignState(root, "default");
   assert.equal(persisted.status, "falhou");
   assert.equal(persisted.idempotencyKey, "primeira");
@@ -64,12 +81,41 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   assert.equal(first.campaign.status, "falhou");
   assert.equal(first.busy, false);
   assert.equal(hasActiveGuiOperations(state), false);
-  assert.equal(sends, 0);
+  assert.equal(sends.length, 0);
   assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, 1);
 
-  const second = await attempt("segunda");
+  const message = "Mensagem de teste.";
+  fs.writeFileSync(paths.template, message);
+  const retry = await submit("segunda");
+  assert.equal(retry.status, 202, await retry.text());
+  let second;
+  try {
+    second = await status();
+    assert.equal(second.busy, true);
+    const repeated = await submit("segunda");
+    assert.equal(repeated.status, 202);
+    const reuse = await repeated.json();
+    assert.equal(reuse.reused, true);
+    assert.equal(reuse.campaign.id, second.campaign.id);
+    const conflict = await submit("concorrente");
+    assert.equal(conflict.status, 409, await conflict.text());
+  } finally {
+    releaseSend();
+  }
+  const deadline = Date.now() + 5000;
+  while (second.busy && Date.now() < deadline) {
+    await delay(20);
+    second = await status();
+  }
   assert.notEqual(second.campaign.id, first.campaign.id);
   assert.equal(second.campaign.idempotencyKey, "segunda");
-  assert.equal(second.campaign.status, "falhou");
-  assert.equal(sends, 0);
+  assert.equal(second.campaign.status, "concluido");
+  const completed = readCampaignState(root, "default");
+  assert.equal(completed.id, second.campaign.id);
+  assert.equal(completed.status, "concluido");
+  assert.ok(completed.completedAt);
+  assert.equal(second.busy, false);
+  assert.equal(hasActiveGuiOperations(state), false);
+  assert.deepEqual(sends, [{ to: "5511955550000@c.us", body: message }]);
+  assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, 2);
 });
