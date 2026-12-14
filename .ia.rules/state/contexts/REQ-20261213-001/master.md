@@ -1,0 +1,23 @@
+# Continuidade da FT-030 e issues #1 a #5
+
+Pedido REQ-20261213-001 de 13/12/2026. Base técnica `dev@b852836` de `JeanCarloEM/whatsender`. A FT-030 implementou `${remetente}` e aguarda validação humana, conforme `../../continue.ia`. O TODO visual da raiz está em `TODO.ia.md@b852836`, com três capturas em `../../evidencias/`. A fonte remota e o anexo do pedido estão em `../../requests/REQ-20261213-001/`.
+
+## Plano de integração
+
+A FT-031 reúne os requisitos e a atualização normativa. A FT-032 cobre a implementação posterior e os testes por issue. As duas compartilham esta fonte e mantêm a validação humana da FT-030 independente. O TODO canônico incorpora integralmente a frente visual da raiz.
+
+| Ordem | Escopo e evidência | Dependência e aceite |
+| --- | --- | --- |
+| 1 | #4 e #5. A captura de #4 mostra o log de falha de pré-validação de um anexo, o indicador Executando e o botão de interromper. Em #5 os controles de sessão estão visíveis. | Verificar aquisição, terminalização e liberação da campanha e da operação de GUI após exceção. Testar nova tentativa e CRUD de sessões, com persistência e proteção durante campanha legítima. |
+| 2 | #1 e #3. A captura de #3 mostra OGG apresentado como arquivo e erro de download no destinatário. Há caminhos de envio diferentes para OGG em arquivo e embutido. | Cobrir ordem de texto, legenda e mídia, formatos, confirmações, falha parcial e retry por destinatário. A confirmação de disponibilidade no aparelho requer observação nos dois extremos. |
+| 3 | #2. O relatório histórico cita 18 ocorrências. Na coleta deste pedido, a auditoria do mesmo lockfile presente em `main` e `dev` apontou 9 moderadas e 15 altas. | Identificar cada cadeia, versões compatíveis e risco residual. Verificar os fluxos de mídia e sessão novamente com a árvore final. |
+| 4 | #1 e TODO visual. Texto e seleção no editor offline, os dois controles de pacote, contraste de hover e foco e edição tabular nas duas superfícies. | Conferir importação, salvamento e exportação com dados legados, navegação por teclado e estados visuais. Manter a distinção entre Node executor e bundle offline. |
+| 5 | Aceite conjunto das cinco issues. | Executar suíte, check, build e validação da distribuição, comparar com a linha de base e registrar o que depende de prova no WhatsApp. |
+
+## Verificações e retomada
+
+- Inventário paginado de todos os estados com cinco issues abertas, zero comentários e zero PRs na coleção. O único evento nas timelines coletadas foi a renomeação de #1. As três capturas foram examinadas.
+- Em `b852836`, `node --test test/campaign-state.test.js test/gui-ui.test.js test/sender.test.js` passou em 21/21 testes.
+- Linha de base integral de `b852836`: `npm test` com loopback habilitado passou em 169/170. A falha em `test/rcf.test.js:713` exige a string `ASSETS_RELEASE_INCOMPLETOS` no publicador. No sandbox, dois testes de HTTP local também falharam; ambos passaram com loopback. Preservar o teste e verificar o contrato do publicador antes de propor correção.
+- O primeiro job em `main` leu `src/gui.js`, `src/sessions.js` e `src/campaign-state.js`. O provedor registrou `WORKER_INCOMPLETE` após quatro ações sem progresso. A revisão Q8S registrou 3/10. O job deixou a alteração preexistente no lock da governança e as entradas `.trunk/` e `.vscode/`. Antes da troca para `dev`, o supervisor preservou exclusivamente o lock modificado de `main` no stash `e98a07e6a9b1d0316859a7839a3dc8352c174c15`.
+- O segundo job gravou a matriz de #4/#5. A revisão com recibo atribuiu Q8S 3/10 por divergências quanto ao estado terminal e à idempotência. O supervisor corrigiu os quatro cenários em `04-05-regressao.md` com base na RN044 e nos dois ramos HTTP da rota de execução. A matriz especifica testes pendentes.

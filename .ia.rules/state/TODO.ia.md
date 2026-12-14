@@ -196,3 +196,16 @@ Este marcador encerra a seção de governança e inicia exclusivamente as TO-DOs
       - o preview representar, tanto quanto tecnicamente possível e seguro, a mensagem final em vez das notações internas;
       - valores não resolvíveis permaneçam codificados;
       - nenhuma suposição arquitetural, duplicação desnecessária, semântica paralela ou regressão seja introduzida.
+
+- [ ] **Corrigir editor de modelos e aprimorar toolbar — bundle offline e versão Node.js, sem regressões.**
+  - Localização das evidencias `./.ia.rules/state/evidencias`;
+  - [ ] **`evidencia5.png` — Texto invisível:** corrigir a ausência de renderização visível do conteúdo no editor de modelos do bundle offline, inclusive quando selecionado. Inspecionar a causa real (cores, contraste, CSS, seleção, herança, renderização ou equivalente), sem presumir origem. Garantir texto permanentemente legível, com seleção visualmente distinguível, preservando edição, formatação, conteúdo e funcionalidades existentes.
+  - [ ] **`evidencia6.png` — Destaque dos botões `.whatsend.json`:** nas versões offline e Node.js, conferir identidade e função dos **dois botões responsáveis por salvar o pacote** e diferenciá-los visualmente dos demais controles mediante cores/estados próprios, harmonizados com a paleta existente. O destaque DEVE ser perceptível, elegante, profissional e proporcional à relevância das ações, sem poluição visual, ambiguidade ou alteração funcional.
+  - [ ] **`evidencia7.png` — Hover da toolbar:** refatorar os estados visuais dos botões, corrigindo especialmente o contraste inadequado entre fundo verde-escuro e ícones igualmente escuros. Harmonizar fundo, ícone, bordas e transições para garantir feedback inequívoco, agradável e elegante; preservar consistência entre estados normal, hover, foco, ativo e desabilitado, sem prejudicar a acessibilidade.
+  - [ ] **Preservação:** manter identidade visual, paleta, iconografia, layout, responsividade, funcionalidades e contratos existentes. Reutilizar estilos/componentes compartilhados quando aplicável; evitar duplicações, mudanças estruturais, soluções paliativas e regressões entre as duas versões.
+  - [ ] **Validação bloqueante:** testar texto com/sem seleção, edição e formatação; verificar os dois botões e suas ações reais em ambas as versões; inspecionar contraste e feedback visual em todos os estados pertinentes. **TODOS os requisitos DEVEM ser atendidos cumulativamente**; cumprimento parcial, correção apenas estética ou validação presumida NÃO constituem conclusão.
+  - 📌 FT-031 e FT-032, vinculadas ao requisito de paridade da issue #1.
+
+- [x] Integrar as cinco issues abertas de WhatSend ao TODO visual e aos contratos da FT-030
+  - 📌 FT-031 reúne a normatização. FT-032 cobre a implementação posterior e a validação por issue.
+  - O plano, as evidências e a ordem de dependências estão em `contexts/REQ-20261213-001/master.md`. Os critérios originais constam de `requests/REQ-20261213-001/issues.json`.

@@ -1,0 +1,82 @@
+{
+  "id": "REQ-20261213-001",
+  "origem": "Pedido do desenvolvedor no chat em 13/12/2026, prompt anexo e issues do origin",
+  "repositorio": "https://github.com/JeanCarloEM/whatsender",
+  "base": "b8528368728b24a796e3248eef961cc0ca759b33",
+  "pedido": "Utilizando o localworker, continue o trabalho/FT/TODO.ia.md atual, consolidando a execução com a execução do prompt anexo.",
+  "esclarecimentos": [
+    "A raiz da integração é um repositório separado. Prosseguir pelo LocalWorker sem interferência externa.",
+    "Retomar no mesmo chat após o job 486b2e50-5261-434d-bb71-a45cec6d5d32. Preservar o retorno, revisar com recibo e segmentar a próxima unidade."
+  ],
+  "contexto": "../../contexts/REQ-20261213-001/master.md",
+  "arquivos": [
+    {
+      "arquivo": "issue-3.jpg",
+      "bytes": 69572,
+      "sha256": "33504e099c4b700b5ea4702e87b0e4001e8eb6eff1ed93e7e8453940cfca6d09"
+    },
+    {
+      "arquivo": "issue-4.png",
+      "bytes": 42881,
+      "sha256": "a0a6088960b58538064eb985b35284e95baa1e46f4c0cfeb2b3784bbf88715e7"
+    },
+    {
+      "arquivo": "issue-5.png",
+      "bytes": 14592,
+      "sha256": "1dff2f2b9da0146a55a8a3eaf915288e337c0fd5acd124838545057df91527f8"
+    },
+    {
+      "arquivo": "issues.json",
+      "bytes": 26716,
+      "sha256": "f6fadbbcd82f27c8373a281b86ee813a0d3dfd226d71d52fff1ed7252c2374de"
+    },
+    {
+      "arquivo": "prompt.md",
+      "bytes": 12357,
+      "sha256": "c85601ec08315ea2b89146ddd20065ed9ddc76db15629bb681448911d694122d"
+    },
+    {
+      "arquivo": "timeline-1.json",
+      "bytes": 1552,
+      "sha256": "9e3d12a3d7f6eb3cc35b728d84d3094700aa090ce641f75b0b1c8034540488d4"
+    },
+    {
+      "arquivo": "timeline-2.json",
+      "bytes": 6,
+      "sha256": "2dc5ed5371b9d7175847db30a96aa2af41d708bc9dd33f1dec9fe6efcd139c05"
+    },
+    {
+      "arquivo": "timeline-3.json",
+      "bytes": 6,
+      "sha256": "2dc5ed5371b9d7175847db30a96aa2af41d708bc9dd33f1dec9fe6efcd139c05"
+    },
+    {
+      "arquivo": "timeline-4.json",
+      "bytes": 6,
+      "sha256": "2dc5ed5371b9d7175847db30a96aa2af41d708bc9dd33f1dec9fe6efcd139c05"
+    },
+    {
+      "arquivo": "timeline-5.json",
+      "bytes": 6,
+      "sha256": "2dc5ed5371b9d7175847db30a96aa2af41d708bc9dd33f1dec9fe6efcd139c05"
+    }
+  ],
+  "frentes": [
+    "FT-031",
+    "FT-032"
+  ],
+  "destinos_rcf": [
+    "RN006",
+    "RN007",
+    "RN024",
+    "RN032",
+    "RN039",
+    "RN040",
+    "RN043",
+    "RN044",
+    "RN047",
+    "RN049"
+  ],
+  "incorporacao": "Inventário e equalização registrados. Implementação pendente.",
+  "repositorio_canonico_api": "https://github.com/jcempro/WhatSend"
+}

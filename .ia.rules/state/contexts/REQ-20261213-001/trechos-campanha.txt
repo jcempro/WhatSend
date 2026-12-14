@@ -1,0 +1,145 @@
+src/gui.js @ b852836
+1120      try {
+1121        const sessionId =
+1122          (context.state.activeSession && context.state.activeSession.id) ||
+1123          context.basePaths.sessionClientId ||
+1124          "default";
+1125        context.state.campaign = acquireCampaign(
+1126          context.basePaths.root || ROOT_DIR,
+1127          sessionId,
+1128          String(payload.operationKey || ""),
+1129        ).state;
+1130        context.state.busy = true;
+1131      } catch (error) {
+1132        refreshAuthoritativeCampaign(context);
+1133        sendJson(res, 409, { error: error.message, ok: false });
+1134        return;
+1135      }
+1136
+1137      runGuiCampaign(payload, context).catch((err) => {
+1138        context.state.busy = false;
+1139        context.state.finishedAt = new Date().toISOString();
+1140        context.state.lastError = err.message || String(err);
+1141        context.state.progress = {
+1142          ...(context.state.progress || createEmptyGuiProgress()),
+1143          active: false,
+1144        };
+1145        context.state.status = "erro";
+1146        pushGuiLog(context.state, {
+1147          message: `Processamento interrompido: ${context.state.lastError}`,
+1148          type: "error",
+1149        });
+1150        scheduleAutoGuiShutdown(context, "gui_processing_finished");
+1151      });
+src/gui.js @ b852836
+1166  async function runGuiCampaign(payload, context) {
+1167    const { state } = context;
+1168    const operationId = beginGuiOperation(state, "campaign", { interruptible: false });
+1169    state.busy = true;
+1170    state.finishedAt = null;
+1171    state.lastError = "";
+src/gui.js @ b852836
+1198
+1199    const validation = validateRuntimeFiles(executionPaths, {
+1200      checkBrowser: false,
+1201      gui: true,
+1202      sender: options.sender,
+1203    });
+1204
+src/gui.js @ b852836
+1230
+1231    state.status = "executando";
+1232    try {
+1233      const result = await processCampaign(context.client, executionPaths, options);
+1234      state.campaign = result.state;
+1235      state.busy = false;
+1236      state.finishedAt = new Date().toISOString();
+1237      state.progress = {
+1238        active: false,
+1239        current: state.progress && state.progress.total ? state.progress.total : 0,
+1240        percent: 100,
+1241        total: state.progress ? state.progress.total : 0,
+1242      };
+1243      state.status = result.interrupted ? "interrompido" : "concluido";
+1244      state.whatsappReady = true;
+1245      endGuiOperation(state, operationId, "concluido");
+1246    } finally {
+1247      if (state.operations && state.operations.active[operationId]) {
+1248        endGuiOperation(state, operationId, "encerrado");
+1249      }
+1250      scheduleAutoGuiShutdown(context, "gui_processing_finished");
+1251    }
+1252  }
+1253
+src/gui.js @ b852836
+5428      function renderStatus(state) {
+5429        const ready = Boolean(state.whatsappReady);
+5430        const campaignActive = Boolean(state.campaign && ["preparando", "validando", "executando", "interrupcao_solicitada", "interrompendo"].includes(state.campaign.status));
+5431        statusPill.textContent = campaignActive ? "Executando" : statusLabel(state.status, ready);
+5432        button.disabled = campaignActive || !ready;
+5433        form.classList.toggle("campaign-locked", campaignActive);
+5434        if ("inert" in form) form.inert = campaignActive;
+5435        interruptCampaignButton.hidden = !campaignActive;
+5436        interruptCampaignButton.disabled = Boolean(state.campaign && ["interrupcao_solicitada", "interrompendo"].includes(state.campaign.status));
+5437        if (campaignActive) completionInvalidated = false;
+src/gui.js @ b852836
+5567        sessionSelect.disabled = sessions.length <= 1 || Boolean(state.busy);
+5568        newSessionButton.disabled = Boolean(state.busy);
+5569        renameSessionButton.disabled = !active || Boolean(state.busy);
+5570        removeSessionButton.disabled = sessions.length === 0 || Boolean(state.busy);
+5571      }
+src/gui.js @ b852836
+6274  function isCampaignActive(campaign) {
+6275    return Boolean(campaign && ACTIVE_CAMPAIGN_STATES.has(campaign.status));
+6276  }
+6277
+6278  function refreshAuthoritativeCampaign(context) {
+6279    const sessionId =
+6280      (context.state.activeSession && context.state.activeSession.id) ||
+6281      (context.basePaths.activeSession && context.basePaths.activeSession.id) ||
+6282      context.basePaths.sessionClientId ||
+6283      "default";
+6284    context.state.campaign = reconcileCampaignState(context.basePaths.root || ROOT_DIR, sessionId);
+6285    context.state.busy = isCampaignActive(context.state.campaign) || hasActiveGuiOperations(context.state);
+6286    return context.state.campaign;
+src/campaign-state.js @ b852836
+ 113  function reconcileCampaignState(rootDir, sessionId) {
+ 114    const current = readCampaignState(rootDir, sessionId);
+ 115    if (!current || !ACTIVE_CAMPAIGN_STATES.has(current.status)) return current;
+ 116    if (processExists(Number(current.owner && current.owner.pid))) return current;
+ 117    const reconciled = {
+ 118      ...current,
+ 119      active: false,
+ 120      completedAt: new Date().toISOString(),
+ 121      error: "Processo proprietário não está ativo; campanha reconciliada como interrompida.",
+ 122      result: "interrompida_por_reinicio",
+ 123      status: "interrompido",
+ 124      updatedAt: new Date().toISOString(),
+ 125    };
+ 126    writeJsonAtomic(campaignStatePath(rootDir, sessionId), reconciled);
+ 127    releaseActiveLock(rootDir, current.id);
+ 128    return reconciled;
+ 129  }
+src/campaign-state.js @ b852836
+ 183  function transitionCampaign(rootDir, state, nextStatus, changes = {}) {
+ 184    const current = normalizeCampaignState(state);
+ 185    if (!current) throw new Error("Estado de campanha inválido.");
+ 186    if (current.status === nextStatus) return current;
+ 187    if (!CAMPAIGN_TRANSITIONS[current.status].has(nextStatus)) {
+ 188      throw new Error(`Transição de campanha inválida: ${current.status} -> ${nextStatus}.`);
+ 189    }
+ 190    const terminal = TERMINAL_CAMPAIGN_STATES.has(nextStatus);
+ 191    const next = {
+ 192      ...current,
+ 193      ...changes,
+ 194      active: !terminal,
+ 195      completedAt: terminal ? changes.completedAt || new Date().toISOString() : "",
+ 196      owner: { ...current.owner, ...(changes.owner || {}) },
+ 197      progress: { ...current.progress, ...(changes.progress || {}) },
+ 198      status: nextStatus,
+ 199      updatedAt: new Date().toISOString(),
+ 200    };
+ 201    writeJsonAtomic(campaignStatePath(rootDir, current.sessionId), next);
+ 202    if (terminal) releaseActiveLock(rootDir, current.id);
+ 203    return next;
+ 204  }

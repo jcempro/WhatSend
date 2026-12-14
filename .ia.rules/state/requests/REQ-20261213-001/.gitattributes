@@ -1,0 +1,4 @@
+# Preservar em qualquer checkout os bytes identificados no manifesto.
+prompt.md -text
+issues.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+timeline-*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
