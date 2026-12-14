@@ -1443,6 +1443,38 @@
     },
     {
       "artifacts": [
+        "atualizar.bat",
+        "atualizar.sh",
+        "scripts/ensure-browser.js",
+        "scripts/update-project.js",
+        "src/gui.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "72acd2b9024301e0872d9ff1",
+      "line": 358,
+      "rcf": "RCF.md",
+      "sentenceSha256": "a93c8ec916f22220dbbfaedffed5265e13354e04ce97bd650e363369fe307107",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "scripts/restart-gui.js",
+        "src/gui.js",
+        "src/update-state.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "395e0f5d40aceac18849bcba",
+      "line": 360,
+      "rcf": "RCF.md",
+      "sentenceSha256": "bf94057df694341667430c5648ae094614ff249913bd3035026542d65852a8ac",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "scripts/update-project.js"
       ],
       "commit": "3d7fe0b82224938aaa10780fe7cd523f0df97388",
