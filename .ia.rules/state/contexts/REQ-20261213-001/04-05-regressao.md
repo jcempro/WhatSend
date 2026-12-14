@@ -18,8 +18,17 @@ Com o processo proprietário vivo, `src/campaign-state.js:116` conserva o regist
 | Durante campanha ativa, reenviar o mesmo pedido com a mesma `operationKey`. | HTTP 202 com `reused: true` e o mesmo ID. A contagem de campanhas e envios permanece estável. | Pedido válido com outra chave recebe HTTP 409. |
 | Manter campanha ativa e tentar iniciar outra, inclusive com chamada direta. | A instância mantém só a proprietária. O estado e o progresso da original são preservados. | Após término e reconciliação, uma nova operação válida pode iniciar. |
 | Após a falha, sem outra operação impeditiva, criar, renomear e remover sessões de teste. Reabrir a GUI e reler a persistência após cada ação. | Verificar nomes, IDs, sessão ativa, lista, controles e reinício quando aplicável. | Campanha ativa legítima impede mutações e preserva sessões; sem sessão elegível, a interface mantém os controles correspondentes desabilitados. |
+
 ## Resultado da regressão HTTP da campanha
 
 O teste `test/gui-campaign-preflight.test.js` passou com o servidor HTTP local e um cliente simulado. A primeira tentativa terminou com causa e horário persistidos, sem enviar mensagem nem gravar contato no histórico. Após corrigir o modelo, a mesma sessão aceitou outro ID. Enquanto o envio simulado aguardava liberação, repetir a chave retornou 202 e o mesmo ID; outra chave retornou 409. A campanha terminou em `concluido`, com uma mensagem para o destinatário fictício e um registro no histórico.
 
 Os 14 testes de campanha, estado e GUI passaram em série. Na primeira execução em paralelo, a regressão HTTP passou, mas o teste de transições de estado encontrou `EPERM` ao renomear o JSON no Windows. A causa desse erro segue em aberto. A comprovação de apresentação no navegador e dos controles de sessão continua pendente.
+
+## Falha de fechamento do navegador na troca de sessão
+
+O teste HTTP de troca reproduziu uma tentativa de iniciar outro processo em dois casos, rejeição de `destroy()` e expiração do prazo. O teste interceptou a criação do processo. Nos mesmos casos, a remoção da sessão ativa já cancelava corretamente. Após corrigir a condição de reinício, as duas rotas informaram o erro pelo painel HTTP, mantiveram o servidor acessível e preservaram o cadastro e o arquivo de controle do perfil. Passaram 18 testes de sessões, campanha, estado e GUI, com perfis temporários e cliente simulado.
+
+Na inicialização, uma fixture com `MAX_DELAY_MS` igual a 31 na sessão padrão e 42 na sessão equipe produziu 42 para `--session equipe` e 31 para `--sessao equipe` e `--sessao=equipe`. A correção do alias e as verificações dos controles da GUI continuam abertas.
+
+O retorno terminal do job `62ad5b0b-bbf7-4971-8d29-44583022ba01` ficou indisponível nesta revisão. O controle de aprovação rejeitou a leitura por considerá-la repetida. Permanecem pendentes a comparação com o estado Git informado pelo provedor e a Q8S, sem recibo nem nota. Antes da intervenção do Supervisor, o Git local mostrava a mesma condição de reinício no HEAD e na árvore de trabalho.

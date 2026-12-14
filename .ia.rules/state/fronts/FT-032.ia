@@ -2,6 +2,6 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Verificar os controles de sessão após a falha e durante campanha ativa (#5), incluindo a troca quando o navegador anterior falha ao fechar.
+proximo_ponto_executavel=Corrigir os ajustes de sessão na inicialização por --sessao (#5) e validar os controles da GUI após falha e durante campanha ativa. A troca e a remoção ativa já foram testadas com erro e timeout no fechamento.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md

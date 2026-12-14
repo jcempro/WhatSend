@@ -1737,7 +1737,7 @@ async function restartGuiProcess(context, sessionId, options = {}) {
 
   const destroyResult = await destroyWhatsAppClient(context.client);
 
-  if (!destroyResult.destroyed && options.beforeSpawn) {
+  if (!destroyResult.destroyed && (!destroyResult.skipped || options.beforeSpawn)) {
     throw new Error(
       options.destroyFailureMessage ||
         "O navegador não fechou com segurança; operação cancelada para preservar a sessão.",
