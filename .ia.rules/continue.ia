@@ -64,7 +64,7 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Issue #2 corrigida e validada tecnicamente em 90b7ad1. As auditorias do checkout e do ZIP ficaram zeradas e o cliente passou nos testes de encerramento, reabertura e logout. Aguardar o recibo do job de auditoria 36eddb13-8e71-4e26-b441-85fad0475c15 para revisão. Nas issues #1/#3, obter evidência de mídia nos dois aparelhos e submeter o TODO visual e os demais critérios ao aceite humano.
+proximo_ponto_executavel=FT-032: consultas de número e histórico limitadas e interrompíveis nos dois modos, áudio Opus por extensão corrigido em 80afcda. Suíte 199/199, auditoria npm zero. Ensaio real: voz e imagem com ACK 2. Verificar reprodução/visualização no destinatário e aceites humanos do editor e das sessões.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
 
@@ -76,13 +76,14 @@ verificacoes=263 entradas para 263 sentenças; VERIFY_CONSUMER_OK.
 pendencias=Validação humana distinta da implementação autorizada da FT-032.
 historico=.ia.rules/state/history/FT-033.ia|sha256=e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46
 
-FT-034|nome=Contrato do editor offline na release e na GUI|status=em andamento|prioridade=alta|tipo=implementacao_normativa
+FT-034|nome=Contrato do editor offline na release e na GUI|status=concluida|prioridade=alta|tipo=implementacao_normativa
 origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
 objetivo=Equalizar RN022, RN049 e a distribuição independente do HTML.
 etapas=1/2 Fixar critérios na versão vigente do RCF. 2/2 Verificar mapa e preparar FT-035.
 
-FT-035|nome=Distribuição do editor offline e release incremental|status=planejada|prioridade=alta|tipo=implementacao_codigo
+FT-035|nome=Distribuição do editor offline e release incremental|status=em_validacao_de_release|prioridade=alta|tipo=implementacao_codigo
 origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
 objetivo=Disponibilizar o HTML validado ao lado de Desligar e em cada release, preservando a atualização automática.
 etapas=1/3 Implementar download e publicação. 2/3 Validar GUI, integridade, atualização e ZIP. 3/3 Publicar e conferir remotamente.
 dependencias=FT-034;integração da FT-032.
+release=0.4.1-beta;issue=github:jcempro/WhatSend#6;norma=f71a518;codigo=e742008;aceite=GUI Chrome e seleção do ZIP conferidos, publicação e integridade remota pendentes.

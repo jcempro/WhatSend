@@ -14,3 +14,7 @@ A coleta paginada em jcempro/WhatSend retornou seis issues abertas, nenhuma fech
 2. Prosseguir na FT-032 para #1/#3/#4 com o OGG real e transporte controlado. Exercitar número e histórico pendentes nos dois modos. Distinguir consulta, envio e confirmação. Aceite em aparelho depende de conversa autorizada.
 3. #2 já corrigida em 90b7ad1, auditoria repetida nesta solicitação com zero ocorrências. #5 e os dois itens de TODO (remetente e editor) já implementados, com aceites humanos anteriores pendentes. Reexecutar suíte integrada, check, build e validação do pacote.
 4. Integrar o histórico remoto de main antes do fast-forward final. Publicar pelo workflow e confrontar assets remotos, hashes, metadados, tag e branches antes de declarar a release concluída.
+
+## Evidências de 14 de dezembro
+
+A suíte de base passou em 193/193 no host com Chrome e loopback. Na versão corrigida, 199/199 testes passaram, incluindo a versão .opus do exemplo real. O check oficial com fixtures e a auditoria npm passaram. O ensaio em uma sessão autorizada retornou duas mensagens com mídia, uma do tipo ptt e uma do tipo image, ambas com ACK 2. Foram processados um destinatário, zero pulos e zero erros. Autorização, perfis, áudio e destino de teste permanecem locais. A publicação fica vinculada à FT-035 e ao corpo da issue preservado em issue-6.json.

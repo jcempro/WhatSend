@@ -1,5 +1,6 @@
-FT-035|nome=Distribuição do editor offline e release incremental|status=planejada|prioridade=alta|tipo=implementacao_codigo
+FT-035|nome=Distribuição do editor offline e release incremental|status=em_validacao_de_release|prioridade=alta|tipo=implementacao_codigo
 origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
 objetivo=Disponibilizar o HTML validado ao lado de Desligar e em cada release, preservando a atualização automática.
 etapas=1/3 Implementar download e publicação. 2/3 Validar GUI, integridade, atualização e ZIP. 3/3 Publicar e conferir remotamente.
 dependencias=FT-034;integração da FT-032.
+release=0.4.1-beta;issue=github:jcempro/WhatSend#6;norma=f71a518;codigo=e742008;aceite=GUI Chrome e seleção do ZIP conferidos, publicação e integridade remota pendentes.
