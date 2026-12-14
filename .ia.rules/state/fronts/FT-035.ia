@@ -1,6 +1,7 @@
-FT-035|nome=Distribuição do editor offline e release incremental|status=em_validacao_de_release|prioridade=alta|tipo=implementacao_codigo
-origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+FT-035|nome=Distribuição do editor offline e release incremental|status=concluida|prioridade=alta|tipo=implementacao_codigo|autorizacao=humana|conclusao=2026-12-14T15:16:14.810Z|validacao=pendente_desenvolvedor
 objetivo=Disponibilizar o HTML validado ao lado de Desligar e em cada release, preservando a atualização automática.
-etapas=1/3 Implementar download e publicação. 2/3 Validar GUI, integridade, atualização e ZIP. 3/3 Publicar e conferir remotamente.
-dependencias=FT-034;integração da FT-032.
-release=0.4.2-beta;issue=github:jcempro/WhatSend#6;norma=f71a518;codigo=e742008;aceite=Distribuição inicial 0.4.1-beta publicada e quatro hashes conferidos. Atualizador corrigido passou em instalação Windows isolada, preservou a lista e detectou a repetição sem alteração. v0.4.2-beta publicada; hashes 4/4, atualização Windows, repetição e download HTTP da GUI instalada aprovados.
+origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+resultado=Publicadas v0.4.1-beta e v0.4.2-beta; correção do atualizador disponível.
+verificacoes=200 testes Windows; hashes 4/4; atualização e download final por HTTP 200.
+pendencias=Nenhuma pendência funcional; validação humana do TODO permanece externa.
+historico=.ia.rules/state/history/FT-035.ia|sha256=c46423e3e2adc971dda6c3d21a53bc610e8f152326794d63e02fed8d82f53875

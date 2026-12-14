@@ -275,7 +275,11 @@ O botão Atualizar da GUI abre painel visual para atualizar somente `whatsapp-we
 
 O build gera `dist/WhatSend-Modelo-Offline.html` como saída adicional. Na GUI Node, o botão **Baixar versão offline** fica ao lado de **Desligar**. A release também oferece o mesmo HTML com a versão no nome. O arquivo funciona por `file://` desde a primeira abertura e incorpora CSS, scripts, favicon, contrato do pacote e Tabulator 6.5.2 sob licença MIT. A política CSP bloqueia conexões automáticas; não há CDN, servidor, Node.js ou arquivo auxiliar obrigatório em runtime.
 
-O editor offline contém somente os painéis legais, o modelo e a grade CSV. Ele permite marcações de WhatsApp, múltiplos modelos, `$diatarde$`, `$postagem$`, anexo em Data URI, prévia com a linha selecionada, salvamentos locais e edição tabular. A exportação CSV usa UTF-8 com BOM, `;`, aspas duplas e escape compatível; valores iniciados por caracteres de fórmula são neutralizados como texto e informados na interface.
+O editor offline contém somente os painéis legais, o modelo e a grade CSV. Ele permite marcações de WhatsApp, múltiplos modelos, `$diatarde$`, `$postagem$`, anexo incorporado de até 8 MiB, prévia com a linha selecionada, salvamentos locais e edição tabular. A exportação CSV usa UTF-8 com BOM, `;`, aspas duplas e escape compatível; valores iniciados por caracteres de fórmula são neutralizados como texto e informados na interface.
+
+Na grade, digite na primeira linha abaixo dos títulos. Tab avança para a próxima célula e, no fim da última linha, abre um registro em branco. Shift+Tab volta à célula anterior. O botão **Filtrar colunas** abre os filtros do cabeçalho. Fechá-los volta a mostrar todos os registros.
+
+Para anexar, posicione o cursor no modelo e use o clipe. O editor insere a referência no texto e guarda os bytes no rodapé do arquivo Markdown ou do pacote. O executor também lê modelos de versões anteriores que guardavam o anexo diretamente no endereço Markdown, respeitando o formato e o limite de tamanho.
 
 O formato unificado usa a extensão `.whatsend.json`, schema `https://jeancarloem.com/whatsend/package/v1` e versão `1`. Ele contém o `.md` proprietário e o CSV como textos independentes, nomes seguros e hashes SHA-256 separados. GUI e bundle usam o mesmo parser/serializer; campos adicionais compatíveis são preservados durante reencapsulamento. O hash detecta corrupção, truncamento ou alteração acidental e não prova autoria.
 

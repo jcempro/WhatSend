@@ -1,4 +1,7 @@
-FT-034|nome=Contrato do editor offline na release e na GUI|status=concluida|prioridade=alta|tipo=implementacao_normativa
-origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+FT-034|nome=Contrato do editor offline na release e na GUI|status=concluida|prioridade=alta|tipo=implementacao_normativa|autorizacao=humana|conclusao=2026-12-14T15:16:14.810Z|validacao=pendente_desenvolvedor
 objetivo=Equalizar RN022, RN049 e a distribuição independente do HTML.
-etapas=1/2 Fixar critérios na versão vigente do RCF. 2/2 Verificar mapa e preparar FT-035.
+origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+resultado=RCF equalizado para localização do download e distribuição do HTML.
+verificacoes=263/263 sentenças validadas; commit f71a518.
+pendencias=Nenhuma pendência funcional; validação humana do TODO permanece externa.
+historico=.ia.rules/state/history/FT-034.ia|sha256=fd0236052c96648c30b09ec3725c799b67411aeebf2449bd6ec74db8d808311a

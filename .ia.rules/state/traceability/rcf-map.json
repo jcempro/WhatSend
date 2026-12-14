@@ -350,13 +350,13 @@
       "artifacts": [
         "src/template.js"
       ],
-      "commit": "",
+      "commit": "335ebef30b547f1b22730b51678e1841c457152a",
       "ft": "FT-037",
       "id": "809b30ada4bce006e12528e1",
       "line": 104,
       "rcf": "RCF.md",
       "sentenceSha256": "5a4c8abf93083adc990b193fe3e2021e8448f0768960186c998b9b5fcc5d1c12",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -2465,13 +2465,13 @@
       "artifacts": [
         "scripts/build-offline-bundle.js"
       ],
-      "commit": "",
+      "commit": "335ebef30b547f1b22730b51678e1841c457152a",
       "ft": "FT-037",
       "id": "164ac63831b4d32fee2ba0bb",
       "line": 569,
       "rcf": "RCF.md",
       "sentenceSha256": "1d2ce628eb9b1cdc6dc6b14a3e22d8377395bfaa364fa7f54e8e94d19f71feb0",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
@@ -3659,13 +3659,13 @@
       "artifacts": [
         "scripts/build-offline-bundle.js"
       ],
-      "commit": "",
+      "commit": "335ebef30b547f1b22730b51678e1841c457152a",
       "ft": "FT-037",
       "id": "78258d316cf42b616203e561",
       "line": 776,
       "rcf": "RCF.md",
       "sentenceSha256": "a2a3c2f3c4c5eb8aed229de151cfd2a4047b0ab08438d9884c461c07d258fad7",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {

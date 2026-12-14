@@ -61,6 +61,7 @@ pendencias=Aceites funcionais e implementação continuam na FT-032.
 historico=.ia.rules/state/history/FT-031.ia|sha256=b1d6235bb311a02c2561fc256a3404ded3b646979bcffbde25b51503cab4ec8c
 
 FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=implementacao_codigo|escopo=Tecnico|prioridade=alta|status=em andamento
+release=v0.4.3-beta;issues=1,4,5
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
@@ -93,11 +94,13 @@ pendencias=Nenhuma pendência funcional; validação humana do TODO permanece ex
 historico=.ia.rules/state/history/FT-035.ia|sha256=c46423e3e2adc971dda6c3d21a53bc610e8f152326794d63e02fed8d82f53875
 
 FT-036|nome=Contrato de entrada de dados e ações do editor offline|tipo=implementacao_normativa|prioridade=alta|status=em andamento
+release=v0.4.3-beta;issues=7
 origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json
 objetivo=Registrar navegação, distinção entre filtro e registro e inserções pelo editor canônico.
 etapas=1/2 Equalizar RN039 e RN052. 2/2 Validar mapa do RCF.
 
 FT-037|nome=Restaurar edição e navegação do bundle offline|tipo=implementacao_codigo|prioridade=alta|status=planejada
+release=v0.4.3-beta;issues=7
 origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json;vinculo=FT-036,FT-032
 objetivo=Corrigir a edição por teclado, ações de composição e integração do HTML com o executor.
 etapas=1/3 Corrigir os controles identificados. 2/3 Exercitar funções do HTML distribuído em Chrome. 3/3 Integrar estado da GUI e publicar release.
