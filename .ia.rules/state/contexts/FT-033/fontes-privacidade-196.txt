@@ -1,0 +1,475 @@
+# FT-033 — revisão da linha 196
+
+196 Dados de clientes não devem ser transmitidos para sistemas terceiros, exceto para o próprio WhatsApp durante o envio e para URLs de anexos explicitamente declaradas no template.
+
+Seleção de fluxos de envio e obtenção de mídia. O conjunto é delimitado aos caminhos identificados.
+
+## E01 314ef820651389089883962adfaee807fb523452:main.js:386–404
+ 386 function applyTemplate(template, data, options = {}) {
+ 387   const missingVariables = new Set();
+ 388
+ 389   return template.replace(/\$\{([^}]+)\}/g, (_, field) => {
+ 390     const key = String(field).trim();
+ 391
+ 392     if (!Object.prototype.hasOwnProperty.call(data, key)) {
+ 393       if (!missingVariables.has(key) && options.onMissingVariable) {
+ 394         options.onMissingVariable(key);
+ 395       }
+ 396
+ 397       missingVariables.add(key);
+ 398       return "";
+ 399     }
+ 400
+ 401     const value = data[key] ?? "";
+ 402     return key === "nome" ? formatNameForMessage(value) : value;
+ 403   });
+ 404 }
+
+## E02 314ef820651389089883962adfaee807fb523452:main.js:406–435
+ 406 function parseTemplateParts(renderedTemplate) {
+ 407   const parts = [];
+ 408   const mediaPattern = /!\[[^\]]*]\(([^)]+)\)/g;
+ 409   let lastIndex = 0;
+ 410   let match;
+ 411
+ 412   while ((match = mediaPattern.exec(renderedTemplate)) !== null) {
+ 413     const text = renderedTemplate.slice(lastIndex, match.index);
+ 414
+ 415     if (text.trim()) {
+ 416       parts.push({ type: "text", value: text });
+ 417     }
+ 418
+ 419     parts.push({
+ 420       type: "media",
+ 421       source: normalizeMediaSource(match[1]),
+ 422       raw: match[0],
+ 423     });
+ 424
+ 425     lastIndex = mediaPattern.lastIndex;
+ 426   }
+ 427
+ 428   const tail = renderedTemplate.slice(lastIndex);
+ 429
+ 430   if (tail.trim()) {
+ 431     parts.push({ type: "text", value: tail });
+ 432   }
+ 433
+ 434   return parts;
+ 435 }
+
+## E03 314ef820651389089883962adfaee807fb523452:main.js:507–523
+ 507 async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()) {
+ 508   if (!source) {
+ 509     throw new Error("Anexo sem caminho definido.");
+ 510   }
+ 511
+ 512   if (!isUrl(source)) {
+ 513     return resolveLocalMediaPath(source, paths.template);
+ 514   }
+ 515
+ 516   if (downloadCache.has(source)) {
+ 517     return downloadCache.get(source);
+ 518   }
+ 519
+ 520   const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir);
+ 521   downloadCache.set(source, downloadedPath);
+ 522   return downloadedPath;
+ 523 }
+
+## E04 314ef820651389089883962adfaee807fb523452:main.js:525–550
+ 525 async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
+ 526   fs.mkdirSync(cacheDir, { recursive: true });
+ 527
+ 528   const cachedPath = findCachedDownload(cacheDir, url);
+ 529
+ 530   if (cachedPath) {
+ 531     return cachedPath;
+ 532   }
+ 533
+ 534   const extFromUrl = extensionFromUrl(url);
+ 535   const pendingPath = path.join(cacheDir, `${hashValue(url)}${extFromUrl}`);
+ 536
+ 537   if (fs.existsSync(pendingPath)) {
+ 538     return pendingPath;
+ 539   }
+ 540
+ 541   const response = await fetchUrlBuffer(url);
+ 542   const ext = extFromUrl || extensionFromContentType(response.contentType);
+ 543   const filePath = path.join(cacheDir, `${hashValue(url)}${ext}`);
+ 544
+ 545   if (!fs.existsSync(filePath)) {
+ 546     fs.writeFileSync(filePath, response.body);
+ 547   }
+ 548
+ 549   return filePath;
+ 550 }
+
+## E05 314ef820651389089883962adfaee807fb523452:main.js:552–593
+ 552 function fetchUrlBuffer(url, redirectCount = 0) {
+ 553   if (redirectCount > 5) {
+ 554     return Promise.reject(new Error(`Redirecionamentos demais ao baixar: ${url}`));
+ 555   }
+ 556
+ 557   return new Promise((resolve, reject) => {
+ 558     const parsed = new URL(url);
+ 559     const transport = parsed.protocol === "https:" ? https : http;
+ 560
+ 561     const request = transport.get(parsed, (response) => {
+ 562       const statusCode = response.statusCode || 0;
+ 563       const location = response.headers.location;
+ 564
+ 565       if (statusCode >= 300 && statusCode < 400 && location) {
+ 566         response.resume();
+ 567         resolve(fetchUrlBuffer(new URL(location, parsed).toString(), redirectCount + 1));
+ 568         return;
+ 569       }
+ 570
+ 571       if (statusCode < 200 || statusCode >= 300) {
+ 572         response.resume();
+ 573         reject(new Error(`Falha ao baixar anexo (${statusCode}): ${url}`));
+ 574         return;
+ 575       }
+ 576
+ 577       const chunks = [];
+ 578
+ 579       response.on("data", (chunk) => chunks.push(chunk));
+ 580       response.on("end", () => {
+ 581         resolve({
+ 582           body: Buffer.concat(chunks),
+ 583           contentType: response.headers["content-type"],
+ 584         });
+ 585       });
+ 586     });
+ 587
+ 588     request.on("error", reject);
+ 589     request.setTimeout(60000, () => {
+ 590       request.destroy(new Error(`Tempo esgotado ao baixar anexo: ${url}`));
+ 591     });
+ 592   });
+ 593 }
+
+## E06 314ef820651389089883962adfaee807fb523452:main.js:617–633
+ 617 async function sendRenderedTemplate(client, chatId, renderedTemplate, paths = PATHS) {
+ 618   const parts = parseTemplateParts(renderedTemplate);
+ 619   const downloadCache = new Map();
+ 620
+ 621   for (const part of parts) {
+ 622     if (part.type === "text") {
+ 623       await client.sendMessage(chatId, part.value);
+ 624       continue;
+ 625     }
+ 626
+ 627     const filePath = await resolveMediaPath(part.source, paths, downloadCache);
+ 628     const media = MessageMedia.fromFilePath(filePath);
+ 629     await client.sendMessage(chatId, media, {
+ 630       sendMediaAsDocument: shouldSendAsDocument(media),
+ 631     });
+ 632   }
+ 633 }
+
+## E07 314ef820651389089883962adfaee807fb523452:main.js:1014–1019
+1014       const missingVariables = new Set();
+1015       const mensagem = applyTemplate(template, cliente, {
+1016         onMissingVariable: (field) => missingVariables.add(field),
+1017       });
+1018
+1019       for (const field of missingVariables) {
+
+## E08 314ef820651389089883962adfaee807fb523452:main.js:1029–1034
+1029
+1030       await sendRenderedTemplate(client, numberId._serialized, mensagem, paths);
+1031
+1032       appendLog(paths.sent, [telefone, new Date().toISOString()]);
+1033       enviados.add(telefone);
+1034
+
+## E09 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/campaign.js:344–349
+ 344       const missingVariables = new Set();
+ 345       const mensagem = applyTemplate(selectedTemplate, cliente, {
+ 346         conversation,
+ 347         onMissingVariable: (field) => missingVariables.add(field),
+ 348         recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
+ 349         reserved: {
+
+## E10 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/campaign.js:365–370
+ 365
+ 366       const sendResult = await sendRenderedTemplate(client, numberId._serialized, mensagem, paths, {
+ 367         embeddedAttachments: templateDocument.attachments,
+ 368         shouldInterrupt: options.shouldInterrupt,
+ 369         onProgress: (event) => {
+ 370           const mediaMessage = event.message || "Processando anexo.";
+
+## E11 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/campaign.js:512–517
+ 512       const missingVariables = new Set();
+ 513       const rendered = applyTemplate(templateVariants[templateIndex], cliente, {
+ 514         conversation,
+ 515         onMissingVariable: (field) => missingVariables.add(field),
+ 516         recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
+ 517         reserved: {
+
+## E12 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/campaign.js:527–532
+ 527         chatId: numberId._serialized,
+ 528         cursor: createRenderedSendCursor(rendered, templateDocument.attachments),
+ 529         index,
+ 530         messageContext,
+ 531         telefone,
+ 532       });
+
+## E13 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/campaign.js:553–558
+ 553       try {
+ 554         const outcome = await sendNextRenderedItem(client, recipient.chatId, recipient.cursor, paths, {
+ 555           embeddedAttachments: templateDocument.attachments,
+ 556           onProgress: (event) => emitProgress(options, {
+ 557             ...event,
+ 558             current: recipient.index + 1,
+
+## E14 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/template.js:80–155
+  80 function applyTemplate(template, data, options = {}) {
+  81   const missingVariables = new Set();
+  82   const dataMap = buildCaseInsensitiveDataMap(data);
+  83   const reservedMap = buildCaseInsensitiveDataMap(options.reserved || {});
+  84   const senderRecord = reservedMap.get("remetente");
+  85   const senderValidation = validateSender(senderRecord ? senderRecord.value : "");
+  86   const evaluationReserved = {
+  87     ...Object.fromEntries(Object.entries(options.reserved || {}).filter(
+  88       ([key]) => normalizeFieldName(key) !== "remetente",
+  89     )),
+  90     ...(senderValidation.valid ? { remetente: senderValidation.rendered } : {}),
+  91   };
+  92   const normalizedTemplate = parseEmbeddedTemplate(template).content;
+  93
+  94   const rendered = replaceDayPeriodMarkers(
+  95     replaceTemplateExpressions(normalizedTemplate, (expression, context) => {
+  96       const key = normalizeNestedTemplateExpression(String(expression).trim());
+  97       let ast;
+  98
+  99       try {
+ 100         ast = parseExpression(key);
+ 101       } catch (err) {
+ 102         notifyMissingTemplateVariable(key, missingVariables, options);
+ 103         return options.preserveUnresolved ? context.marker : "";
+ 104       }
+ 105
+ 106       if (isSimpleIdentifierExpression(ast)) {
+ 107         const normalizedKey = normalizeFieldName(key.replace(/^\$/, ""));
+ 108         if (isSenderExpression(normalizedKey)) {
+ 109           if (!senderValidation.valid) {
+ 110             notifyMissingTemplateVariable(normalizedKey, missingVariables, options);
+ 111             return options.preserveUnresolved ? context.marker : "";
+ 112           }
+ 113           return appendSenderSpacing(senderValidation.rendered, context.followingText);
+ 114         }
+ 115         const reserved = reservedMap.get(normalizedKey);
+ 116         if (reserved) {
+ 117           return decodeHtmlEntities(reserved.value ?? "");
+ 118         }
+ 119         const record = dataMap.get(normalizedKey);
+ 120
+ 121         if (!record) {
+ 122           notifyMissingTemplateVariable(key, missingVariables, options);
+ 123           return options.preserveUnresolved ? context.marker : "";
+ 124         }
+ 125
+ 126         const value = decodeHtmlEntities(record.value ?? "");
+ 127         return normalizedKey === "nome" ? formatNameForMessage(value) : value;
+ 128       }
+ 129
+ 130       try {
+ 131         let missingExpressionField = false;
+ 132         const result = evaluateExpression(ast, data, {
+ 133           conversation: options.conversation,
+ 134           identifierMode: "field",
+ 135           onMissingField: (field) => {
+ 136             missingExpressionField = true;
+ 137             notifyMissingTemplateVariable(field, missingVariables, options);
+ 138           },
+ 139           recentConversationMinutes: options.recentConversationMinutes,
+ 140           reserved: evaluationReserved,
+ 141         });
+ 142
+ 143         return options.preserveUnresolved && missingExpressionField
+ 144           ? context.marker
+ 145           : expressionResultToString(result.value);
+ 146       } catch (err) {
+ 147         notifyMissingTemplateVariable(key, missingVariables, options);
+ 148         return options.preserveUnresolved ? context.marker : "";
+ 149       }
+ 150     }),
+ 151     options.now || new Date(),
+ 152   );
+ 153
+ 154   return normalizeTemplateText(rendered);
+ 155 }
+
+## E15 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/template.js:490–520
+ 490 function parseTemplateParts(renderedTemplate) {
+ 491   const source = parseEmbeddedTemplate(renderedTemplate).content;
+ 492   const parts = [];
+ 493   const mediaPattern = /!\[[^\]]*]\(([^)]+)\)/g;
+ 494   let lastIndex = 0;
+ 495   let match;
+ 496
+ 497   while ((match = mediaPattern.exec(source)) !== null) {
+ 498     const text = source.slice(lastIndex, match.index);
+ 499
+ 500     if (text.trim()) {
+ 501       parts.push({ type: "text", value: text });
+ 502     }
+ 503
+ 504     parts.push({
+ 505       type: "media",
+ 506       source: normalizeMediaSource(match[1]),
+ 507       raw: match[0],
+ 508     });
+ 509
+ 510     lastIndex = mediaPattern.lastIndex;
+ 511   }
+ 512
+ 513   const tail = source.slice(lastIndex);
+ 514
+ 515   if (tail.trim()) {
+ 516     parts.push({ type: "text", value: tail });
+ 517   }
+ 518
+ 519   return parts;
+ 520 }
+
+## E16 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:193–214
+ 193 async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()) {
+ 194   if (!source) {
+ 195     throw new Error("Anexo sem caminho definido.");
+ 196   }
+ 197
+ 198   if (!isUrl(source)) {
+ 199     return resolveLocalMediaPath(
+ 200       source,
+ 201       paths.template,
+ 202       paths.templateBaseDir,
+ 203       getMediaFallbackDirs(paths),
+ 204     );
+ 205   }
+ 206
+ 207   if (downloadCache.has(source)) {
+ 208     return downloadCache.get(source);
+ 209   }
+ 210
+ 211   const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir);
+ 212   downloadCache.set(source, downloadedPath);
+ 213   return downloadedPath;
+ 214 }
+
+## E17 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:216–241
+ 216 async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
+ 217   fs.mkdirSync(cacheDir, { recursive: true });
+ 218
+ 219   const cachedPath = findCachedDownload(cacheDir, url);
+ 220
+ 221   if (cachedPath) {
+ 222     return cachedPath;
+ 223   }
+ 224
+ 225   const extFromUrl = extensionFromUrl(url);
+ 226   const pendingPath = path.join(cacheDir, `${hashValue(url)}${extFromUrl}`);
+ 227
+ 228   if (fs.existsSync(pendingPath)) {
+ 229     return pendingPath;
+ 230   }
+ 231
+ 232   const response = await fetchUrlBuffer(url);
+ 233   const ext = extFromUrl || extensionFromContentType(response.contentType);
+ 234   const filePath = path.join(cacheDir, `${hashValue(url)}${ext}`);
+ 235
+ 236   if (!fs.existsSync(filePath)) {
+ 237     fs.writeFileSync(filePath, response.body);
+ 238   }
+ 239
+ 240   return filePath;
+ 241 }
+
+## E18 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:243–284
+ 243 function fetchUrlBuffer(url, redirectCount = 0) {
+ 244   if (redirectCount > 5) {
+ 245     return Promise.reject(new Error(`Redirecionamentos demais ao baixar: ${url}`));
+ 246   }
+ 247
+ 248   return new Promise((resolve, reject) => {
+ 249     const parsed = new URL(url);
+ 250     const transport = parsed.protocol === "https:" ? https : http;
+ 251
+ 252     const request = transport.get(parsed, (response) => {
+ 253       const statusCode = response.statusCode || 0;
+ 254       const location = response.headers.location;
+ 255
+ 256       if (statusCode >= 300 && statusCode < 400 && location) {
+ 257         response.resume();
+ 258         resolve(fetchUrlBuffer(new URL(location, parsed).toString(), redirectCount + 1));
+ 259         return;
+ 260       }
+ 261
+ 262       if (statusCode < 200 || statusCode >= 300) {
+ 263         response.resume();
+ 264         reject(new Error(`Falha ao baixar anexo (${statusCode}): ${url}`));
+ 265         return;
+ 266       }
+ 267
+ 268       const chunks = [];
+ 269
+ 270       response.on("data", (chunk) => chunks.push(chunk));
+ 271       response.on("end", () => {
+ 272         resolve({
+ 273           body: Buffer.concat(chunks),
+ 274           contentType: response.headers["content-type"],
+ 275         });
+ 276       });
+ 277     });
+ 278
+ 279     request.on("error", reject);
+ 280     request.setTimeout(60000, () => {
+ 281       request.destroy(new Error(`Tempo esgotado ao baixar anexo: ${url}`));
+ 282     });
+ 283   });
+ 284 }
+
+## E19 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:486–511
+ 486 function createRenderedSendCursor(renderedTemplate, embeddedAttachments = new Map()) {
+ 487   const items = [];
+ 488   for (const posting of splitMessagePostings(renderedTemplate)) {
+ 489     const segments = String(posting).split(/\$pause\$/giu);
+ 490     segments.forEach((segment, segmentIndex) => {
+ 491       const planned = buildSendPlan(parseTemplateParts(normalizeMessagePosting(segment)), embeddedAttachments);
+ 492       planned.forEach((part, partIndex) => {
+ 493         const item = {
+ 494           ...part,
+ 495           pauseAfter: segmentIndex < segments.length - 1 && partIndex === planned.length - 1,
+ 496         };
+ 497         if (part[CAPTION_POSITION]) {
+ 498           Object.defineProperty(item, CAPTION_POSITION, { value: part[CAPTION_POSITION] });
+ 499         }
+ 500         items.push(item);
+ 501       });
+ 502     });
+ 503   }
+ 504   return {
+ 505     done: items.length === 0,
+ 506     downloadCache: new Map(),
+ 507     embeddedAttachments,
+ 508     index: 0,
+ 509     items,
+ 510   };
+ 511 }
+
+## E20 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:529–534
+ 529     : null;
+ 530   const filePath = embedded ? null : await resolveMediaPath(part.source, paths, cursor.downloadCache);
+ 531   const filename = embedded ? embedded.name : path.basename(filePath);
+ 532   if (!embedded && isOggAudioOnly(filePath)) {
+ 533     emitMediaProgress(progressOptions, { message: `Enviando áudio ${filename}.`, type: "current" });
+ 534     await sendOggVoiceMessage(client, chatId, filePath, part, progressOptions);
+
+## E21 22daffc9952f755068fb7d16da8e3f7a3e47ac0f:src/media.js:641–646
+ 641       await assertWhatsAppSendContextReady(client);
+ 642       return await client.sendMessage(chatId, contentFactory(), options);
+ 643     } catch (err) {
+ 644       lastError = err;
+ 645
+ 646       if (attempt >= retries || !isTransientSendError(err)) {

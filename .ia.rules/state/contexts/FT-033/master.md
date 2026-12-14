@@ -157,3 +157,20 @@ O job `fe24a9e2-685c-451e-abdb-89bc76ace1cc` leu a seleção e entregou seis lin
 A linha 196 continua sem assinatura. O código examinado busca mídia a partir da URL renderizada e segue redirecionamentos. Essa constatação não demonstra se um destino fora das exceções do RCF recebe dados do cliente. A verificação pendente deve determinar quais campos podem alcançar quais destinos antes de atribuir um commit causal. Nenhum dado de cliente foi usado nessa revisão.
 
 Dez testes focais passaram. O lote acrescentou 14 vínculos. Das 242 lacunas iniciais, 75 têm vínculo histórico, 1 aguarda código e 166 continuam sem mapa. A seleção `fontes-editor-persistencia.txt` informa os intervalos de código efetivamente alterados contra o pai para distinguir implementação de teste posterior. A consulta de memória operacional de escrita veio sem resumo.
+
+## Nono lote
+
+O job `dbe09408-4fdf-41a2-b436-3162f659f695` entregou um parecer novo de seis linhas. O estado Git determinístico e a conferência local mostraram o parecer sem commit em dev, 15 commits à frente de origin/dev. A revisão Q8S registrada foi 5/10, revisão 1. A conferência dos diffs contra os respectivos pais corrigiu a atribuição da implementação a um commit posterior de testes e completou a prova da lista de recursos da linha 277.
+
+| Linhas do RCF | Evidência incorporada |
+| --- | --- |
+| 277, 282, 283 | `af6a7bd` completou o conjunto do editor com modelos nomeados e autosalvamento. A prova dos demais itens está no parecer do editor. |
+| 281, 285, 286 | `7fa99a2` alterou a edição com composição de texto, a gestão das guias e a rolagem da prévia. A separação e reunião das variantes já existiam em `3a684b8`. |
+| 312, 314, 316 | `7512e74` introduziu os inicializadores, a verificação de Node/npm e a instalação das dependências. |
+| 318, 320, 322 | `f4d10fc` verificou a disponibilidade do navegador antes de instalar. `37cb38c` controlou o download implícito e `b9d90ef` separou a GUI do terminal dos inicializadores. |
+| 326, 328, 330 | `3c95095` acrescentou a seleção de sessão na GUI. `f4d10fc` implementou a seleção na CLI, a resolução por nome ou telefone e o isolamento de registros por sessão. |
+| 336, 340, 344, 346 | `f4d10fc` introduziu o separador de variantes, a alternância na campanha, a formatação numérica e as funções de expressão. |
+
+Doze testes focais passaram. Uma verificação isolada do armazenamento do editor com limite de dois modelos confirmou o nome reservado, a exclusão do autosalvamento da contagem, a preservação dos dados ao tentar ultrapassar o limite, a ordem das guias após a leitura e a rejeição de esquema inválido.
+
+Foram adicionados 19 vínculos. Das 242 lacunas iniciais, 94 têm vínculo histórico, 1 aguarda código na linha 192 e 147 seguem sem mapa. A próxima unidade examina exclusivamente a linha 196 com trechos identificados do histórico e da implementação atual em `fontes-privacidade-196.txt`.

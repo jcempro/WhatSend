@@ -3,6 +3,6 @@ origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
 autorizacao=humana; governança atualizada para v0.1.20 e confirmada por update:agents -- --check.
 objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
 etapas=1. Inventariar por regra; 2. Confrontar histórico do produto, implementação e testes por lote; 3. Sincronizar assinaturas com evidência; 4. Validar o mapa global e retomar a FT-032.
-resultado=Das 242 lacunas iniciais, 75 têm vínculo material histórico, 1 tem pendência de código comprovada (linha 192, FT-032) e 166 seguem sem mapa. A linha 196 tem prova parcial de privacidade. Os aliases npm de checagem do produto divergem da implementação histórica.
+resultado=Das 242 lacunas iniciais, 94 têm vínculo material histórico, 1 tem pendência de código comprovada (linha 192, FT-032) e 147 seguem sem mapa. A linha 196 tem prova parcial de privacidade. Os aliases npm de checagem do produto divergem da implementação histórica.
 contexto=.ia.rules/state/contexts/FT-033/master.md
-proximo_ponto_executavel=Revisar as linhas 277, 281, 282, 283, 285 e 286 de edição e persistência. Para a linha 196, verificar separadamente o fluxo de dados do cliente até os destinos externos, incluindo mudança de destino em redirecionamento. Prosseguir até a aprovação global antes da FT-032.
+proximo_ponto_executavel=Revisar a linha 196 com a seleção fontes-privacidade-196.txt, distinguindo origem dos campos, destino declarado e destino efetivo. Preservar a pendência quando a prova for parcial. Prosseguir com as demais sentenças históricas até a aprovação global antes da FT-032.

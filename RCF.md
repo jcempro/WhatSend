@@ -274,16 +274,16 @@ Ao selecionar um arquivo `.md`, a GUI deve carregar seu conteúdo no editor de m
 
 Se a porta local configurada para a GUI estiver ocupada, o servidor deve tentar automaticamente portas próximas antes de falhar, registrando a porta efetivamente usada. [0560620]
 
-A GUI deve oferecer:
+A GUI deve oferecer: [7edf935]
 
 - Modelo por editor textual especializado, persistindo somente texto cru compatível com WhatsApp/Markdown, sem HTML nem formato rico.
 - Modelo por arquivo `.md`.
-- Toolbar textual para inserir/remover marcadores crus de negrito, itálico, tachado, monoespaçado, anexo e `$postagem$`, além de menu suspenso de emojis, preservando seleção, cursor, foco, rolagem e composição IME sempre que possível. Ao aplicar marcadores sobre seleção, espaços externos não devem ser envolvidos pelos delimitadores.
-- A toolbar deve apresentar, no grupo de persistência, nova edição, salvar conjunto de guias no navegador, abrir conjunto salvo no navegador, selecionar modelo preexistente, baixar todas as abas em `.md` e abrir `.md`. O salvamento local deve ser nomeado, versionado, validar schema e preservar o conjunto completo de guias como unidade lógica. O nome reservado `.autosave` deve armazenar somente recuperação automática de edição sem nome definitivo e não deve ser oferecido como nome real.
-- A quantidade máxima de salvamentos locais nomeados deve ser configurável por `LOCAL_TEMPLATE_SAVE_LIMIT`, com padrão `10`, sem contar `.autosave`. Ao atingir o limite, a GUI deve avisar o usuário e impedir novo nome sem apagar salvamentos existentes.
+- Toolbar textual para inserir/remover marcadores crus de negrito, itálico, tachado, monoespaçado, anexo e `$postagem$`, além de menu suspenso de emojis, preservando seleção, cursor, foco, rolagem e composição IME sempre que possível. Ao aplicar marcadores sobre seleção, espaços externos não devem ser envolvidos pelos delimitadores. [9da95b3]
+- A toolbar deve apresentar, no grupo de persistência, nova edição, salvar conjunto de guias no navegador, abrir conjunto salvo no navegador, selecionar modelo preexistente, baixar todas as abas em `.md` e abrir `.md`. O salvamento local deve ser nomeado, versionado, validar schema e preservar o conjunto completo de guias como unidade lógica. O nome reservado `.autosave` deve armazenar somente recuperação automática de edição sem nome definitivo e não deve ser oferecido como nome real. [7edf935]
+- A quantidade máxima de salvamentos locais nomeados deve ser configurável por `LOCAL_TEMPLATE_SAVE_LIMIT`, com padrão `10`, sem contar `.autosave`. Ao atingir o limite, a GUI deve avisar o usuário e impedir novo nome sem apagar salvamentos existentes. [7edf935]
 - O botão de anexo deve abrir seletor nativo limitado às capacidades centralizadas do backend, ler o arquivo assíncronamente, informar limite/tamanho e inserir referência embedded no cursor sem substituir a sintaxe manual por caminho. A definição Base64 deve ser acrescida ao rodapé global do modelo, preservando a ordem e o texto existente. [450f2d9]
-- Abas visuais para blocos separados por `^^^`; ao salvar ou enviar, as abas devem ser recombinadas com o separador normatizado, sem criar blocos vazios automaticamente. A criação de novo modelo deve ficar junto das abas, e a exclusão deve pertencer à própria aba, com confirmação explícita.
-- Prévia visual baseada no mesmo parser/plano de envio do backend para texto, postagens, anexos, legendas e áudio, renderizando a marcação textual básica como resultado visual final, sem substituir as validações finais. A prévia deve refletir somente a aba ativa e manter rolagem proporcional sincronizada com o editor.
+- Abas visuais para blocos separados por `^^^`; ao salvar ou enviar, as abas devem ser recombinadas com o separador normatizado, sem criar blocos vazios automaticamente. A criação de novo modelo deve ficar junto das abas, e a exclusão deve pertencer à própria aba, com confirmação explícita. [9da95b3]
+- Prévia visual baseada no mesmo parser/plano de envio do backend para texto, postagens, anexos, legendas e áudio, renderizando a marcação textual básica como resultado visual final, sem substituir as validações finais. A prévia deve refletir somente a aba ativa e manter rolagem proporcional sincronizada com o editor. [9da95b3]
 - Bloqueio quando texto editado na GUI e arquivo `.md` divergente forem usados simultaneamente; quando um `.md` for carregado sem edição, o arquivo pode continuar sendo a fonte do envio para preservar resolução relativa de anexos. [98b563a]
 - Campo de filtro.
 - Arquivo `.csv` opcional de clientes.
@@ -309,41 +309,41 @@ Arquivos informados na GUI devem ser materializados temporariamente em área con
 
 ### RN023 - Scripts de Inicialização
 
-Devem existir scripts de inicialização compatíveis com os sistemas operacionais suportados.
+Devem existir scripts de inicialização compatíveis com os sistemas operacionais suportados. [210977c]
 
-Os scripts devem detectar ambiente, verificar dependências, instalar apenas o que estiver ausente e iniciar o fluxo da aplicação.
+Os scripts devem detectar ambiente, verificar dependências, instalar apenas o que estiver ausente e iniciar o fluxo da aplicação. [210977c]
 
-Quando Node.js estiver ausente, o script deve orientar ou tentar instalação automática por gerenciador de pacotes disponível na plataforma. Quando a instalação automática não for compatível com o ambiente, deve falhar com instrução clara.
+Quando Node.js estiver ausente, o script deve orientar ou tentar instalação automática por gerenciador de pacotes disponível na plataforma. Quando a instalação automática não for compatível com o ambiente, deve falhar com instrução clara. [210977c]
 
-Os scripts devem verificar navegador compatível. Se Chrome, Edge ou Chromium não forem encontrados, devem tentar instalar automaticamente um Chrome compatível via instalador do Puppeteer.
+Os scripts devem verificar navegador compatível. Se Chrome, Edge ou Chromium não forem encontrados, devem tentar instalar automaticamente um Chrome compatível via instalador do Puppeteer. [3afd410]
 
-Durante a instalação automática de dependências pelos scripts de inicialização, o download implícito de navegador pelo postinstall do Puppeteer deve ser desativado. A instalação ou validação de navegador deve ocorrer somente na etapa explícita de verificação de navegador, para evitar falhas por cache parcial, ambiente sem permissão ou divergência entre dependências e navegador local.
+Durante a instalação automática de dependências pelos scripts de inicialização, o download implícito de navegador pelo postinstall do Puppeteer deve ser desativado. A instalação ou validação de navegador deve ocorrer somente na etapa explícita de verificação de navegador, para evitar falhas por cache parcial, ambiente sem permissão ou divergência entre dependências e navegador local. [9329a30]
 
-Os scripts de inicialização voltados à GUI devem iniciar o processo local em segundo plano após a preparação do ambiente, manter o terminal apenas por breve período informativo e então liberá-lo/fechá-lo, preservando `npm run start:gui` como opção em primeiro plano para depuração.
+Os scripts de inicialização voltados à GUI devem iniciar o processo local em segundo plano após a preparação do ambiente, manter o terminal apenas por breve período informativo e então liberá-lo/fechá-lo, preservando `npm run start:gui` como opção em primeiro plano para depuração. [ca3820f]
 
 ### RN024 - Sessões de WhatsApp
 
-O sistema deve suportar múltiplas sessões independentes de WhatsApp por `LocalAuth`, com nome amigável, persistência local e seleção por `--session` ou pela GUI.
+O sistema deve suportar múltiplas sessões independentes de WhatsApp por `LocalAuth`, com nome amigável, persistência local e seleção por `--session` ou pela GUI. [7611f89]
 
-Quando houver apenas uma sessão, ela deve ser selecionada automaticamente. Quando houver múltiplas sessões e nenhuma for informada na CLI, deve ser exibido menu obrigatório. Identificação por nome deve ser insensível a maiúsculas/minúsculas; identificação por telefone pode usar os últimos dígitos desde que o resultado seja único.
+Quando houver apenas uma sessão, ela deve ser selecionada automaticamente. Quando houver múltiplas sessões e nenhuma for informada na CLI, deve ser exibido menu obrigatório. Identificação por nome deve ser insensível a maiúsculas/minúsculas; identificação por telefone pode usar os últimos dígitos desde que o resultado seja único. [3afd410]
 
-Sessões nomeadas devem usar logs separados em `./logs/sessions/NOME_DA_SESSAO/`. A sessão padrão preserva os logs legados em `./logs/`.
+Sessões nomeadas devem usar logs separados em `./logs/sessions/NOME_DA_SESSAO/`. A sessão padrão preserva os logs legados em `./logs/`. [3afd410]
 
 A GUI deve permitir criar, renomear, alternar e remover sessões. A remoção pela GUI deve permitir escolher qualquer sessão existente, inclusive sessão não ativa ou ainda não autenticada, sem exigir alternância prévia para ela. Como a sessão do WhatsApp é definida na inicialização do `LocalAuth`, alternar, criar ou remover a sessão ativa pela GUI pode reiniciar automaticamente o processo, fechar o navegador controlado atual e reabrir a interface na sessão escolhida. Se a última sessão persistida for removida, a próxima abertura deve retornar ao fluxo inicial de autenticação. [5de1101]
 
 ### RN025 - Múltiplos Modelos
 
-Um template pode conter múltiplos modelos separados por linha contendo ao menos três caracteres `^`, com espaços ou tabulações opcionais.
+Um template pode conter múltiplos modelos separados por linha contendo ao menos três caracteres `^`, com espaços ou tabulações opcionais. [3afd410]
 
 O separador só é válido se existir texto antes e depois dele e se todos os blocos, após `trim()`, possuírem tamanho mínimo configurável por `TEMPLATE_VARIANT_MIN_LENGTH`, padrão `96`.
 
-Quando houver múltiplos modelos válidos, a distribuição deve ser circular entre destinatários. Quando houver apenas um modelo válido, o comportamento permanece igual ao fluxo anterior.
+Quando houver múltiplos modelos válidos, a distribuição deve ser circular entre destinatários. Quando houver apenas um modelo válido, o comportamento permanece igual ao fluxo anterior. [3afd410]
 
 ### RN026 - Cálculos e Formatação
 
-Resultados numéricos em `${...}` devem usar padrão brasileiro: inteiros sem casas decimais; decimais arredondados para 2 casas e separador `,`.
+Resultados numéricos em `${...}` devem usar padrão brasileiro: inteiros sem casas decimais; decimais arredondados para 2 casas e separador `,`. [3afd410]
 
-O mecanismo de expressões deve oferecer as funções `$.round()`, `$.ceil()`, `$.floor()`, `$.int()`, `$.moeda()`, `$.digito1()`, `$.digito2()`, `$.numero()` e `$.decimal()`, aceitando colunas, números formatados, expressões e funções aninhadas.
+O mecanismo de expressões deve oferecer as funções `$.round()`, `$.ceil()`, `$.floor()`, `$.int()`, `$.moeda()`, `$.digito1()`, `$.digito2()`, `$.numero()` e `$.decimal()`, aceitando colunas, números formatados, expressões e funções aninhadas. [3afd410]
 
 ### RN027 - Atualização
 
