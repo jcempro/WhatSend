@@ -140,15 +140,22 @@ async function selectLastWord(page, word) {
 async function savePackage(page, directory) {
   const target = path.join(directory, "modelo-whatsend.whatsend.json");
   await page.click("#savePackageButton");
+  let lastError;
   for (let attempt = 0; attempt < 100; attempt++) {
+    let content;
     try {
-      return { target, parsed: await parsePackage(await fs.readFile(target, "utf8")) };
+      content = await fs.readFile(target, "utf8");
+      // O Chrome pode criar o arquivo de destino antes de gravar o JSON completo.
+      JSON.parse(content);
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+      lastError = error;
+      await delay(50);
+      continue;
     }
-    await delay(50);
+    return { target, parsed: await parsePackage(content) };
   }
-  throw new Error("O clique em Salvar pacote não produziu o download.");
+  throw new Error("O navegador não concluiu o download de um pacote JSON válido.", { cause: lastError });
 }
 
 async function importPackage(page, file, expected) {
