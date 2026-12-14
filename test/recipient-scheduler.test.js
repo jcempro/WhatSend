@@ -9,6 +9,15 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 const { createRenderedSendCursor } = require("../src/media");
+
+test("o cursor só admite mídia HTTP da lista declarada para o destinatário", () => {
+  const source = "https://catalogo.example.test/capa.png";
+  const message = "Catálogo\n![](" + source + ")";
+  assert.throws(() => createRenderedSendCursor(message, new Map(), new Map()), /não declarado no modelo original/u);
+  const declared = new Map([[source, null]]);
+  const cursor = createRenderedSendCursor(message, new Map(), declared);
+  assert.ok(cursor.items.some((item) => item.source === source));
+});
 const { runRecipientScheduler } = require("../src/recipient-scheduler");
 
 test("cursor remove $pause$ e preserva postagem e ordem de itens", () => {

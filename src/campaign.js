@@ -23,10 +23,11 @@ const {
   readIntegerEnv,
 } = require("./config");
 const { loadClientes, loadTemplate } = require("./data");
-const { applyTemplate, parseEmbeddedTemplate, splitTemplateVariants } = require("./template");
+const { applyTemplate, parseEmbeddedTemplate, parseTemplateParts, splitTemplateVariants } = require("./template");
 const { containsSenderMarker, validateSender } = require("./template-contract");
 const {
   createRenderedSendCursor,
+  isUrl,
   sendNextRenderedItem,
   sendRenderedTemplate,
   validateTemplateMediaReferences,
@@ -342,7 +343,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
 
       const conversation = await captureConversationContext(client, numberId._serialized, options);
       const missingVariables = new Set();
-      const mensagem = applyTemplate(selectedTemplate, cliente, {
+      const { text: mensagem, remoteAttachments } = renderRecipientTemplate(selectedTemplate, cliente, {
         conversation,
         onMissingVariable: (field) => missingVariables.add(field),
         recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
@@ -365,6 +366,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
 
       const sendResult = await sendRenderedTemplate(client, numberId._serialized, mensagem, paths, {
         embeddedAttachments: templateDocument.attachments,
+        remoteAttachments,
         shouldInterrupt: options.shouldInterrupt,
         onProgress: (event) => {
           const mediaMessage = event.message || "Processando anexo.";
@@ -453,6 +455,23 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
   return { interrupted: false };
 }
 
+function renderRecipientTemplate(template, record, options) {
+  const context = { ...options, now: new Date() };
+  const text = applyTemplate(template, record, context);
+  const remoteAttachments = new Map();
+  for (const part of parseTemplateParts(template)) {
+    if (part.type !== "media" || !isUrl(part.source)) continue;
+    const destination = applyTemplate(part.source, record, context);
+    if (!URL.canParse(part.source) || !URL.canParse(destination)) continue;
+    const origin = new URL(part.source).origin;
+    if (new URL(destination).origin !== origin) continue;
+    // Uma URL literal pode usar CDN. Quando há dados interpolados, preserve a origem em cada salto.
+    if (destination !== part.source) remoteAttachments.set(destination, origin);
+    else if (!remoteAttachments.has(destination)) remoteAttachments.set(destination, null);
+  }
+  return { text, remoteAttachments };
+}
+
 function createCampaignTemplateVariants(templateVariants, options = {}) {
   if (!Array.isArray(templateVariants)) {
     throw new TypeError("A lista de modelos da campanha deve ser um array.");
@@ -510,7 +529,7 @@ async function processInterleavedRecipients(context) {
       if (!numberId) throw new Error("Número não encontrado no WhatsApp.");
       const conversation = await captureConversationContext(client, numberId._serialized, options);
       const missingVariables = new Set();
-      const rendered = applyTemplate(templateVariants[templateIndex], cliente, {
+      const { text: rendered, remoteAttachments } = renderRecipientTemplate(templateVariants[templateIndex], cliente, {
         conversation,
         onMissingVariable: (field) => missingVariables.add(field),
         recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
@@ -525,7 +544,7 @@ async function processInterleavedRecipients(context) {
       }
       recipients.push({
         chatId: numberId._serialized,
-        cursor: createRenderedSendCursor(rendered, templateDocument.attachments),
+        cursor: createRenderedSendCursor(rendered, templateDocument.attachments, remoteAttachments),
         index,
         messageContext,
         telefone,

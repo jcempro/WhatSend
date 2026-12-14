@@ -112,13 +112,17 @@ async function runUpdateCheck(state, options) {
     }
   }
 
-  const available = Object.values(components).some((component) => component.updateAvailable);
+  const results = Object.values(components);
+  const available = results.some((component) => component.updateAvailable);
+  let status = "consulta_inconclusiva";
+  if (available) status = "atualizacao_disponivel";
+  else if (results.every((component) => component.status === "atualizado")) status = "atualizada";
   const result = {
     checkedAt: startedAt,
     components,
     diagnostics: diagnostics.slice(-4),
     ok: true,
-    status: available ? "atualizacao_disponivel" : "atualizada",
+    status,
     updateAvailable: available,
   };
 

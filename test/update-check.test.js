@@ -38,6 +38,28 @@ test("comparação de versões distingue estável e pré-release sem comparaçã
   assert.equal(compareVersions("^1.34.7", "1.34.8"), -1);
 });
 
+test("resumo da consulta de versões preserva resultados inconclusivos", async () => {
+  const installed = require("../package.json").version;
+  const remote = (version) => ({ tag_name: "v" + version });
+  const unavailable = () => { throw new Error("Fonte indisponível na simulação."); };
+  const cases = [
+    [unavailable, unavailable, false],
+    [() => remote(installed), unavailable, false],
+    [() => ({}), () => ({}), false],
+    [() => remote("9999.0.0"), unavailable, true],
+  ];
+  for (const [app, library, available] of cases) {
+    const state = createUpdateCheckState({ maxRetries: 0 });
+    const result = await checkUpdates(state, {
+      requestJson: async (url) => url.includes("api.github.com") ? app() : library(),
+    });
+    assert.equal(result.updateAvailable, available);
+    if (available) assert.equal(result.status, "atualizacao_disponivel");
+    else assert.ok(["consulta_inconclusiva", "falha_temporaria"].includes(result.status), result.status);
+    assert.equal(state.status, result.status);
+  }
+});
+
 test("detecção cobre sem atualização, app, whatsapp-web.js, ambos e cache", async () => {
   const root = createFixtureRoot();
   let calls = 0;
@@ -50,6 +72,7 @@ test("detecção cobre sem atualização, app, whatsapp-web.js, ambos e cache", 
   const current = await checkUpdates(state, { now: 10, requestJson, rootDir: root });
   const cached = await checkUpdates(state, { now: 20, requestJson, rootDir: root });
   assert.equal(current.updateAvailable, false);
+  assert.equal(current.status, "atualizada");
   assert.equal(cached, current);
   assert.equal(calls, 2);
 

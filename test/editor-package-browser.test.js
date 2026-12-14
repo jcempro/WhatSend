@@ -210,6 +210,20 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
       await page.bringToFront();
       await page.goto(surface === "node" ? "http://127.0.0.1/" : pathToFileURL(bundle.outputPath).href, { waitUntil: "domcontentloaded" });
       await verifyControls(page, surface);
+      if (surface === "node") {
+        await page.$eval("header", async (header) => {
+          header.style.marginTop = "120px";
+          window.scrollTo({ top: 0, behavior: "instant" });
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        await page.hover("#settingsButton");
+        const hint = await page.$eval("#guiTooltip", (tooltip) => ({
+          visible: !tooltip.hidden, placement: tooltip.dataset.placement,
+          top: tooltip.getBoundingClientRect().top, buttonBottom: document.querySelector("#settingsButton").getBoundingClientRect().bottom,
+        }));
+        assert.ok(hint.visible && hint.placement === "bottom" && hint.top >= hint.buttonBottom, JSON.stringify(hint));
+        await page.$eval("header", (header) => { header.style.marginTop = ""; });
+      }
       const desktop = page.viewport();
       await page.setViewport({ width: 375, height: 812 });
       for (const id of ["templateEditorInput", "savePackageButton", "openPackageButton", "saveTemplateButton"]) {

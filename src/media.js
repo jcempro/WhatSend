@@ -190,7 +190,7 @@ function getMediaFallbackDirs(paths = PATHS) {
   ].filter(Boolean);
 }
 
-async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()) {
+async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map(), requiredOrigin = null) {
   if (!source) {
     throw new Error("Anexo sem caminho definido.");
   }
@@ -208,12 +208,12 @@ async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()
     return downloadCache.get(source);
   }
 
-  const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir);
+  const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir, requiredOrigin);
   downloadCache.set(source, downloadedPath);
   return downloadedPath;
 }
 
-async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
+async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir, requiredOrigin = null) {
   fs.mkdirSync(cacheDir, { recursive: true });
 
   const cachedPath = findCachedDownload(cacheDir, url);
@@ -229,7 +229,7 @@ async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
     return pendingPath;
   }
 
-  const response = await fetchUrlBuffer(url);
+  const response = await fetchUrlBuffer(url, 0, requiredOrigin);
   const ext = extFromUrl || extensionFromContentType(response.contentType);
   const filePath = path.join(cacheDir, `${hashValue(url)}${ext}`);
 
@@ -240,13 +240,17 @@ async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
   return filePath;
 }
 
-function fetchUrlBuffer(url, redirectCount = 0) {
+function fetchUrlBuffer(url, redirectCount = 0, requiredOrigin = null) {
   if (redirectCount > 5) {
     return Promise.reject(new Error(`Redirecionamentos demais ao baixar: ${url}`));
   }
 
   return new Promise((resolve, reject) => {
     const parsed = new URL(url);
+    if (requiredOrigin && parsed.origin !== requiredOrigin) {
+      reject(new Error("Redirecionamento de anexo fora da origem declarada no modelo."));
+      return;
+    }
     const transport = parsed.protocol === "https:" ? https : http;
 
     const request = transport.get(parsed, (response) => {
@@ -255,7 +259,11 @@ function fetchUrlBuffer(url, redirectCount = 0) {
 
       if (statusCode >= 300 && statusCode < 400 && location) {
         response.resume();
-        resolve(fetchUrlBuffer(new URL(location, parsed).toString(), redirectCount + 1));
+        try {
+          resolve(fetchUrlBuffer(new URL(location, parsed).toString(), redirectCount + 1, requiredOrigin));
+        } catch (error) {
+          reject(error);
+        }
         return;
       }
 
@@ -476,7 +484,7 @@ async function sendRenderedTemplate(client, chatId, renderedTemplate, paths = PA
 }
 
 async function sendRenderedTemplateInOrder(client, chatId, renderedTemplate, paths = PATHS, progressOptions = {}) {
-  const cursor = createRenderedSendCursor(renderedTemplate, progressOptions.embeddedAttachments);
+  const cursor = createRenderedSendCursor(renderedTemplate, progressOptions.embeddedAttachments, progressOptions.remoteAttachments);
   while (!cursor.done) {
     if (typeof progressOptions.shouldInterrupt === "function" && progressOptions.shouldInterrupt()) {
       return { interrupted: true };
@@ -486,13 +494,16 @@ async function sendRenderedTemplateInOrder(client, chatId, renderedTemplate, pat
   return { interrupted: false };
 }
 
-function createRenderedSendCursor(renderedTemplate, embeddedAttachments = new Map()) {
+function createRenderedSendCursor(renderedTemplate, embeddedAttachments = new Map(), remoteAttachments) {
   const items = [];
   for (const posting of splitMessagePostings(renderedTemplate)) {
     const segments = String(posting).split(/\$pause\$/giu);
     segments.forEach((segment, segmentIndex) => {
       const planned = buildSendPlan(parseTemplateParts(normalizeMessagePosting(segment)), embeddedAttachments);
       planned.forEach((part, partIndex) => {
+        if (part.type === "media" && isUrl(part.source) && remoteAttachments && !remoteAttachments.has(part.source)) {
+          throw new Error("Destino remoto de anexo não declarado no modelo original.");
+        }
         const item = {
           ...part,
           pauseAfter: segmentIndex < segments.length - 1 && partIndex === planned.length - 1,
@@ -508,6 +519,7 @@ function createRenderedSendCursor(renderedTemplate, embeddedAttachments = new Ma
     done: items.length === 0,
     downloadCache: new Map(),
     embeddedAttachments,
+    remoteAttachments,
     index: 0,
     items,
   };
@@ -530,7 +542,7 @@ async function sendPlannedPart(client, chatId, part, paths, cursor, progressOpti
   const embedded = isEmbeddedMediaReference(part.source)
     ? cursor.embeddedAttachments.get(part.source.slice("@embed:".length))
     : null;
-  const filePath = embedded ? null : await resolveMediaPath(part.source, paths, cursor.downloadCache);
+  const filePath = embedded ? null : await resolveMediaPath(part.source, paths, cursor.downloadCache, cursor.remoteAttachments?.get(part.source));
   const filename = embedded ? embedded.name : path.basename(filePath);
   const createMedia = embedded
     ? () => new MessageMedia(embedded.mime, embedded.data, embedded.name, embedded.bytes.length)

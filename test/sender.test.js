@@ -13,6 +13,7 @@ process.env.RECIPIENT_MESSAGE_DELAY_ENABLED = "false";
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
@@ -129,6 +130,30 @@ test("CLI bloqueia remetente na pré-validação e a GUI autoriza valor válido"
 });
 
 for (const interleavingEnabled of [false, true]) {
+  test(`campanha ${interleavingEnabled ? "intercalada" : "sequencial"} preserva anexo parametrizado de origem declarada`, async (t) => {
+    const requests = [];
+    const server = http.createServer((req, res) => {
+      requests.push(req.url);
+      if (req.url === "/catalogo/A1.pdf") {
+        res.writeHead(302, { Location: "/arquivos/A1.pdf" });
+        res.end();
+        return;
+      }
+      res.setHeader("Content-Type", "application/pdf");
+      res.end("%PDF-1.4\n");
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    const origin = "http://127.0.0.1:" + server.address().port;
+    const paths = createFixture("![](" + origin + "/catalogo/${codigo}.pdf)");
+    t.after(() => fs.rmSync(paths.root, { recursive: true, force: true }));
+    fs.writeFileSync(paths.csv, "nome,telefone,codigo\nMaria,11999990000,A1\n");
+    const calls = [];
+    await processCampaign(createClient(calls), paths, { interleavingEnabled, messageDelayEnabled: false });
+    assert.deepEqual(requests, ["/catalogo/A1.pdf", "/arquivos/A1.pdf"]);
+    assert.equal(calls.filter(([action]) => action === "sendMessage").length, 1);
+  });
+
   test(`campanha ${interleavingEnabled ? "intercalada" : "sequencial"} materializa remetente no envio`, async () => {
     const paths = createFixture("${remetente}Olá ${nome}.");
     const calls = [];

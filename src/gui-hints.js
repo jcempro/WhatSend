@@ -37,7 +37,7 @@ function showGuiTooltip(target) {
   );
   let top = targetRect.top - tooltipRect.height - gap;
 
-  if (top < margin) {
+  if (target.closest(".header-actions") || top < margin) {
     top = Math.min(
       window.innerHeight - tooltipRect.height - margin,
       targetRect.bottom + gap,
