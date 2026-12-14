@@ -2296,11 +2296,46 @@ function renderGuiHtml() {
       white-space: nowrap;
     }
 
-    .wa-toolbar button:hover,
-    .wa-tab:hover {
+    .wa-toolbar .package-action {
+      background: #e5f5ee;
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
+
+    .wa-toolbar button:where(:enabled):hover,
+    .wa-tab:where(:enabled):hover {
+      background: #e9eff5;
       border-color: #98a2b3;
       box-shadow: 0 3px 8px rgba(16, 24, 40, 0.08);
       transform: translateY(-1px);
+    }
+
+    .wa-toolbar .package-action:enabled:hover {
+      background: #c2ead7;
+      border-color: var(--accent-strong);
+      color: #044d37;
+    }
+
+    .wa-toolbar button:focus-visible,
+    .wa-tab:focus-visible {
+      outline: 2px solid var(--info);
+      outline-offset: 2px;
+    }
+
+    .wa-toolbar button:enabled:active,
+    .wa-tab:enabled:active {
+      box-shadow: inset 0 0 0 1px currentColor;
+      transform: translateY(1px);
+    }
+
+    .wa-toolbar button:disabled,
+    .wa-tab:disabled {
+      background: #f2f4f7;
+      border-color: #98a2b3;
+      color: #475467;
+      opacity: 1;
+      box-shadow: none;
+      transform: none;
     }
 
     .wa-toolbar-group {
@@ -2605,8 +2640,8 @@ function renderGuiHtml() {
     }
 
     .wa-input::selection {
-      background: rgba(23, 92, 211, 0.22);
-      color: transparent;
+      background: var(--info);
+      color: #fff;
     }
 
     .wa-marker {
@@ -3525,8 +3560,8 @@ function renderGuiHtml() {
               <span class="toolbar-separator" aria-hidden="true"></span>
               <button type="button" id="saveTemplateButton" data-hint="${escapeHtml(GUI_HINTS.save)}" aria-label="Salvar">${renderGuiIcon("fontawesome:solid:file-arrow-down")}</button>
               <button type="button" id="openTemplateButton" data-hint="${escapeHtml(GUI_HINTS.open)}" aria-label="Abrir">${renderGuiIcon("fontawesome:solid:file-arrow-up")}</button>
-              <button type="button" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
-              <button type="button" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
+              <button type="button" class="package-action" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
+              <button type="button" class="package-action" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
               <button type="button" id="savePackageCsvButton" data-hint="Salvar o CSV importado do pacote" aria-label="Salvar CSV do pacote">${renderGuiIcon("lucide:file-spreadsheet")}</button>
             </div>
             <div class="wa-toolbar wa-toolbar-composition" aria-label="Ferramentas de composição e expressões">

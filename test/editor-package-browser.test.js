@@ -1,0 +1,179 @@
+// Autor: JeanCarloEM.com
+// Site do Autor: https://jeancarloem.com
+// Licenca: Mozilla Public License 2.0
+// Site da Licenca: https://www.mozilla.org/MPL/2.0/
+// Resumo da Licenca: uso, copia, modificacao e distribuicao permitidos conforme os termos da MPL-2.0.
+// Disclaimer: fornecido AS IS, sem garantias de qualquer tipo.
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const { setTimeout: delay } = require("node:timers/promises");
+const { pathToFileURL } = require("node:url");
+const { buildOfflineBundle } = require("../scripts/build-offline-bundle");
+const { resolveBrowserExecutablePath } = require("../src/browser");
+const { renderGuiHtml } = require("../src/gui");
+const { parseCsv } = require("../src/csv-contract");
+const { parsePackage } = require("../src/whatsend-package");
+
+function contrast(foreground, background) {
+  const luminance = (color) => color.match(/[\d.]+/g).slice(0, 3).reduce((sum, component, index) => {
+    const value = Number(component) / 255;
+    const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    return sum + linear * [0.2126, 0.7152, 0.0722][index];
+  }, 0);
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+async function verifyControls(page, surface) {
+  for (const id of ["savePackageButton", "openPackageButton"]) {
+    const selector = "#" + id;
+    const measure = () => page.$eval(selector, async (button) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.allSettled(button.getAnimations().map((animation) => animation.finished));
+      const style = getComputedStyle(button);
+      return { color: getComputedStyle(button.querySelector("svg")).color, background: style.backgroundColor,
+        focus: button.matches(":focus-visible"), outline: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    await page.mouse.move(0, 0);
+    const normal = await measure();
+    await page.hover(selector);
+    const hover = await measure();
+    await page.mouse.down();
+    const pressed = await measure();
+    // Soltar fora do botão evita abrir o seletor ou iniciar um download nesta medição.
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await page.$eval(selector, (button) => button.previousElementSibling.focus());
+    await page.keyboard.press("Tab");
+    const focus = await measure();
+    assert.ok(focus.focus && focus.outline !== "none" && focus.width >= 2, surface + " foco " + id);
+    const ratios = [normal, hover, focus].map(({color, background}) => contrast(color, background));
+    assert.ok(ratios.every((ratio) => ratio >= 4.5), surface + " " + id + " " + ratios);
+    assert.notEqual(hover.background, normal.background, JSON.stringify({surface, id, normal, hover, focus}));
+    assert.ok(contrast(pressed.color, pressed.background) >= 4.5);
+    await page.$eval(selector, (button) => { button.disabled = true; });
+    try {
+      await page.hover(selector);
+      const disabled = await measure();
+      assert.ok(contrast(disabled.color, disabled.background) >= 4.5);
+      assert.notEqual(disabled.background, hover.background);
+    } finally {
+      await page.$eval(selector, (button) => { button.disabled = false; });
+    }
+    console.log(surface, id, "repouso/hover/foco", ratios.map((n) => n.toFixed(2)).join("/"));
+  }
+}
+
+async function selectLastWord(page, word) {
+  const input = "#templateEditorInput";
+  await page.focus(input);
+  await page.keyboard.press("End");
+  await page.keyboard.down("Shift");
+  for (let index = 0; index < word.length; index++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.up("Shift");
+  const selection = await page.$eval(input, (editor) => {
+    const style = getComputedStyle(editor, "::selection");
+    const highlight = document.querySelector("#templateHighlight");
+    return { text: editor.value.slice(editor.selectionStart, editor.selectionEnd),
+      color: style.color, background: style.backgroundColor, highlight: highlight.textContent,
+      visible: highlight.checkVisibility(), caret: getComputedStyle(editor).caretColor };
+  });
+  assert.equal(selection.text, word);
+  assert.ok(selection.visible && selection.highlight.includes(word));
+  assert.ok(contrast(selection.color, selection.background) >= 4.5);
+  assert.ok(contrast(selection.caret, "rgb(255, 255, 255)") >= 4.5);
+}
+
+async function savePackage(page, directory) {
+  const target = path.join(directory, "modelo-whatsend.whatsend.json");
+  await page.click("#savePackageButton");
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try {
+      return { target, parsed: await parsePackage(await fs.readFile(target, "utf8")) };
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await delay(50);
+  }
+  throw new Error("O clique em Salvar pacote não produziu o download.");
+}
+
+async function importPackage(page, file, expected) {
+  const [chooser] = await Promise.all([page.waitForFileChooser(), page.click("#openPackageButton")]);
+  await chooser.accept([file]);
+  await page.waitForFunction((text) => document.querySelector("#templateEditorInput").value === text, {}, expected);
+}
+
+test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", async (t) => {
+  let executablePath;
+  try {
+    executablePath = resolveBrowserExecutablePath();
+  } catch (error) {
+    if (error.message.includes("Chrome/Chromium/Edge não encontrado")) return t.skip("Navegador local não provisionado.");
+    throw error;
+  }
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "whatsend-editor-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
+  const bundle = buildOfflineBundle(root);
+  const browser = await require("puppeteer").launch({ executablePath, headless: true,
+    userDataDir: path.join(root, "perfil"), args: ["--disable-background-networking"] });
+  try {
+    const nodePage = await browser.newPage();
+    const offlinePage = await browser.newPage();
+    const csv = "nome;telefone\r\nTeste;11955550000\r\n";
+    const errors = [];
+    const downloads = {};
+    for (const [surface, page] of [["node", nodePage], ["offline", offlinePage]]) {
+      downloads[surface] = path.join(root, surface);
+      await fs.mkdir(downloads[surface]);
+      page.on("pageerror", (error) => errors.push(surface + ": " + error.message));
+      page.on("dialog", (dialog) => dialog.accept());
+      await page.setRequestInterception(true);
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (["file:", "data:", "blob:"].includes(url.protocol)) return request.continue();
+        if (surface !== "node" || url.hostname !== "127.0.0.1") return request.abort();
+        if (request.isNavigationRequest()) return request.respond({ contentType: "text/html; charset=utf-8", body: renderGuiHtml() });
+        const body = url.pathname === "/api/inputs/default" ? { ok: true, csv: { name: "base.csv", content: csv } }
+          : { ok: true, state: { status: "conectado", whatsappReady: true, sessions: [], log: [], progress: {} } };
+        return request.respond({ contentType: "application/json", body: JSON.stringify(body) });
+      });
+      await page.bringToFront();
+      await page.goto(surface === "node" ? "http://127.0.0.1/" : pathToFileURL(bundle.outputPath).href, { waitUntil: "domcontentloaded" });
+      await verifyControls(page, surface);
+    }
+    assert.deepEqual(errors, []);
+    const cdp = await nodePage.createCDPSession();
+    const setDownloads = (directory) => cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
+    const input = "#templateEditorInput";
+    await nodePage.bringToFront();
+    await nodePage.click(input);
+    await nodePage.keyboard.type("Modelo de teste");
+    await selectLastWord(nodePage, "teste");
+    await nodePage.click('[data-wrap="_"]');
+    await nodePage.waitForFunction(() => document.querySelector("#templateEditorInput").value === "Modelo de _teste_");
+    await setDownloads(downloads.node);
+    const fromNode = await savePackage(nodePage, downloads.node);
+    assert.equal(fromNode.parsed.templateContent, "Modelo de _teste_");
+    assert.deepEqual(parseCsv(fromNode.parsed.csvContent).records, parseCsv(csv).records);
+    await offlinePage.bringToFront();
+    await importPackage(offlinePage, fromNode.target, "Modelo de _teste_");
+    await selectLastWord(offlinePage, "_teste_");
+    await offlinePage.click('[data-wrap="*"]');
+    const formatted = "Modelo de *_teste_*";
+    await offlinePage.waitForFunction((value) => document.querySelector("#templateHighlight").textContent.includes(value), {}, formatted);
+    await setDownloads(downloads.offline);
+    const fromOffline = await savePackage(offlinePage, downloads.offline);
+    assert.equal(fromOffline.parsed.templateContent, formatted);
+    assert.deepEqual(parseCsv(fromOffline.parsed.csvContent).records, parseCsv(csv).records);
+    await nodePage.bringToFront();
+    await importPackage(nodePage, fromOffline.target, formatted);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
