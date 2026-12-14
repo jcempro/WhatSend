@@ -75,3 +75,14 @@ resultado=Das 242 lacunas iniciais, 167 têm vínculo histórico material e 75 t
 verificacoes=263 entradas para 263 sentenças; VERIFY_CONSUMER_OK.
 pendencias=Validação humana distinta da implementação autorizada da FT-032.
 historico=.ia.rules/state/history/FT-033.ia|sha256=e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46
+
+FT-034|nome=Contrato do editor offline na release e na GUI|status=em andamento|prioridade=alta|tipo=implementacao_normativa
+origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+objetivo=Equalizar RN022, RN049 e a distribuição independente do HTML.
+etapas=1/2 Fixar critérios na versão vigente do RCF. 2/2 Verificar mapa e preparar FT-035.
+
+FT-035|nome=Distribuição do editor offline e release incremental|status=planejada|prioridade=alta|tipo=implementacao_codigo
+origem=.ia.rules/state/requests/REQ-20261214-001/plano.md;issue=6
+objetivo=Disponibilizar o HTML validado ao lado de Desligar e em cada release, preservando a atualização automática.
+etapas=1/3 Implementar download e publicação. 2/3 Validar GUI, integridade, atualização e ZIP. 3/3 Publicar e conferir remotamente.
+dependencias=FT-034;integração da FT-032.
