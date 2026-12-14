@@ -359,7 +359,7 @@ Atualização de software e de dependências deve avisar antes da confirmação 
 
 Após uma atualização ou reversão concluída que altere código ou dependências carregados, o atualizador deve reiniciar automaticamente o servidor local e reabrir ou reconectar a GUI na mesma URL efetiva, porta e contexto operacional, sem exigir ação manual. Antes da desconexão, a GUI deve indicar `reiniciando`; durante a troca deve aplicar retentativas limitadas e, após a retomada, exibir o terminal persistido da operação. O protocolo deve usar marcador de retomada de uso único, impedir reinício concorrente, duplicado ou em ciclo por múltiplas abas e preservar sessões, dados e configuração local. Verificação, cancelamento ou resultado `sem alteração` não deve reiniciar processos, salvo necessidade técnica comprovada e registrada. [PENDENTE-CODIGO]
 
-Falha da atualização deve permanecer apresentada como falha mesmo quando a restauração automática tiver sucesso. Falha ao reiniciar deve ser resultado secundário distinto, não pode apagar nem reclassificar o resultado da atualização ou reversão e deve informar recuperação acionável. Quando uma falha exigir restauração de código ou dependências já carregados, o servidor pode reiniciar apenas depois de o rollback atingir estado terminal persistido. Nenhuma instância deve anunciar conclusão antes de todas as validações mandatórias terminarem.
+Falha da atualização deve permanecer apresentada como falha mesmo quando a restauração automática tiver sucesso. Falha ao reiniciar deve ser resultado secundário distinto, não pode apagar nem reclassificar o resultado da atualização ou reversão e deve informar recuperação acionável. Quando uma falha exigir restauração de código ou dependências já carregados, o servidor pode reiniciar apenas depois de o rollback atingir estado terminal persistido. Nenhuma instância deve anunciar conclusão antes de todas as validações mandatórias terminarem. [PENDENTE-CODIGO]
 
 A atualização não deve depender da existência de `git` nem de diretório local `./.git`. [df97388]
 
@@ -383,7 +383,7 @@ Quando o projeto estiver hospedado no GitHub, deve existir workflow de CI para p
 
 Todos os jobs do workflow devem possuir `timeout-minutes` explícito de no máximo 5 minutos. [d19a14c]
 
-O workflow de CI deve executar testes, checagem RCF com fixtures, geração de `./dist`, validação do `./dist` e publicação do diretório `dist/` como artefato da execução.
+O workflow de CI deve executar testes, checagem RCF com fixtures, geração de `./dist`, validação do `./dist` e publicação do diretório `dist/` como artefato da execução. [6dd238b]
 
 Deve existir workflow de Release com disparo manual por `workflow_dispatch`, usando campos explícitos para versão, canal e confirmação de publicação oficial. Esse fluxo deve permitir execução integral pela interface web do GitHub, sem prompts interativos. [9d19ae2]
 
@@ -459,17 +459,17 @@ Commits que misturem `./dist/release-notes.md` com código, documentação, conf
 
 ### RN032 - Sequenciamento e Retentativas de Envio
 
-Quando um template renderizado resultar em múltiplas mensagens, anexos, áudios ou legendas para o mesmo destinatário, o sistema deve preservar a ordem original do plano de envio e transmitir somente um item por vez.
+Quando um template renderizado resultar em múltiplas mensagens, anexos, áudios ou legendas para o mesmo destinatário, o sistema deve preservar a ordem original do plano de envio e transmitir somente um item por vez. [0babc28]
 
-A próxima mensagem do mesmo destinatário só pode ser iniciada após a biblioteca/API confirmar o envio bem-sucedido da mensagem anterior. Não é exigida confirmação de entrega ou leitura pelo destinatário.
+A próxima mensagem do mesmo destinatário só pode ser iniciada após a biblioteca/API confirmar o envio bem-sucedido da mensagem anterior. Não é exigida confirmação de entrega ou leitura pelo destinatário. [0babc28]
 
-Chamadas simultâneas para o mesmo destinatário devem ser serializadas por fila local, evitando interleaving, inversão de ordem ou concorrência entre mensagens do mesmo chat.
+Chamadas simultâneas para o mesmo destinatário devem ser serializadas por fila local, evitando interleaving, inversão de ordem ou concorrência entre mensagens do mesmo chat. [0babc28]
 
-Falhas transitórias do WhatsApp Web, navegador, contexto de execução, conexão ou transporte devem ser retentadas com quantidade de tentativas e atraso configuráveis, usando backoff entre tentativas. O sistema deve interromper a sequência daquele destinatário quando a mensagem atual falhar definitivamente após esgotar as tentativas, sem transmitir mensagens subsequentes desse mesmo plano.
+Falhas transitórias do WhatsApp Web, navegador, contexto de execução, conexão ou transporte devem ser retentadas com quantidade de tentativas e atraso configuráveis, usando backoff entre tentativas. O sistema deve interromper a sequência daquele destinatário quando a mensagem atual falhar definitivamente após esgotar as tentativas, sem transmitir mensagens subsequentes desse mesmo plano. [0babc28]
 
 O lote só deve avançar para o próximo telefone após o destinatário atual ter todos os itens do plano confirmados como enviados ou após falha definitiva registrada para o item corrente. Um telefone só pode ser registrado em `enviados.csv` depois da confirmação de envio bem-sucedido de todos os textos, anexos, áudios e legendas previstos para aquele destinatário.
 
-As retentativas de texto devem ser configuráveis por:
+As retentativas de texto devem ser configuráveis por: [0babc28]
 
 ```text
 MESSAGE_SEND_RETRIES
@@ -477,7 +477,7 @@ MESSAGE_SEND_RETRY_DELAY_MS
 MESSAGE_SEND_RETRY_MAX_DELAY_MS
 ```
 
-As retentativas de mídia devem permanecer configuráveis por:
+As retentativas de mídia devem permanecer configuráveis por: [0babc28]
 
 ```text
 MEDIA_SEND_RETRIES
@@ -487,7 +487,7 @@ MEDIA_SEND_RETRY_MAX_DELAY_MS
 
 ### RN033 - Divisão Explícita de Postagens
 
-O autor do template pode forçar a divisão de uma mensagem em múltiplas postagens consecutivas usando o marcador literal:
+O autor do template pode forçar a divisão de uma mensagem em múltiplas postagens consecutivas usando o marcador literal: [345fef2]
 
 ```text
 $postagem$
@@ -495,13 +495,13 @@ $postagem$
 
 Esse marcador foi escolhido por ser legível, compatível com o padrão literal já usado por `$diatarde$` e por não conflitar com a gramática de variáveis e expressões `${...}`.
 
-Cada ocorrência de `$postagem$` deve atuar como ponto de divisão do conteúdo renderizado. Segmentos vazios ou compostos somente por espaços e quebras de linha não devem gerar envio.
+Cada ocorrência de `$postagem$` deve atuar como ponto de divisão do conteúdo renderizado. Segmentos vazios ou compostos somente por espaços e quebras de linha não devem gerar envio. [345fef2]
 
-Quando o marcador estiver sozinho em uma linha, espaços ou tabulações ao redor do marcador e a quebra da própria linha separadora não devem ser enviados ao WhatsApp. Quando usado no meio de uma linha, a divisão deve ocorrer exatamente no ponto do marcador.
+Quando o marcador estiver sozinho em uma linha, espaços ou tabulações ao redor do marcador e a quebra da própria linha separadora não devem ser enviados ao WhatsApp. Quando usado no meio de uma linha, a divisão deve ocorrer exatamente no ponto do marcador. [345fef2]
 
 Cada segmento resultante deve ser enviado como postagem independente, preservando a ordem original e usando o fluxo sequencial normatizado em RN032, incluindo confirmação de envio, retry, backoff, fila por destinatário e bloqueio do avanço para o próximo telefone até conclusão ou falha definitiva.
 
-A divisão por `$postagem$` é subordinada ao mecanismo de múltiplos modelos `^^^`: primeiro o sistema deve processar e selecionar os modelos válidos separados por `^^^`; somente depois a variante escolhida deve ser renderizada e dividida por `$postagem$`. O marcador `$postagem$` não pode alterar, invalidar ou interferir no comportamento de `^^^`.
+A divisão por `$postagem$` é subordinada ao mecanismo de múltiplos modelos `^^^`: primeiro o sistema deve processar e selecionar os modelos válidos separados por `^^^`; somente depois a variante escolhida deve ser renderizada e dividida por `$postagem$`. O marcador `$postagem$` não pode alterar, invalidar ou interferir no comportamento de `^^^`. [345fef2]
 
 Antes da prévia e do envio, cada postagem resultante deve ser normalizada individualmente, removendo espaços e quebras excedentes no início e no fim, caracteres não imprimíveis excedentes e recuos acidentais. Recuos intencionais de pelo menos quatro espaços na própria linha de conteúdo devem ser preservados quando não forem precedidos por linha em branco. Essa normalização não deve recombinar postagens, anexos, áudio ou variantes `^^^`.
 
