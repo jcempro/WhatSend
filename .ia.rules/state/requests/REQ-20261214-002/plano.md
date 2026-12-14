@@ -19,3 +19,11 @@ Projetar as três barras nos dois editores. Identificar a origem do CSV e proteg
 ## Aceite técnico
 
 O RCF registra seis contratos da FT-039 validados no mapa de 263 regras. O commit 1f7b7d6 implementa a issue. Os 202 testes no Windows passaram com o áudio de teste. No Chrome, a GUI Node e o HTML aberto diretamente leram pacotes com e sem CSV e exportaram a base efetivamente escolhida. A reabertura bloqueou novamente a seleção e a restauração offline conservou a base ativa com a permissão desmarcada. O teste conferiu a ordem dos grupos e o nome e o conteúdo do download. Destino de release: v0.4.4-beta.
+
+## Publicação e fechamento
+
+A [v0.4.4-beta](https://github.com/jcempro/WhatSend/releases/tag/v0.4.4-beta) foi publicada pelo [workflow 49339397152](https://github.com/jcempro/WhatSend/actions/runs/49339397152). A primeira tentativa parou antes do upload por faltar o cabeçalho obrigatório de correções nas notas. A tag aponta para 806021f e as branches convergiram no commit de release 339956d. Os quatro assets baixados conferiram com os respectivos SHA-256. A rota da GUI extraída do ZIP respondeu HTTP 200 com o nome `WhatSender-Editor-0.4.4-beta.html`. Os 667.971 bytes coincidem com o asset HTML independente, SHA-256 `35a67995ee9d48979151462bd78fe94271002c5155da191a15eede14826a46d1`. O teste de intercâmbio e interface passou novamente em Chrome com o HTML publicado e o módulo GUI do ZIP.
+
+O LocalWorker executou o teste focal de pacote sem base, com 1 aprovação e código zero. O supervisor conferiu a saída e os controles negativos e registrou Q8S 10 para a execução determinística. Naquele instante dev estava um commit à frente de origin/dev. O publicador sincronizou as branches posteriormente.
+
+O GitHub [registrou as evidências](https://github.com/jcempro/WhatSend/issues/8#issuecomment-7706743935) e confirmou CLOSED/COMPLETED com o rótulo agents:fixed.
