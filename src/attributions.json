@@ -1,6 +1,6 @@
 {
   "fingerprints": {
-    "package-lock.json": "fe7fbf1cf0527ea9f75c635ba744c2943920541568789710bf91477df0712d0b",
+    "package-lock.json": "c0a1de7e79de802929c9601d08fb5eba0e0d2501e02cfe0447653ef245a3a0da",
     "src/gui-icon-data.js": "5c77f054878539005295a39e0bab02804ac8457faea70551b89483b747c7af99",
     "node_modules/tabulator-tables/package.json": "068040f00e45b03b958162b6899c581be96f60c2183bf80cf5692f2fea2e3fd9",
     "node_modules/tabulator-tables/LICENSE": "191a2ee554684e1064c897b432f0e1bc6dfa714ca045d3f6ea2cf692cbd398b7",
