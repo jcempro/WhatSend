@@ -1,16 +1,11 @@
 # Rastreio
 
-`070636576209084a4d4c203ef434dac4169c2072 → dade7865cb5d57f4a7c5c8901dd709c32d7f93be`
+`cb220de60d41b5489e91e31f47dfff311eaf3a65 → 741778f046e551c7cc7fb834c936c62aab20bbce`
 
 # Melhorias
 
-- Baixe o editor offline pelo botão ao lado de Desligar ou pelo arquivo HTML da release. As duas opções entregam o mesmo editor incluído no ZIP.
-- Use `${remetente}` nos modelos da GUI Node e confira a representação na prévia. O editor offline permite preparar modelos e listas sem conexão.
-- Os controles de pacote, a seleção de texto e a navegação por teclado na grade de clientes foram revisados nos dois editores.
+- O guia de uso explica como retomar uma atualização revertida nas duas versões beta anteriores.
 
 # Correções
 
-- A campanha identifica a consulta ao número e ao histórico. Uma consulta que excede o prazo pode ser interrompida, e um histórico indisponível permite continuar com contexto vazio.
-- Áudio Ogg/Opus é reconhecido com extensões .ogg e .opus. O histórico de enviados exige o identificador devolvido pelo WhatsApp.
-- A pré-validação de anexos libera os controles após erro. A gestão de sessões e o encerramento do navegador receberam correções de compatibilidade.
-- Atualizações de dependências eliminaram os alertas identificados pela auditoria npm do projeto.
+- No Windows, o atualizador volta a concluir a instalação quando o caminho do Node contém espaços, como em `C:\Program Files`. Uma segunda execução reconhece a versão já instalada.
