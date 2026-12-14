@@ -1,0 +1,240 @@
+# RN001 — Trechos do histórico de implementação
+
+As linhas 31, 40 e 42 são unidades distintas. A lista identifica candidatos para verificação. A linha exibida corresponde ao blob daquele commit. Use um resultado inconclusivo para cláusula que a evidência não cubra.
+
+31  Se o parâmetro de lista contiver operadores de comparação ou funções lógicas, ele deve ser interpretado como filtro aplicado ao `./clientes.csv` padrão. Exemplos:
+40  O nome da coluna do filtro deve ser insensível a maiúsculas e minúsculas. O filtro deve aceitar `=`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||`, `^^`, `!`, parênteses, operações `+`, `-`, `*` e `/`, valores numéricos com `.` ou `,` decimal e funções `$.vazio()`, `$.isnum()`, `$.isfloat()`, `$.isint()`, `$.isbool()`, `$.istrue()` e `$.istring()`.
+42  O CSV deve conter obrigatoriamente apenas as colunas `nome` e `telefone`. Colunas adicionais devem ficar disponíveis automaticamente como variáveis no template.
+
+## e59907b99c99ccc7e34d0a6d19e69c867ef1034f — main.js
+
+353  const ROOT_DIR = __dirname;
+354  const REQUIRED_COLUMNS = ["nome", "telefone"];
+355  const DEFAULT_COUNTRY_CODE = "55";
+552
+553  function applyListFilter(clientes, filter) {
+554    if (!filter) {
+1569
+1570  function parseListFilter(value) {
+1571    const parts = splitFilterExpression(value);
+1590
+1591  function resolveListCsvPath(listName, paths = PATHS) {
+1592    const rawName = stripWrappingQuotes(listName);
+1634    return {
+1635      csv: resolveListCsvPath(listArg, paths),
+1636      listName: stripWrappingQuotes(listArg),
+
+## 3f204ff0df23ded4671456e371df4843be2a5261 — main.js
+
+460
+461  function loadTemplate(filePath = PATHS.template) {
+462    return readTextFile(filePath, "Template");
+523
+524  function applyTemplate(template, data, options = {}) {
+525    const missingVariables = new Set();
+549
+550  function replaceDayPeriodMarkers(template, now = new Date()) {
+551    return String(template || "").replace(/\$diatarde\$/gi, (marker, offset) => {
+563
+564  function shouldCapitalizeDayPeriodMarker(template, offset) {
+565    const before = String(template || "").slice(0, offset);
+568
+569  function parseTemplateParts(renderedTemplate) {
+570    const parts = [];
+615
+616  function normalizeTemplateForTracking(template) {
+617    return String(template || "")
+668
+669  function getTemplateFingerprint(template) {
+670    const content = normalizeTemplateForTracking(template);
+705
+706  function registerTemplateInCache(template, paths = PATHS) {
+707    const fingerprint = getTemplateFingerprint(template);
+853
+854  function resolveLocalMediaPath(source, templatePath) {
+855    const filePath = path.isAbsolute(source)
+1016
+1017  function validateTemplateMediaReferences(template, paths = PATHS) {
+1018    const issues = [];
+1034
+1035  async function sendRenderedTemplate(client, chatId, renderedTemplate, paths = PATHS) {
+1036    const parts = buildSendPlan(parseTemplateParts(renderedTemplate));
+1295
+1296  function resolveModelTemplatePath(templateName, paths = PATHS) {
+1297    const rawName = String(templateName || "")
+
+## 32e3b4aa3933016604b8412046fdb9d71030c02c — src/data.js
+
+9    expressionLooksLikeFilter,
+10    parseExpression,
+11  } = require("./expression");
+35
+36  function loadCsv(filePath = PATHS.csv) {
+37    const csv = readTextFile(filePath, "CSV de clientes");
+80  function loadClientes(paths = PATHS) {
+81    const clientes = loadCsv(paths.csv);
+82
+86
+87    return applyListFilter(clientes, paths.listFilter);
+88  }
+89
+90  function applyListFilter(clientes, filter) {
+91    if (!filter) {
+115
+116    const ast = parseExpression(filter.expression);
+117    validateListFilterColumns(clientes, ast);
+170
+171  function isListFilterExpression(value) {
+172    try {
+178
+179  function parseListFilter(value) {
+180    const expression = stripWrappingQuotes(value);
+181
+182    if (!isListFilterExpression(expression)) {
+183      return null;
+191
+192    parseExpression(expression);
+193    return { expression };
+251    if (!rawName) {
+252      return paths.csv;
+253    }
+272
+273    const listsDir = paths.listsDir || path.resolve(path.dirname(paths.csv), "listas");
+274    return path.resolve(listsDir, `${listBaseName}.csv`);
+276
+277  function resolveListSelection(listArg, paths = PATHS) {
+278    if (!listArg) {
+281
+282    const filter = parseListFilter(listArg);
+283
+285      return {
+286        csv: paths.csv,
+287        listFilter: filter,
+297  function resolveExecutionPaths(paths = PATHS, options = {}) {
+298    const listSelection = resolveListSelection(options.listArg, paths);
+299
+318    resolveListCsvPath,
+319    resolveListSelection,
+320    resolveModelTemplatePath,
+
+## 32e3b4aa3933016604b8412046fdb9d71030c02c — src/expression.js
+
+36  const COMPARISON_OPERATORS = new Set(["=", "!=", "<", "<=", ">", ">="]);
+37  const LOGICAL_OPERATORS = new Set(["||", "&&", "^^"]);
+38  const MATH_OPERATORS = new Set(["+", "-", "*", "/"]);
+85
+86      if (["||", "&&", "^^", "!=", "<=", ">="].includes(two)) {
+87        tokens.push({ type: "operator", value: two });
+122
+123      if (isNumberStart(input, index)) {
+124        const result = readNumberToken(input, index);
+168
+169  function isNumberStart(input, index) {
+170    const char = input[index];
+211        /\s/u.test(char) ||
+212        ["||", "&&", "^^", "!=", "<=", ">=", "$."].includes(two) ||
+213        "=<>+-*/!$(),".includes(char) ||
+244    parseXor() {
+245      return this.parseBinary(() => this.parseAnd(), ["^^"]);
+246    }
+248    parseAnd() {
+249      return this.parseBinary(() => this.parseComparison(), ["&&"]);
+250    }
+251
+252    parseComparison() {
+253      return this.parseBinary(() => this.parseAdditive(), [
+254        "=",
+262
+263    parseAdditive() {
+264      return this.parseBinary(() => this.parseMultiplicative(), ["+", "-"]);
+265    }
+266
+267    parseMultiplicative() {
+268      return this.parseBinary(() => this.parseUnary(), ["*", "/"]);
+491    switch (functionName) {
+492      case "vazio":
+493        return { value: String(value ?? "").trim() === "" };
+494      case "isnum":
+495        return { value: parseSmartNumber(value).ok };
+496      case "isfloat": {
+497        const parsed = parseSmartNumber(value);
+498        return { value: parsed.ok && !Number.isInteger(parsed.value) };
+499      }
+500      case "isint": {
+501        const parsed = parseSmartNumber(value);
+502        return { value: parsed.ok && Number.isInteger(parsed.value) };
+503      }
+504      case "isbool":
+505        return { value: parseBooleanValue(value).matched };
+506      case "istrue": {
+507        const parsed = parseBooleanValue(value);
+510      case "istring":
+511      case "isstring":
+512        return {
+716      .trim()
+717      .toLocaleLowerCase("pt-BR")
+718      .normalize("NFD")
+
+## 39eaab1df26e1cbdbf44845294f5721a1e861307 — src/expression.js
+
+722  function getDataField(data, name) {
+723    const normalizedName = normalizeText(name);
+724
+725    for (const [key, value] of Object.entries(data || {})) {
+726      if (normalizeText(key) === normalizedName) {
+727        return { found: true, key, value };
+
+## 39eaab1df26e1cbdbf44845294f5721a1e861307 — test/rcf.test.js
+
+207
+208  test("exige somente nome e telefone como colunas obrigatórias do RCF no CSV", () => {
+209    const { paths } = createFixture({ csv: "nome,telefone\nMaria,19998240000\n" });
+216
+217  test("aceita colunas obrigatórias do CSV sem diferenciar maiúsculas e minúsculas", () => {
+218    const { paths } = createFixture({
+224
+225  test("permite coluna opcional sem valor na linha do CSV", () => {
+226    const { paths } = createFixture({
+236
+237  test("substitui variável ausente por vazio e permite registrar aviso", () => {
+238    const missing = [];
+246
+247  test("resolve variáveis do template sem diferenciar maiúsculas e minúsculas", () => {
+248    const result = applyTemplate(
+349
+350  test("interpreta parâmetro de lista com = ou != como filtro sobre clientes.csv", () => {
+351    const { paths } = createFixture({
+362
+363  test("filtra clientes por coluna insensível a maiúsculas e minúsculas", () => {
+364    const clientes = [
+369    assert.deepEqual(
+370      applyListFilter(clientes, { ast: parseExpression("status=ativo"), expression: "status=ativo" }),
+371      [clientes[0]],
+373    assert.deepEqual(
+374      applyListFilter(clientes, { ast: parseExpression("STATUS!=ativo"), expression: "STATUS!=ativo" }),
+375      [clientes[1]],
+395
+396  test("valida coluna entre aspas em filtro composto", () => {
+397    const { paths } = createFixture({
+410
+411  test("suporta XOR, negação e coluna explícita no filtro", () => {
+412    const clientes = [
+417    const filter = {
+418      ast: parseExpression("($.istrue(status) ^^ ($valor>=5)) && !(3>=$valor)"),
+419      expression: "($.istrue(status) ^^ ($valor>=5)) && !(3>=$valor)",
+420    };
+421
+422    assert.deepEqual(applyListFilter(clientes, filter), [clientes[2]]);
+423  });
+433    assert.equal(toBoolean(evaluateExpression("$.isbool(ativo)", data).value), true);
+434    assert.equal(toBoolean(evaluateExpression("$.istrue(ativo)", data).value), true);
+435    assert.equal(toBoolean(evaluateExpression("$.isint(inteiro)", data).value), true);
+439
+440  test("permite matemática em filtros e no template", () => {
+441    const clientes = [
+449
+450    assert.deepEqual(applyListFilter(clientes, filter), [clientes[0]]);
+451    assert.equal(
+685
+686  test("envia somente após validação positiva e registra variáveis ausentes", async () => {
+687    const { paths } = createFixture();

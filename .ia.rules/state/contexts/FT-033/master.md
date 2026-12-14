@@ -1,0 +1,66 @@
+# FT-033 — Recuperação do mapa do RCF
+
+Base normativa v0.1.20. A migração oficial conciliou o TODO da raiz e o estado de FTs. O documento de autorização é `../../requests/FT-033/request.md`. A FT-032 depende da aprovação do verificador global.
+
+## Primeiro lote
+
+A origem dos destinatários em clientes.csv (linha 27) deriva de PATHS.csv e loadCsv em main.js no commit d50ce02. A resolução de listas sem extensão (29) foi introduzida por resolveListCsvPath em e59907b. As codificações e a inferência de delimitador e aspas (44 e 46) derivam de decodeTextBuffer e dos candidatos de formato em src/data.js com cobertura em test/rcf.test.js no commit a5ac07a. Cada um foi comparado à implementação em dev, e os marcadores foram compostos por prepare/finalize em mapas limitados ao lote.
+
+Os 14 vínculos anteriores e as 7 pendências da FT-032 permanecem íntegros. O verificador agora alcança a linha 31. Linhas e contagens abaixo são a fotografia após este lote.
+
+| Regra | Faltantes | Linhas do RCF |
+| --- | ---: | --- |
+| RN001 | 3 | 31, 40, 42 |
+| RN002 | 6 | 50, 52, 54, 56, 58, 60 |
+| RN003 | 5 | 64, 68, 70, 72, 74 |
+| RN004 | 1 | 84 |
+| RN005 | 1 | 92 |
+| RN006 | 5 | 96, 98, 100, 102, 104 |
+| RN007 | 5 | 108, 110, 112, 114, 116 |
+| RN009 | 2 | 128, 130 |
+| RN010 | 6 | 134, 136, 138, 140, 142, 144 |
+| RN011 | 3 | 148, 155, 163 |
+| RN012 | 1 | 167 |
+| RN013 | 2 | 171, 173 |
+| RN014 | 1 | 177 |
+| RN015 | 3 | 188, 190, 192 |
+| RN016 | 3 | 196, 198, 200 |
+| RN017 | 1 | 204 |
+| RN018 | 1 | 208 |
+| RN019 | 3 | 222, 224, 226 |
+| RN020 | 4 | 230, 236, 243, 245 |
+| RN021 | 3 | 249, 251, 253 |
+| RN022 | 24 | 257, 259, 261, 263, 265, 267, 269, 271, 273, 275, 277, 281, 282, 283, 284, 285, 286, 287, 298, 300, 302, 304, 306, 308 |
+| RN023 | 6 | 312, 314, 316, 318, 320, 322 |
+| RN024 | 4 | 326, 328, 330, 332 |
+| RN025 | 2 | 336, 340 |
+| RN026 | 2 | 344, 346 |
+| RN027 | 15 | 350, 352, 354, 356, 358, 360, 362, 364, 366, 368, 370, 372, 374, 376, 378 |
+| RN028 | 5 | 382, 384, 386, 388, 390 |
+| RN029 | 3 | 394, 396, 398 |
+| RN030 | 15 | 402, 404, 410, 412, 414, 416, 418, 420, 422, 424, 426, 428, 430, 432, 434 |
+| RN031 | 5 | 440, 446, 454, 456, 458 |
+| RN032 | 7 | 462, 464, 466, 468, 470, 472, 480 |
+| RN033 | 6 | 490, 498, 500, 502, 504, 506 |
+| RN034 | 5 | 510, 512, 514, 516, 518 |
+| RN035 | 3 | 522, 524, 533 |
+| RN036 | 4 | 537, 539, 541, 543 |
+| RN037 | 2 | 547, 549 |
+| RN038 | 3 | 553, 555, 557 |
+| RN039 | 6 | 561, 563, 565, 567, 569, 571 |
+| RN040 | 4 | 575, 590, 592, 594 |
+| RN041 | 4 | 598, 600, 602, 604 |
+| RN042 | 2 | 610, 612 |
+| RN043 | 2 | 616, 618 |
+| RN044 | 11 | 622, 624, 626, 628, 630, 632, 634, 636, 638, 640, 642 |
+| RN045 | 8 | 646, 648, 650, 652, 655, 658, 660, 662 |
+| RN046 | 8 | 666, 668, 680, 682, 684, 686, 688, 690 |
+| RN047 | 4 | 694, 696, 698, 700 |
+| RN048 | 5 | 704, 706, 708, 710, 712 |
+| RN049 | 7 | 716, 718, 720, 722, 724, 726, 728 |
+| RN050 | 3 | 732, 734, 736 |
+| RNF005 | 1 | 802 |
+| RNF006 | 1 | 806 |
+| RNF007 | 2 | 810, 812 |
+
+Total pendente: 238.
