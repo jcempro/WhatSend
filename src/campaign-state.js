@@ -61,12 +61,28 @@ function readJsonFile(filePath) {
   }
 }
 
+function replaceCampaignFile(temporary, filePath) {
+  const maxRetries = 3;
+  for (let retries = 0; ; retries += 1) {
+    try {
+      fs.renameSync(temporary, filePath);
+      return;
+    } catch (error) {
+      if (process.platform !== "win32" || error.code !== "EPERM" || retries === maxRetries) {
+        throw error;
+      }
+      // Um handle temporário do Windows pode impedir a substituição do arquivo.
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 * (retries + 1));
+    }
+  }
+}
+
 function writeJsonAtomic(filePath, value) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const temporary = `${filePath}.${process.pid}.${Date.now()}.tmp`;
   try {
     fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-    fs.renameSync(temporary, filePath);
+    replaceCampaignFile(temporary, filePath);
   } finally {
     if (fs.existsSync(temporary)) fs.rmSync(temporary, { force: true });
   }

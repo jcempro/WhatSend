@@ -40,3 +40,13 @@ A revisão do job `b4d93c22-0e7d-45d6-91ac-6c529f3e53c9` encontrou a alteração
 Com a campanha anterior encerrada por erro, a API permitiu renomear e remover sessões inativas. A consulta seguinte confirmou a persistência e a sessão ativa original. Durante a nova campanha válida, criar, trocar, renomear e remover retornaram 409, preservando o cadastro e o ID da campanha. Ainda faltam o fluxo bem-sucedido de criação e troca com reabertura e os controles visíveis no navegador.
 
 Na primeira execução em série, 17 de 18 testes passaram. A gravação da transição de campanha falhou novamente com `EPERM` em `fs.renameSync` no Windows. Os 18 passaram na repetição. A falha ocorreu antes em paralelo e agora também em série; a origem do bloqueio do arquivo continua indeterminada.
+
+## Gravação do estado e reabertura da GUI
+
+A regressão preservada da rodada anterior passou após a correção do Supervisor. No Windows, a substituição atômica do temporário admite três novas tentativas após EPERM, com esperas de 10, 20 e 30 ms. Um erro transitório simulado permitiu concluir a transição. Um EPERM persistente propagou o último erro e ENOENT propagou o primeiro. O arquivo anterior permaneceu idêntico em bytes e o temporário foi removido em ambos os casos. A causa externa das ocorrências originais continua desconhecida.
+
+As rotas de criação, troca e remoção até a última sessão fecharam o servidor HTTP. O teste interceptou a abertura do processo e alimentou o leitor real de argumentos com o comando de reinício. Ao reabrir o servidor em loopback com a sessão resolvida do disco, a lista e a sessão ativa coincidiram com o esperado em cada etapa. Após remover a última sessão, o cadastro ficou vazio e a GUI apresentou “Principal” para a próxima autenticação. Os 20 testes focais passaram em paralelo.
+
+No Chrome headless, a GUI renderizada com respostas HTTP simuladas apresentou os quatro controles de sessão habilitados após erro com duas sessões. Durante a campanha, os controles ficaram bloqueados e ocultos e a interrupção ficou visível. Com uma sessão, o seletor ficou desabilitado. Sem sessão elegível na resposta, somente criar ficou habilitado. Os testes não envolveram autenticação nem mensagens reais.
+
+O controle automático rejeitou a leitura de `local_result` do job `1211e524-7da0-4744-9319-6c2f06bc346c` por considerá-la repetida. No checkout inicial, o teste anterior estava presente e a implementação ainda chamava `fs.renameSync` uma única vez. O recibo, a causa do FAILED e a seção Git do provedor não ficaram disponíveis para esta revisão. A Q8S permanece pendente.

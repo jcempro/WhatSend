@@ -19,6 +19,46 @@ const {
   transitionCampaign,
 } = require("../src/campaign-state");
 
+test("Windows preserva o estado ao substituir o JSON da campanha sob bloqueio temporário", {
+  skip: process.platform !== "win32",
+}, (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-campaign-"));
+  t.after(() => fs.rmSync(root, { force: true, recursive: true }));
+  const { state } = acquireCampaign(root, "sessao", "original");
+  const target = campaignStatePath(root, "sessao");
+  const rename = fs.renameSync;
+  let failures = 1;
+  let code = "EPERM";
+  let lastError;
+  const attempt = t.mock.method(fs, "renameSync", (source, dest) => {
+    assert.equal(dest, target);
+    if (failures > 0) {
+      failures -= 1;
+      lastError = Object.assign(new Error("renomeação simulada"), { code });
+      throw lastError;
+    }
+    rename(source, dest);
+  });
+  const valid = transitionCampaign(root, state, "validando");
+  assert.equal(attempt.mock.callCount(), 2);
+  assert.equal(readCampaignState(root, "sessao").status, "validando");
+  const previousBytes = fs.readFileSync(target);
+
+  for (const errorCode of ["EPERM", "ENOENT"]) {
+    code = errorCode;
+    failures = 12;
+    const before = attempt.mock.callCount();
+    assert.throws(() => transitionCampaign(root, valid, "executando"), (error) => error === lastError && error.code === code);
+    const calls = attempt.mock.callCount() - before;
+    if (code === "ENOENT") assert.equal(calls, 1);
+    else assert.ok(calls > 1 && calls < 10);
+    assert.equal(readCampaignState(root, "sessao").status, "validando");
+    assert.equal(readCampaignState(root, "sessao").id, state.id);
+    assert.deepEqual(fs.readFileSync(target), previousBytes);
+    assert.equal(fs.readdirSync(path.dirname(target)).some((name) => name.endsWith(".tmp")), false);
+  }
+});
+
 test("campanha persiste transições monotônicas e libera exclusividade no terminal", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-campaign-"));
   try {
