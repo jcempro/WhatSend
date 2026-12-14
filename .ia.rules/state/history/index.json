@@ -217,6 +217,20 @@
       "path": ".ia.rules/state/history/FT-033.ia",
       "sha256": "e54467a2ce6bcf44c664740f9d6230796e34c964dedd398baf6b72b2322e9a46",
       "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-034",
+      "name": "Contrato do editor offline na release e na GUI",
+      "path": ".ia.rules/state/history/FT-034.ia",
+      "sha256": "fd0236052c96648c30b09ec3725c799b67411aeebf2449bd6ec74db8d808311a",
+      "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-035",
+      "name": "Distribuição do editor offline e release incremental",
+      "path": ".ia.rules/state/history/FT-035.ia",
+      "sha256": "c46423e3e2adc971dda6c3d21a53bc610e8f152326794d63e02fed8d82f53875",
+      "state": "pendente-validacao"
     }
   ]
 }

@@ -24,3 +24,20 @@ O operador confirmou no destinatário que o áudio toca como mensagem de voz e a
 ## Ensaio de atualização no Windows
 
 A publicação v0.4.1-beta (workflow 49317635045) produziu quatro assets íntegros. O arquivo HTML tem 660.679 bytes e corresponde ao HTML do ZIP e ao manifesto. O atualizador da v0.4.0-beta selecionou e aplicou o pacote correto em instalação isolada, mas a validação final com Node em Program Files usou shell e provocou reversão. A FT-035 incorpora a correção no lançador e um teste com diretório contendo espaços e JavaScript inválido. Repetir a atualização completa, incluindo a retomada sem alteração e a preservação da lista local. A correção requer a próxima versão de patch, v0.4.2-beta.
+
+## Resultado das releases
+
+A [v0.4.1-beta](https://github.com/jcempro/WhatSend/releases/tag/v0.4.1-beta) e a [v0.4.2-beta](https://github.com/jcempro/WhatSend/releases/tag/v0.4.2-beta) foram publicadas com incremento de patch. O [workflow da versão final](https://github.com/jcempro/WhatSend/actions/runs/49318949588) validou o build, o pacote executável e os quatro assets. A tag aponta para `98226d9`; o commit de release `e0f672c` convergiu em dev e main. A auditoria local e a do runtime atualizado retornaram zero vulnerabilidades. O lint aprovou 21 scripts. O projeto JavaScript não fornece tsconfig para o comando genérico de TypeScript.
+
+A suíte Windows passou em 200/200 com o OGG do pedido. No Linux foram 199 aprovações e um teste omitido pelo ambiente. O verificador do RCF conferiu 263 sentenças. A atualização pelo lançador da instalação anterior, usando o procedimento de recuperação do guia, preservou a lista de teste e a versão final retornou sem alteração na segunda execução. A GUI instalada serviu os mesmos 660.679 bytes do asset HTML por HTTP 200. SHA-256 do HTML `a6c7ab076fe4d5acc770a00a4b8c5c22be85d6a94684c2bbc170f93a385f4261`. SHA-256 do ZIP do produto `b299d39e6e016bc81dca7891911590748c44c3d7554a0fb788f65d97a76e1031`.
+
+| Issue | Escopo verificado |
+| --- | --- |
+| #1 | Formatos, edição Node/offline, alternância e ordem de mídia testados. O operador confirmou as duas mídias no destinatário. |
+| #2 | As cadeias e correções estão no registro da FT-032. A auditoria do checkout e do runtime da release final retornou zero ocorrências. |
+| #3 | OGG/Opus, imagem, confirmação e ordem testados. Mensagens ptt e image entregues, com reprodução e abertura confirmadas pelo destinatário. |
+| #4 | Pré-validação inválida libera nova tentativa. Consulta de número sem resposta não envia; histórico sem resposta segue com aviso. Interrupção testada em ambos os modos. |
+| #5 | CRUD e persistência de sessões verificados na suíte, incluindo rejeição durante campanha ativa. |
+| #6 | Download vizinho a Desligar exercitado no Chrome, HTML igual nas três origens (GitHub, ZIP e GUI instalada), upgrade e repetição conferidos. |
+
+O LocalWorker aceitou o diagnóstico somente leitura sob o job `ddbacbd6-88a0-4a42-a80d-13f0ac559141`. Durante a publicação o provedor continuava indicando fila sem execução; os resultados de envio e de release acima vêm dos ensaios diretos.
