@@ -15,6 +15,7 @@ const { PATHS, ROOT_DIR, readIntegerEnv } = require("./config");
 const { renderAttributionsPage, validateAttributionsData } = require("./attributions");
 const { COMMON_EDITOR_ACTIONS } = require("./editor-actions");
 const { renderGuiHintRuntime } = require("./gui-hints");
+const { OFFLINE_BUNDLE_NAME, readInstalledOfflineBundle } = require("./offline-artifact");
 const { getGuiIconManifest, renderGuiIcon, renderGuiIconSprite } = require("./gui-icons");
 const {
   AUTHOR,
@@ -109,7 +110,7 @@ const GUI_HINTS = Object.freeze({
   saveLocal: "Salvar o conjunto de guias neste navegador.",
   templateModels: "Selecionar modelo preexistente do repositório.",
   save: "Salvar todas as abas em um arquivo .md separado por ^^^.",
-  saveOffline: "Baixar a versão offline autocontida deste editor.",
+  saveOffline: "Baixar versão offline",
   settings: "Abrir configurações desta execução.",
   shutdown: "Desligar o processo local e fechar o navegador controlado.",
   update: "Atualizar motor, dependências, software ou reverter a última atualização.",
@@ -646,12 +647,17 @@ async function routeGuiRequest(req, res, context) {
   }
 
   if (req.method === "GET" && url.pathname === "/api/offline-bundle/download") {
-    const { OFFLINE_BUNDLE_NAME, buildOfflineBundle } = require("../scripts/build-offline-bundle");
-    const targetDir = path.join(GUI_RUNTIME_DIR, "offline-bundle");
     pushGuiLog(context.state, { message: "Preparando bundle offline validado.", type: "info" });
     try {
-      const built = buildOfflineBundle(targetDir);
-      sendDownload(res, built.outputPath, OFFLINE_BUNDLE_NAME, "text/html; charset=utf-8");
+      let content;
+      if (fs.existsSync(path.join(ROOT_DIR, "whatsend-version.json"))) {
+        content = readInstalledOfflineBundle(ROOT_DIR);
+      } else {
+        const { buildOfflineBundle } = require("../scripts/build-offline-bundle");
+        const built = buildOfflineBundle(path.join(GUI_RUNTIME_DIR, "offline-bundle"));
+        content = fs.readFileSync(built.outputPath);
+      }
+      sendDownload(res, content, OFFLINE_BUNDLE_NAME, "text/html; charset=utf-8");
       pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_BUNDLE_NAME}.`, type: "success" });
     } catch (error) {
       pushGuiLog(context.state, { message: `Bundle offline não foi entregue: ${error.message}`, type: "error" });
@@ -1864,20 +1870,15 @@ function sendAsset(res, filePath, contentType) {
   res.end(fs.readFileSync(filePath));
 }
 
-function sendDownload(res, filePath, fileName, contentType) {
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Artefato não encontrado.");
-    return;
-  }
-  const safeName = String(fileName || path.basename(filePath)).replace(/["\r\n]/gu, "_");
+function sendDownload(res, content, fileName, contentType) {
+  const safeName = fileName.replace(/["\r\n]/gu, "_");
   res.writeHead(200, {
     "Cache-Control": "no-store",
     "Content-Disposition": `attachment; filename="${safeName}"`,
-    "Content-Length": fs.statSync(filePath).size,
+    "Content-Length": content.length,
     "Content-Type": contentType,
   });
-  fs.createReadStream(filePath).pipe(res);
+  res.end(content);
 }
 
 function sendJson(res, statusCode, payload) {
@@ -3492,7 +3493,6 @@ function renderGuiHtml() {
       </div>
       <div class="header-actions">
         <div class="status-pill" id="statusPill">Aguardando</div>
-        <button id="saveOfflineButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("iconify:streamline-sharp:download-box-1-solid")}</button>
         <button id="updateButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.update)}" aria-label="Atualizar">${renderGuiIcon("iconify:game-icons:upgrade")}</button>
         <button id="settingsButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.settings)}" aria-label="Configurações">${renderGuiIcon("fontawesome:solid:gear")}</button>
         <button id="shutdownButton" class="icon-button shutdown-button" type="button" data-hint="${escapeHtml(GUI_HINTS.shutdown)}" aria-label="Desligar">${renderGuiIcon("fontawesome:solid:power-off")}</button>
@@ -3563,6 +3563,9 @@ function renderGuiHtml() {
               <button type="button" class="package-action" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
               <button type="button" class="package-action" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
               <button type="button" id="savePackageCsvButton" data-hint="Salvar o CSV importado do pacote" aria-label="Salvar CSV do pacote">${renderGuiIcon("lucide:file-spreadsheet")}</button>
+              <!-- node-only:offline-download:start -->
+              <button type="button" id="saveOfflineButton" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("iconify:streamline-sharp:download-box-1-solid")}</button>
+              <!-- node-only:offline-download:end -->
             </div>
             <div class="wa-toolbar wa-toolbar-composition" aria-label="Ferramentas de composição e expressões">
               <button type="button" data-wrap="*" data-hint="${escapeHtml(GUI_HINTS.bold)}" aria-label="Negrito">${renderGuiIcon("fontawesome:solid:bold")}</button>
@@ -3631,7 +3634,7 @@ function renderGuiHtml() {
                 <label for="filter">Expressão</label>
                 <span class="help-links">${renderHelpLink("fontawesome:brands:youtube", HELP_VIDEO_URLS.expression, GUI_HINTS.videoExpression, "video-help")}</span>
               </div>
-              <input id="filter" type="text" placeholder="status=ativo && valor>=100">
+              <input id="filter" type="text" placeholder="status=ativo && valor>=100" data-hint="Filtrar os registros do CSV por uma expressão">
               <div class="hint">Suporta <code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>^^</code>, <code>!</code>, funções <code>$.isnum(campo)</code> e matemática simples. ${renderHelpLink("fontawesome:solid:circle-info", DOCS_USAGE_GITHUB_URL, GUI_HINTS.docs)}</div>
             </div>
             <div>
@@ -3654,7 +3657,7 @@ function renderGuiHtml() {
             <label><input id="resetSent" type="checkbox"> Limpar histórico antes de enviar</label>
           </div>
           <div class="actions">
-            <button id="runButton" type="submit">Executar</button>
+          <button id="runButton" type="submit" data-hint="Iniciar a campanha com o modelo e os destinatários selecionados">Executar</button>
             <p id="summary">Usa os arquivos padrão quando nenhum substituto é informado.</p>
           </div>
           <div id="message" class="message"></div>
@@ -6065,19 +6068,25 @@ function renderGuiHtml() {
       updateOptions.querySelectorAll('input[name="updateAction"]').forEach((input) => { input.checked = false; });
     }
 
-    saveOfflineButton.addEventListener("click", () => {
+    saveOfflineButton.addEventListener("click", async () => {
       saveOfflineButton.disabled = true;
       showMessage("Preparando versão offline validada...", "warning");
-      const link = document.createElement("a");
-      link.href = "/api/offline-bundle/download";
-      link.download = "WhatSend-Modelo-Offline.html";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => {
+      try {
+        const response = await fetch("/api/offline-bundle/download");
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || "Falha HTTP " + response.status);
+        }
+        if (!(response.headers.get("content-type") || "").startsWith("text/html")) {
+          throw new Error("A resposta não contém o editor HTML.");
+        }
+        downloadContent("${OFFLINE_BUNDLE_NAME}", await response.blob(), "text/html;charset=utf-8");
+        showMessage("Versão offline recebida. Download iniciado.", "ok");
+      } catch (error) {
+        showMessage("Falha ao baixar a versão offline: " + error.message, "error");
+      } finally {
         saveOfflineButton.disabled = false;
-        showMessage("Download da versão offline solicitado.", "ok");
-      }, 500);
+      }
     });
 
     updateButton.addEventListener("click", () => {

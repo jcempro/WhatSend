@@ -23,7 +23,7 @@ const { renderGuiHintRuntime } = require("../src/gui-hints");
 const { renderGuiIcon } = require("../src/gui-icons");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
-const OFFLINE_BUNDLE_NAME = "WhatSend-Modelo-Offline.html";
+const { OFFLINE_BUNDLE_NAME } = require("../src/offline-artifact");
 
 function buildOfflineBundle(outputDir) {
   const csvSource = readInlineSource("src/csv-contract.js");
@@ -91,6 +91,7 @@ function buildCanonicalEditorProjection() {
   return {
     css: css[1],
     panel: panel[0]
+      .replace(/\s*<!-- node-only:offline-download:start -->[\s\S]*?<!-- node-only:offline-download:end -->/u, "")
       .replace('id="templateBaseDir"', 'id="templateBaseDir" disabled value="Indisponível sem backend local" title="Recurso dependente do backend local."')
       .replace('id="templateModelsButton"', 'id="templateModelsButton" disabled title="Modelos do repositório exigem o backend local."')
       .replace(/\s*<!-- node-only:sender:start -->[\s\S]*?<!-- node-only:sender:end -->/u, ""),

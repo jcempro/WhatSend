@@ -111,8 +111,9 @@ async function buildDist(options = {}) {
   }
 
   ensureEnvExample();
-  writeVersionFile(releaseMetadata, path.join(DIST_DIR, VERSION_FILE_NAME));
   const offlineBundle = buildOfflineBundle(DIST_DIR);
+  releaseMetadata.offlineBundleSha256 = offlineBundle.sha256;
+  writeVersionFile(releaseMetadata, path.join(DIST_DIR, VERSION_FILE_NAME));
   await minifyJavaScriptFiles(DIST_DIR);
   restoreExistingReleaseNotes(releaseNotesSnapshot);
   validateBuiltDist();

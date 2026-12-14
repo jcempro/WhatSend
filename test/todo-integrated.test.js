@@ -19,6 +19,7 @@ const { renderGuiHtml, validateGuiPayload } = require("../src/gui");
 const { analyzeTemplate } = require("../src/template-advisory");
 const { applyTemplate } = require("../src/template");
 const WhatSendPackage = require("../src/whatsend-package");
+const { readInstalledOfflineBundle } = require("../src/offline-artifact");
 
 function withTempDir(callback) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-todo-"));
@@ -109,6 +110,28 @@ test("pacote verifica os bytes UTF-8 exatos após remover somente o BOM externo"
   const changed = structuredClone(document);
   changed.template.content = template.slice(1);
   await assert.rejects(() => WhatSendPackage.parsePackage(changed), /Integridade SHA-256 divergente/u);
+});
+
+test("editor instalado confere os bytes do HTML e o vínculo com a distribuição", async () => {
+  await withTempDir(async (directory) => {
+    const built = buildOfflineBundle(directory);
+    const metadata = path.join(directory, "whatsend-version.json");
+    const writeMetadata = (packageVersion, offlineBundleSha256) =>
+      fs.writeFileSync(metadata, JSON.stringify({ packageVersion, offlineBundleSha256 }));
+    fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({ version: "1.0.0" }));
+    writeMetadata("1.0.0", built.sha256);
+    const html = fs.readFileSync(built.outputPath);
+    assert.deepEqual(readInstalledOfflineBundle(directory), html);
+    writeMetadata("2.0.0", built.sha256);
+    assert.throws(() => readInstalledOfflineBundle(directory), /versão instalada/u);
+    writeMetadata("1.0.0", "0".repeat(64));
+    assert.throws(() => readInstalledOfflineBundle(directory), /SHA-256/u);
+    writeMetadata("1.0.0", built.sha256);
+    fs.appendFileSync(built.outputPath, " ");
+    assert.throws(() => readInstalledOfflineBundle(directory), /SHA-256/u);
+    fs.unlinkSync(built.outputPath);
+    assert.throws(() => readInstalledOfflineBundle(directory), { code: "ENOENT" });
+  });
 });
 
 test("análise editorial protege sintaxe e diferencia erro de aviso", () => {

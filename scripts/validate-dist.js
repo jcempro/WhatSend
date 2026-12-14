@@ -12,6 +12,7 @@ const path = require("path");
 const { RELEASE_NOTES_RELATIVE_PATH, validateReleaseNotesContent } = require("./release-notes-policy");
 const { VERSION_FILE_NAME } = require("./release-metadata");
 const { OFFLINE_BUNDLE_NAME, validateOfflineBundle } = require("./build-offline-bundle");
+const { readInstalledOfflineBundle } = require("../src/offline-artifact");
 const {
   THIRD_PARTY_NOTICES_FILE_NAME,
   renderThirdPartyNotices,
@@ -103,15 +104,7 @@ function validateThirdPartyNotices(distDir) {
 }
 
 function validateOfflineArtifact(distDir) {
-  const htmlPath = path.join(distDir, OFFLINE_BUNDLE_NAME);
-  const hashPath = `${htmlPath}.sha256`;
-  const html = fs.readFileSync(htmlPath, "utf8");
-  validateOfflineBundle(html);
-  const expected = fs.readFileSync(hashPath, "utf8").trim().split(/\s+/u)[0];
-  const actual = require("crypto").createHash("sha256").update(html, "utf8").digest("hex");
-  if (expected !== actual) {
-    throw new Error("Hash SHA-256 do bundle offline divergente.");
-  }
+  validateOfflineBundle(readInstalledOfflineBundle(distDir).toString("utf8"));
 }
 
 function validateVersionMetadata(distDir) {

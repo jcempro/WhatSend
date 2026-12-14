@@ -185,6 +185,8 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     const csv = "nome;telefone\r\nTeste;11955550000\r\n";
     const errors = [];
     const downloads = {};
+    const offlineHtml = await fs.readFile(bundle.outputPath);
+    let offlineDownloadAvailable = false;
     for (const [surface, page] of [["node", nodePage], ["offline", offlinePage]]) {
       downloads[surface] = path.join(root, surface);
       await fs.mkdir(downloads[surface]);
@@ -196,6 +198,11 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
         if (["file:", "data:", "blob:"].includes(url.protocol)) return request.continue();
         if (surface !== "node" || url.hostname !== "127.0.0.1") return request.abort();
         if (request.isNavigationRequest()) return request.respond({ contentType: "text/html; charset=utf-8", body: renderGuiHtml() });
+        if (url.pathname === "/api/offline-bundle/download") {
+          return request.respond(offlineDownloadAvailable
+            ? { contentType: "text/html; charset=utf-8", body: offlineHtml }
+            : { status: 500, contentType: "application/json", body: JSON.stringify({ error: "Artefato indisponível" }) });
+        }
         const body = url.pathname === "/api/inputs/default" ? { ok: true, csv: { name: "base.csv", content: csv } }
           : { ok: true, state: { status: "conectado", whatsappReady: true, sessions: [], log: [], progress: {} } };
         return request.respond({ contentType: "application/json", body: JSON.stringify(body) });
@@ -219,6 +226,17 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     const setDownloads = (directory) => cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: directory });
     const input = "#templateEditorInput";
     await nodePage.bringToFront();
+    const downloadButton = ".template-card #saveOfflineButton";
+    await setDownloads(downloads.node);
+    await nodePage.click(downloadButton);
+    await nodePage.waitForFunction(() => document.querySelector("#message.error")?.textContent.includes("Artefato indisponível"));
+    assert.deepEqual(await fs.readdir(downloads.node), []);
+    offlineDownloadAvailable = true;
+    await nodePage.click(downloadButton);
+    await nodePage.waitForFunction(() => document.querySelector("#message.ok")?.textContent.includes("Download iniciado"));
+    const htmlPath = path.join(downloads.node, path.basename(bundle.outputPath));
+    for (let attempt = 0; attempt < 100 && !(await fs.stat(htmlPath).catch(() => null)); attempt++) await delay(50);
+    assert.deepEqual(await fs.readFile(htmlPath), offlineHtml);
     await nodePage.click(input);
     await nodePage.keyboard.type("Modelo de teste");
     await selectLastWord(nodePage, "teste");
