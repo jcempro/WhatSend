@@ -72,4 +72,4 @@ function emitUpdateState(state, stream = process.stdout) {
 
 ## Parecer
 
-Na falha, a CLI envia ao operador, via `stdout`, um estado estruturado (marcado e serializado em JSON) contendo `status: "falhou"`, `result`, `recovery`, `restart` e `rollback`; e, via `stderr`, uma mensagem curta de erro (`Atualização falhou: <message>`) com código de saída `1`. A orientação de recuperação está limitada ao que for declarado em `recovery`, sem suposições ou ações automáticas além do rollback automático já tentado.
+Quando a operação chega ao tratamento de falha, a CLI emite em `stdout` um registro JSON identificado por `WHAT_SEND_UPDATE_STATE`, com o erro, o resultado, a recuperação e os estados de reinício e restauração. A restauração só é tentada quando existe snapshot. O campo `recovery` informa o desfecho da tentativa ou a falha anterior à criação do snapshot. A CLI escreve a mensagem de erro em `stderr` e encerra com código 1. Ao rejeitar um pedido sem confirmação, ela também encerra com código 1, mas deixa `stdout` vazio porque a operação ainda não foi criada.

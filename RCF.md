@@ -349,7 +349,7 @@ O mecanismo de expressões deve oferecer as funções `$.round()`, `$.ceil()`, `
 
 Devem existir scripts de atualização no root para Windows e macOS/Linux. [3afd410]
 
-O backend deve centralizar quatro ações: atualizar somente `whatsapp-web.js`; atualizar todas as dependências, incluindo esse motor; atualizar o software pela origem oficial e sincronizar as dependências declaradas pelo novo `package.json`; e reverter a última atualização válida. GUI e CLI devem apenas selecionar a ação, exigir confirmação explícita e exibir estado, progresso, resultado, erro relevante e recuperação sucinta.
+O backend deve centralizar quatro ações: atualizar somente `whatsapp-web.js`; atualizar todas as dependências, incluindo esse motor; atualizar o software pela origem oficial e sincronizar as dependências declaradas pelo novo `package.json`; e reverter a última atualização válida. GUI e CLI devem apenas selecionar a ação, exigir confirmação explícita e exibir estado, progresso, resultado, erro relevante e recuperação sucinta. [996e99d]
 
 Cada operação deve publicar uma máquina de estados monotônica e observável, no mínimo `preparando`, `salvando snapshot`, `baixando` ou `resolvendo dependências`, `aplicando`, `validando`, `revertendo` quando aplicável e um terminal inequívoco `concluída`, `sem alteração`, `revertida` ou `falhou`. O estado terminal, a ação, o resultado, o erro e a orientação de recuperação devem ser persistidos atomicamente antes de qualquer substituição do processo, continuar consultáveis pela CLI e pela GUI e ser reapresentados pela nova instância até reconhecimento do usuário ou início de outra operação. Perda transitória da conexão da GUI não pode converter execução em sucesso, falha ou estado desconhecido.
 
@@ -369,7 +369,7 @@ Antes de baixar qualquer pacote, o atualizador deve identificar a versão remota
 
 O atualizador deve manter no root o arquivo `whatsend-version.json`, contendo o repositório, tipo de origem, versão, canal, tag quando aplicável, commit SHA, nome do artefato, `versionId` determinístico e datas relevantes. Esse arquivo é operacional, pequeno, deve ser gerado pelo build distribuível e serve para comparar a instalação local com a versão remota sem depender de Git nem baixar o pacote completo.
 
-Quando `whatsend-version.json` indicar a mesma versão remota disponível, a atualização deve ser encerrada sem download do pacote, sem reinstalação de dependências e sem alteração de arquivos locais.
+Quando `whatsend-version.json` indicar a mesma versão remota disponível, a atualização deve ser encerrada sem download do pacote, sem reinstalação de dependências e sem alteração de arquivos locais. [74eca82]
 
 Quando o arquivo de versão não existir, estiver inválido ou não corresponder à versão remota, o pacote remoto deve ser baixado e aplicado. O arquivo `whatsend-version.json` só deve ser gravado após a cópia dos arquivos, a sincronização das dependências npm e a validação do navegador terminarem com sucesso.
 
@@ -391,31 +391,31 @@ O workflow de Release deve usar a mesma lógica de versionamento do `build:dist`
 
 ### RN029 - Reutilização de Instância Local
 
-Ao iniciar a GUI, o sistema deve registrar em diretório temporário do sistema operacional a instância ativa por contexto de execução, incluindo PID, porta, URL local, sessão/perfil do WhatsApp, data de início e assinatura dos scripts de execução.
+Ao iniciar a GUI, o sistema deve registrar em diretório temporário do sistema operacional a instância ativa por contexto de execução, incluindo PID, porta, URL local, sessão/perfil do WhatsApp, data de início e assinatura dos scripts de execução. [7ab67ca]
 
-Uma nova abertura da GUI para o mesmo contexto deve verificar se a instância registrada ainda está ativa, responde como a mesma aplicação e usa a mesma sessão. Se os scripts não tiverem mudado desde o registro, a nova execução deve reutilizar a instância existente e apenas reabrir a URL da interface local, preservando a sessão autenticada do WhatsApp.
+Uma nova abertura da GUI para o mesmo contexto deve verificar se a instância registrada ainda está ativa, responde como a mesma aplicação e usa a mesma sessão. Se os scripts não tiverem mudado desde o registro, a nova execução deve reutilizar a instância existente e apenas reabrir a URL da interface local, preservando a sessão autenticada do WhatsApp. [7ab67ca]
 
-Se os scripts tiverem mudado, a nova execução deve encerrar a instância registrada e seus processos filhos quando possível, removendo o registro temporário antes de iniciar uma nova instância.
+Se os scripts tiverem mudado, a nova execução deve encerrar a instância registrada e seus processos filhos quando possível, removendo o registro temporário antes de iniciar uma nova instância. [7ab67ca]
 
 ### RN030 - Release Distribuível
 
 O comando `npm run build:dist` deve gerar `./dist` de forma limpa, reproduzível e funcional, removendo conteúdo anterior antes de recriar a release.
 
-Além da pasta `./dist`, o comando deve gerar automaticamente o pacote ZIP distribuível dentro de `./dist`, pronto para anexação em Release. O nome deve seguir o padrão:
+Além da pasta `./dist`, o comando deve gerar automaticamente o pacote ZIP distribuível dentro de `./dist`, pronto para anexação em Release. O nome deve seguir o padrão: [9d19ae2]
 
 ```text
 WhatSend-v<versão>[-<canal>].zip
 ```
 
-O canal `stable` não deve gerar sufixo. Canais como `beta`, `alpha` e `rc` devem gerar sufixo, por exemplo `WhatSend-v1.2.0-beta.zip`.
+O canal `stable` não deve gerar sufixo. Canais como `beta`, `alpha` e `rc` devem gerar sufixo, por exemplo `WhatSend-v1.2.0-beta.zip`. [9d19ae2]
 
-O build deve aceitar `--version`, `--channel`, `--commit-sha`, `--tag`, `--official-release` e `--no-official-release`. Em execução local interativa, informações ausentes devem ser solicitadas ao operador. Em execução não interativa, os valores devem ser inferidos de forma determinística quando possível, usando `package.json`, `stable`, variáveis do GitHub Actions e Git local apenas como conveniência, sem criar dependência operacional para o atualizador.
+O build deve aceitar `--version`, `--channel`, `--commit-sha`, `--tag`, `--official-release` e `--no-official-release`. Em execução local interativa, informações ausentes devem ser solicitadas ao operador. Em execução não interativa, os valores devem ser inferidos de forma determinística quando possível, usando `package.json`, `stable`, variáveis do GitHub Actions e Git local apenas como conveniência, sem criar dependência operacional para o atualizador. [9d19ae2]
 
-Quando `--official-release` for usado, o build deve exigir commit SHA completo e validar que tag, nome do ZIP, canal e `versionId` estejam consistentes.
+Quando `--official-release` for usado, o build deve exigir commit SHA completo e validar que tag, nome do ZIP, canal e `versionId` estejam consistentes. [9d19ae2]
 
 A release deve incluir somente arquivos necessários à execução e documentação: `LICENSE`, `README*`, `RCF.md`, `docs/`, `main.js`, `src/`, `scripts/`, inicializadores, `package.json`, `package-lock.json`, arquivos `.env.*` não sensíveis e arquivos de configuração/formatação explicitamente permitidos.
 
-O arquivo `whatsend-version.json` deve ser gerado automaticamente em `./dist` antes do empacotamento e deve integrar tanto o ZIP distribuível quanto os assets independentes da Release quando publicados pelo workflow.
+O arquivo `whatsend-version.json` deve ser gerado automaticamente em `./dist` antes do empacotamento e deve integrar tanto o ZIP distribuível quanto os assets independentes da Release quando publicados pelo workflow. [9d19ae2]
 
 Arquivos JavaScript distribuídos devem ser minificados por biblioteca Open Source mantida. Documentação, arquivos de configuração, scripts shell/batch e formatos em que a minificação possa alterar semântica não devem ser minificados.
 
