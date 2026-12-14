@@ -225,3 +225,25 @@ O job `ed9d153e-91e8-4abf-9c8d-e7c80ece74bf` substituiu o parágrafo solicitado.
 | 404, 410, 412, 414, 418 | `eaba1f6` introduziu argumentos, coleta interativa e metadados de release, escrita de whatsend-version.json antes de empacotar o diretório, nome do ZIP por canal e publicação dos dois assets pelo workflow. A conferência local cobriu os quatro canais, tag divergente e SHA oficial incompleto. O teste focal de consistência de tag, ZIP e versionId passou. |
 
 Quatro testes focais passaram, incluindo a comparação de versões instaladas. Não houve download de atualização, instalação nem publicação. Saldo: 113 vínculos históricos, 6 pendências de código e 123 sentenças sem mapa. A próxima unidade usa um único arquivo curto e restringe a edição ao parágrafo sobre consulta posterior pela CLI na linha 354.
+
+## Consulta ao resultado, cópias de atualização e distribuição
+
+O job `8c2c99b5-7afd-411b-9495-60c766512c18` substituiu apenas o parágrafo solicitado em consulta-cli-354.md. O Git confirmou o estado determinístico do recibo: dev 21 commits à frente de origin/dev, parecer modificado, nenhum commit do worker e alterações anteriores no lock, .trunk e .vscode. Q8S 8/10 registrada na revisão 1. O parecer foi precisado para distinguir o leitor em disco da consulta pela CLI. Na entrada real do atualizador, --help terminou com 0 e --status foi rejeitado com 1. A GUI usa readUpdateState ao criar seu estado e registra o resultado, o erro e a recuperação.
+
+| Linha | Lacuna de implementação verificada |
+| --- | --- |
+| 354 | A persistência usa arquivo temporário e rename. O teste isolado confirmou o bloqueio de saída do terminal falhou, mas a função transitionUpdateState aceitou a regressão intermediária de validando para preparando. A CLI do atualizador também carece de consulta posterior. |
+| 356 | snapshotUpdate copiou uma lista CSV e um modelo de subdiretórios sintéticos para a cópia de software. O mesmo teste confirmou a exclusão de clientes.csv e texto.md da raiz. A lista de exclusão sozinha não cobre os dados de todos os locais de entrada do produto. |
+| 370 | Em um diretório inicialmente sem metadados de versão, writeInstalledVersion recebeu a origem e o nome do asset e gravou o identificador, mas deixou de registrar o canal e o nome do artefato. O build distribuível tem um gerador de metadados próprio. |
+| 374 | isSameInstalledVersion aceitou um documento contendo apenas versionId. No caminho de aplicação, writeInstalledVersion ocorre antes da validação do navegador. Em 53b53d5 essa escrita vinha depois. |
+| 376 | A lista de proteção por entrada de raiz não contém modelos e listas. Na cópia entre diretórios sintéticos pelo mecanismo copyTree, um modelo de mesmo nome foi sobrescrito pelo arquivo do pacote. |
+
+As cinco pendências ficam identificadas no mapa pela frente de diagnóstico FT-033. O registro preserva o escopo de implementação autorizado da FT-032. Os testes usaram diretórios temporários do repositório, sem executar atualização, instalar dependências ou acessar dados de cliente.
+
+| Linhas | Evidência do vínculo histórico |
+| --- | --- |
+| 420, 422, 430, 432, 434 | `7c279bc` adicionou Terser somente para arquivos JS, a separação e recomposição do cabeçalho legal, a exclusão na raiz, a criação dos três diretórios operacionais vazios e as verificações de build e de cópia temporária com npm ci e fixtures. |
+| 426 | `66b9c7d` adicionou a geração do manifesto e do lockfile de runtime, a seleção de scripts e as verificações da distribuição. |
+| 446, 454, 456, 458 | `7fd4f4f` adicionou a estrutura e validação do Markdown de release, geração por intervalo de commits, filtragem de mensagens triviais e exigência de commit exclusivo, com validação local e em CI e instruções de correção para cada plataforma. |
+
+Cinco testes focais passaram. O build distribuível e a publicação não foram executados. Saldo das 242 lacunas iniciais: 123 vínculos históricos, 11 pendências de código e 108 sentenças sem mapa. O próximo recorte aborda o que a validação da instalação comprova na linha 358.

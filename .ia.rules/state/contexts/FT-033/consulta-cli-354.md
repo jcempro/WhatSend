@@ -52,4 +52,4 @@ if (require.main === module) {
 
 ## Parecer
 
-Aguardando revisão local.
+A entrada de scripts/update-project.js aceita ação, confirmação e ajuda. Ela não oferece uma operação para consultar o resultado depois do encerramento. O leitor readUpdateState recupera o registro em disco, e a GUI o usa para reapresentar o terminal da operação. A ajuda e a rejeição de --status com código 1 confirmaram o limite desta CLI.
