@@ -1,0 +1,2 @@
+FT-040|nome=Exibir postagens em balões na prévia offline|tipo=correcao_codigo|status=em_execucao|autorizacao=humana|origem=.ia.rules/state/requests/REQ-20261214-003/plano.md
+objetivo=Restaurar a prévia canônica no HTML sem backend e publicar release incremental.

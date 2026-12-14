@@ -1,0 +1,1 @@
+O bundle sem backend não está exibido na janela de preview o layout compatível, semelhante ao com backed, em que o visual de balões de postagens distintas é exibido. COrrija e publique release.
