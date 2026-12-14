@@ -305,3 +305,25 @@ O job da linha 416 leu e editou o parecer. A validação final `git diff --check
 | 686 e 690 | Com intervalo de 100 ms, dois itens por turno e relógio simulado, o mesmo destinatário recebeu os dois itens no instante zero. O teste existente exercita o intervalo com um item por turno; esse caso adicional demonstrou a lacuna de comportamento e de cobertura. |
 
 Quinze testes distintos passaram. O teste HTTP das duas rotas locais falhou no sandbox e passou em uma reexecução autorizada em loopback. Os controles adicionais usaram dados fictícios, sem envio externo nem aplicação de atualização. Saldo das 242 lacunas iniciais: 154 vínculos históricos, 27 pendências de código e 61 sentenças sem mapa. A linha 424 é a próxima unidade.
+
+## Governança, interface e execução do editor offline
+
+O job da linha 424 editou apenas o parecer, passou na validação de formato e não fez commit. Os dois commits que indicou estão corretos. Faltaram no parágrafo o resultado do controle e o limite da evidência. O supervisor registrou Q8S 6/10 e completou o [parecer sobre as exclusões](exclusoes-dist-424.md). A assinatura integral da linha 424 fica pendente pelo critério de seleção dos arquivos opcionais.
+
+| Linhas | Evidência histórica |
+| --- | --- |
+| 510, 512, 514 e 518 | `695236f` migrou as frentes, etapas, verificações e pontos de retomada para a memória canônica. `cfb4656` incorporou a política de upstream e o atualizador que a lê; a adoção da v0.1.21 já consta em `b232acb`. `66b9c7d` formalizou a sincronização e alterou no mesmo lote o produto, a norma, o RCF, os guias e a memória. |
+| 549 e 563 | `944121e` passou a incluir o aviso de desenvolvimento no painel de licença e criou o editor de modelo e CSV de uso local. O aviso foi visível nas duas superfícies nas três larguras examinadas. O teste do HTML e a sessão em arquivo local confirmam a separação da interface executora. As falhas funcionais do editor estão registradas abaixo. |
+| 718 e 720 | `35b8c91` implementou a extração dos recursos selecionados, as atribuições por coleção, o traçado do Lucide, a representação SVG e o catálogo utilizado pelas superfícies. Os testes de ícones passaram e o README identifica as três origens. |
+| 736 e 802 | `2d9aea6` consolidou a página de atribuições local. No Chrome, ela apresentou um título principal e não teve rolagem horizontal estrutural nas larguras 320, 768 e 1280 px. O teste das duas rotas e os avisos integrais já constam no lote anterior. `d50ce02` introduziu testes de regras de telefone, CSV e modelos com `node:test`; `eb311fe` restaurou a descoberta global pelo comando de produto. |
+
+| Linhas | Pendências de código |
+| --- | --- |
+| 516 | O gerador canônico inclui no resumo a FT-031, classificada como negócio. O gerador filtra frentes concluídas, mas não filtra o escopo técnico. O README tem o link e a amostra de distribuição não contém o resumo. |
+| 539 e 541 | A função real de título, extraída do HTML da GUI, mostrou `0% Preparando — WhatSend` para uma atualização ocupada sem campanha. Com estado `interrompido` e 37% de progresso, devolveu somente `WhatSend`. O controle de conclusão devolveu o título a 100% esperado. |
+| 555 | A leitura de um CSV sintético com cabeçalhos citados removeu os espaços nas extremidades dos nomes; a lista usada para exportação já contém os nomes alterados. A validação dos aliases e de nomes duplicados tem cobertura separada. |
+| 565, 567 e 571 | No mesmo navegador e com scripts da página desabilitados, o painel canônico e o offline mediram, respectivamente, 288/292 px em viewport de 320, 736/740 px em 768 e 1120/1180 px em 1280. Os testes de presença de markup/CSS e o build aceitam essas diferenças. A medição compara o layout inicial, sem demonstrar equivalência de todos os estados. |
+| 569, 575, 598, 698 e 726 | O HTML distribuído abriu via `file://`, com scripts habilitados, perfil temporário e rede desabilitada. O adaptador parou ao vincular `savePackage`, ausente do painel projetado que usa `savePackageButton`. O navegador encontrou o listener de importação no input de pacote, mas nenhum listener direto no botão de salvar, no editor ou no botão de adicionar linha. Um clique real em salvar não produziu download; digitar uma saudação não atualizou o aviso. Os testes de biblioteca e de HTML gerado passaram. |
+| 600 e 604 | O analisador detectou a saudação em texto simples após um trecho de código inline. Quando o mesmo trecho foi precedido por um emoji, deixou de detectar a saudação fora da área protegida. A ausência da ocorrência também elimina seu destaque e sua indicação textual. |
+
+Passaram 26 testes distintos de integração do TODO, expressões, ícones e GUI. As falhas no navegador foram confirmadas separadamente. Nenhuma atualização, campanha ou publicação foi executada. Saldo das 242 lacunas iniciais: 164 vínculos históricos, 42 pendências de código e 36 sentenças sem mapa. A próxima unidade confronta a resolução dos quatro escopos de configuração com a validação dos valores combinados.

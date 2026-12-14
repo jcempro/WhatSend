@@ -11,4 +11,4 @@ A linha 424 enumera diretórios e arquivos operacionais que devem ser excluídos
 
 ## Causalidade e alcance
 
-Aguardando parecer.
+O commit `7c279bc` introduziu os filtros de caminhos e `66b9c7d` acrescentou a validação do manifesto. O controle aceitou a árvore com `docs/` e rejeitou a mesma árvore após a inclusão do diretório vazio `test/`. Na amostra do build, os três diretórios operacionais estavam vazios. O resultado comprova as exclusões exercitadas. A seleção de arquivos opcionais ainda depende de padrões de nome e não estabelece a procedência não sensível de cada configuração incluída. A linha permanece pendente nesse critério. O exame não encontrou evidência de exposição de dados na amostra.
