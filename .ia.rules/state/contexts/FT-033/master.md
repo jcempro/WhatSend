@@ -139,3 +139,21 @@ O job `5b291dc7-c03f-44c9-8247-7f88c99fe2f9` gravou o parecer de seis cláusulas
 | 265, 267, 269 | `b9d90ef` implementa a confirmação de desligamento, o aviso de lentidão no fluxo da campanha e a confirmação contextual quando o CSV foi escolhido manualmente ou há múltiplas sessões. O diálogo identifica sessão, modelo, base de clientes e filtro. |
 
 Dez testes focais passaram. Este lote acrescentou 13 vínculos históricos e uma pendência de código. Das 242 lacunas iniciais, 61 têm compromisso material identificado, 1 aguarda código e 180 seguem sem mapa. A consulta à memória de escrita para o novo lote retornou sem resumo.
+
+## Oitavo lote
+
+O job `fe24a9e2-685c-451e-abdb-89bc76ace1cc` leu a seleção e entregou seis linhas com referências formais válidas. O Git local coincidiu com o recibo: o parecer era novo, sem commit do worker. O supervisor registrou Q8S 5/10, revisão 1. Corrigiu no parecer o alcance da conclusão de privacidade, os nomes de arquivos de log, as referências de linha e a divergência entre a CLI histórica e os aliases npm atuais.
+
+| Linhas | Evidência incorporada |
+| --- | --- |
+| 204, 245 | `d50ce02`, leitura do CSV e do modelo por funções que abrem os arquivos para leitura, gravação dos resultados nos logs e pré-validação antes da criação do cliente. A GUI introduzida em `7512e74` valida o envio depois de inicializar a interface de autenticação. |
+| 208, 224 | `c0a1273`, registros de enviados, erros, pulos e avisos, cache de mensagens e motivos explícitos para desconsiderar um destinatário. |
+| 230 | `314ef82`, verificação dos anexos locais integrada ao check já existente. Naquela revisão, o script npm chama a CLI de produto. A divergência em dev alcança tanto check quanto check:test. |
+| 257, 259, 308 | `7512e74`, GUI servida por HTTP em loopback, chamadas da página às rotas locais de validação e execução, parâmetros convertidos para o fluxo da campanha e arquivos enviados pela GUI materializados em diretório próprio. A linha 259 trata da interface local; a privacidade de todo o sistema permanece em exame na linha 196. |
+| 261, 271 | `58bd55e`, GUI disponível antes da inicialização do cliente, acompanhamento da autenticação e guarda de prontidão antes do envio. A abertura tenta nova aba do navegador controlado e registra o uso do navegador padrão quando necessário. |
+| 263, 275 | `6964a24` registra eventos de conclusão, erro e pulo na barra fixa, com classe de visibilidade e transição. `7e3d314` tenta portas seguintes ao receber EADDRINUSE e registra a porta obtida em server.address(). |
+| 273, 287 | `3a684b8`, leitura assíncrona do modelo, separação em guias, análise de mídia e escolha entre o arquivo original e o texto editado. O campo da pasta e sua validação já estavam no diff de `8edc1c6`. |
+
+A linha 196 continua sem assinatura. O código examinado busca mídia a partir da URL renderizada e segue redirecionamentos. Essa constatação não demonstra se um destino fora das exceções do RCF recebe dados do cliente. A verificação pendente deve determinar quais campos podem alcançar quais destinos antes de atribuir um commit causal. Nenhum dado de cliente foi usado nessa revisão.
+
+Dez testes focais passaram. O lote acrescentou 14 vínculos. Das 242 lacunas iniciais, 75 têm vínculo histórico, 1 aguarda código e 166 continuam sem mapa. A seleção `fontes-editor-persistencia.txt` informa os intervalos de código efetivamente alterados contra o pai para distinguir implementação de teste posterior. A consulta de memória operacional de escrita veio sem resumo.

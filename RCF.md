@@ -201,11 +201,11 @@ O projeto deve se posicionar expressamente contra uso massivo, abusivo, enganoso
 
 ### RN017 - Integridade dos Dados de Entrada
 
-O sistema não deve alterar `clientes.csv` nem `texto.md` durante validação ou envio.
+O sistema não deve alterar `clientes.csv` nem `texto.md` durante validação ou envio. [52c0700]
 
 ### RN018 - Auditoria
 
-Todo resultado deve possuir rastreabilidade local.
+Todo resultado deve possuir rastreabilidade local. [1c3fc02]
 
 Arquivos mínimos:
 
@@ -221,13 +221,13 @@ Arquivos mínimos:
 
 O console deve exibir status compacto e legível, com progresso, enviados, pulos, erros e avisos. Quando suportado pelo terminal, deve usar cores e atualizar a linha de progresso sem inundar a tela. [c170e37]
 
-Todo pulo deve apresentar motivo claro.
+Todo pulo deve apresentar motivo claro. [1c3fc02]
 
 Etapas potencialmente demoradas de anexos, especialmente envio de `.ogg`, retentativas, fallback de áudio de voz para áudio comum e espera por estabilização do WhatsApp Web, devem emitir progresso visual curto no terminal e na GUI para evitar percepção de travamento, sem repetir mensagens em excesso. [ce97388]
 
 ### RN020 - Pré-Validação Segura
 
-O comando de checagem deve validar arquivos, estrutura de logs, template, anexos locais, sessão e navegador antes de qualquer envio:
+O comando de checagem deve validar arquivos, estrutura de logs, template, anexos locais, sessão e navegador antes de qualquer envio: [b523452]
 
 ```text
 npm run check
@@ -242,7 +242,7 @@ node main.js --check --check-csv CAMINHO.csv --check-template CAMINHO.md
 
 Os parâmetros `--check-csv` e `--check-template` devem aceitar paths relativos ou absolutos somente quando usados junto com `--check`. [298bc5f]
 
-Em caso de falha, o processamento deve ser interrompido antes do primeiro envio.
+Em caso de falha, o processamento deve ser interrompido antes do primeiro envio. [52c0700]
 
 ### RN021 - Navegador Compatível
 
@@ -254,13 +254,13 @@ Quando o navegador já estiver aberto, só deve ser reutilizado se tiver sido in
 
 ### RN022 - Interface Gráfica Local
 
-Deve existir uma camada de UX no navegador para coletar parâmetros antes fornecidos por CLI, preservando compatibilidade funcional com o fluxo atual.
+Deve existir uma camada de UX no navegador para coletar parâmetros antes fornecidos por CLI, preservando compatibilidade funcional com o fluxo atual. [210977c]
 
-A GUI deve ser servida por servidor HTTP leve local, sem transmitir dados para serviços terceiros.
+A GUI deve ser servida por servidor HTTP leve local, sem transmitir dados para serviços terceiros. [210977c]
 
-A interface local deve ser iniciada no começo do fluxo para exibir status de autenticação e carregamento do WhatsApp. O envio só pode ser liberado após o WhatsApp ficar pronto.
+A interface local deve ser iniciada no começo do fluxo para exibir status de autenticação e carregamento do WhatsApp. O envio só pode ser liberado após o WhatsApp ficar pronto. [defadc4]
 
-Durante o processamento de envio, a GUI deve exibir uma barra de progresso fina, fixa no topo da janela, visível apenas enquanto houver execução ativa. A barra deve avançar conforme destinatários forem concluídos, pulados ou falharem, com transição suave, animação discreta e cores profissionais que contrastem com a página sem prejudicar a leitura dos demais componentes.
+Durante o processamento de envio, a GUI deve exibir uma barra de progresso fina, fixa no topo da janela, visível apenas enquanto houver execução ativa. A barra deve avançar conforme destinatários forem concluídos, pulados ou falharem, com transição suave, animação discreta e cores profissionais que contrastem com a página sem prejudicar a leitura dos demais componentes. [9afbb07]
 
 A GUI deve oferecer um botão de desligar que encerre o processo local, fechando o client controlado e a interface. O botão deve pedir confirmação antes de encerrar. [ca3820f]
 
@@ -268,11 +268,11 @@ Ao iniciar uma execução, a GUI deve exibir aviso não bloqueante de que, se á
 
 Ao executar pela GUI, se houver arquivo CSV selecionado manualmente ou múltiplas sessões disponíveis, deve ser exibida confirmação explícita com sessão, modelo, base de clientes e filtro antes de iniciar o envio, permitindo confirmar ou cancelar. [ca3820f]
 
-Quando possível, a GUI deve ser aberta como aba no mesmo navegador controlado pelo WhatsApp Web. Se o navegador controlado ainda não estiver disponível ou não permitir nova aba, a GUI pode ser aberta no navegador padrão, registrando esse fallback de forma clara.
+Quando possível, a GUI deve ser aberta como aba no mesmo navegador controlado pelo WhatsApp Web. Se o navegador controlado ainda não estiver disponível ou não permitir nova aba, a GUI pode ser aberta no navegador padrão, registrando esse fallback de forma clara. [defadc4]
 
-Ao selecionar um arquivo `.md`, a GUI deve carregar seu conteúdo no editor de modelo, separar automaticamente abas visuais por linhas `^^^`, executar pré-análise assíncrona dos anexos locais referenciados, sem iniciar envio e sem bloquear a interface. Se algum anexo não for localizado, a tela deve exibir aviso curto em vermelho próximo ao seletor do arquivo e disponibilizar campo para informar a pasta local de referência dos anexos. Essa pasta deve ser validada como diretório local existente antes da execução.
+Ao selecionar um arquivo `.md`, a GUI deve carregar seu conteúdo no editor de modelo, separar automaticamente abas visuais por linhas `^^^`, executar pré-análise assíncrona dos anexos locais referenciados, sem iniciar envio e sem bloquear a interface. Se algum anexo não for localizado, a tela deve exibir aviso curto em vermelho próximo ao seletor do arquivo e disponibilizar campo para informar a pasta local de referência dos anexos. Essa pasta deve ser validada como diretório local existente antes da execução. [98b563a]
 
-Se a porta local configurada para a GUI estiver ocupada, o servidor deve tentar automaticamente portas próximas antes de falhar, registrando a porta efetivamente usada.
+Se a porta local configurada para a GUI estiver ocupada, o servidor deve tentar automaticamente portas próximas antes de falhar, registrando a porta efetivamente usada. [0560620]
 
 A GUI deve oferecer:
 
@@ -284,7 +284,7 @@ A GUI deve oferecer:
 - O botão de anexo deve abrir seletor nativo limitado às capacidades centralizadas do backend, ler o arquivo assíncronamente, informar limite/tamanho e inserir referência embedded no cursor sem substituir a sintaxe manual por caminho. A definição Base64 deve ser acrescida ao rodapé global do modelo, preservando a ordem e o texto existente. [450f2d9]
 - Abas visuais para blocos separados por `^^^`; ao salvar ou enviar, as abas devem ser recombinadas com o separador normatizado, sem criar blocos vazios automaticamente. A criação de novo modelo deve ficar junto das abas, e a exclusão deve pertencer à própria aba, com confirmação explícita.
 - Prévia visual baseada no mesmo parser/plano de envio do backend para texto, postagens, anexos, legendas e áudio, renderizando a marcação textual básica como resultado visual final, sem substituir as validações finais. A prévia deve refletir somente a aba ativa e manter rolagem proporcional sincronizada com o editor.
-- Bloqueio quando texto editado na GUI e arquivo `.md` divergente forem usados simultaneamente; quando um `.md` for carregado sem edição, o arquivo pode continuar sendo a fonte do envio para preservar resolução relativa de anexos.
+- Bloqueio quando texto editado na GUI e arquivo `.md` divergente forem usados simultaneamente; quando um `.md` for carregado sem edição, o arquivo pode continuar sendo a fonte do envio para preservar resolução relativa de anexos. [98b563a]
 - Campo de filtro.
 - Arquivo `.csv` opcional de clientes.
 - Opções de reenviar ignorando histórico e limpar histórico.
@@ -305,7 +305,7 @@ Configurações operacionais antes controladas por ENV podem ser ajustadas pela 
 
 O controle Atualizar da GUI DEVE usar o ícone Iconify qualificado `iconify:game-icons:upgrade`; o controle `Baixar versão offline` DEVE usar `iconify:streamline-sharp:download-box-1-solid`. Eles DEVEM permanecer funcional e visualmente distintos, sem reutilizar nuvem genérica. Atualizar abre painel visual com as quatro ações centralizadas no backend: atualizar somente `whatsapp-web.js`, todas as dependências, software oficial e reversão da última atualização. A GUI deve verificar de forma assíncrona, cancelável, com cache, timeout, retentativa limitada e estado independente, se há versão remota nova do aplicativo e de `whatsapp-web.js`; falha de consulta deve manter estado inconclusivo ou falha temporária, sem anunciar atualização. Quando houver atualização disponível, o ícone deve mudar de cor e pulsar somente por CSS, respeitando `prefers-reduced-motion`. A seleção e confirmação explícita são obrigatórias; as quatro ações são mutuamente exclusivas e DEVEM usar semântica acessível de rádio com aparência profissional de switch/seletor de aplicativo, claramente distinta do botão de ação `Confirmar atualização`; aparência NÃO PODE converter a escolha em seleção múltipla. O painel deve advertir incompatibilidades, indicar separadamente o estado de cada componente, exibir progresso/resultado no registro e não conter lógica de atualização. Hints dos controles do cabeçalho devem abrir abaixo deles para não serem cortados pela janela.
 
-Arquivos informados na GUI devem ser materializados temporariamente em área controlada pelo projeto ou sistema operacional, sem alterar `clientes.csv`, `texto.md` ou os modelos originais.
+Arquivos informados na GUI devem ser materializados temporariamente em área controlada pelo projeto ou sistema operacional, sem alterar `clientes.csv`, `texto.md` ou os modelos originais. [210977c]
 
 ### RN023 - Scripts de Inicialização
 

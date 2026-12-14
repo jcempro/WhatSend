@@ -693,12 +693,51 @@
       "artifacts": [
         "main.js"
       ],
+      "commit": "d50ce026bfd9569d974f8093ec1ea058e52c0700",
+      "ft": "FT-033",
+      "id": "7313ebc4a12c347de8e5a70c",
+      "line": 204,
+      "rcf": "RCF.md",
+      "sentenceSha256": "b3e330b370851777052e634cb2ce9959f508f5551b12f3dd7c7c7f66cc830f44",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "c0a12734fb3bacb33f1625845ab7be5021c3fc02",
+      "ft": "FT-033",
+      "id": "b42752e7fb29cdd768a3757b",
+      "line": 208,
+      "rcf": "RCF.md",
+      "sentenceSha256": "181c4e2de0f21d77d61aabe9d9a22f50d70a96eeb8bdcb537847daa749cc5560",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
       "commit": "ead5db39955c86146434321ed8ead3e90c170e37",
       "ft": "FT-033",
       "id": "d9dc9b1495241bbfac02c764",
       "line": 222,
       "rcf": "RCF.md",
       "sentenceSha256": "4e3ce7700521634cadb6fd0803bcacd54a41f46bbeb6258e5440649fc03ff7b6",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "c0a12734fb3bacb33f1625845ab7be5021c3fc02",
+      "ft": "FT-033",
+      "id": "07484484418bbecf4385508d",
+      "line": 224,
+      "rcf": "RCF.md",
+      "sentenceSha256": "65d862a5fb725191c15dbd5661cbb267cc38415278609d1a03fcebbaa106b86f",
       "state": "synchronized",
       "syncCommit": ""
     },
@@ -713,6 +752,19 @@
       "line": 226,
       "rcf": "RCF.md",
       "sentenceSha256": "b7417253d54c54fd0b8fc0cd64bde875bb3111eda92b298bae6258743e5ab8f9",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "314ef820651389089883962adfaee807fb523452",
+      "ft": "FT-033",
+      "id": "5dda8739ad401be9129279e0",
+      "line": 230,
+      "rcf": "RCF.md",
+      "sentenceSha256": "61dc6e266dbba0fc51c7c3dc212b6ca2b20df29e6d9ca63edf7bf761a2c15dba",
       "state": "synchronized",
       "syncCommit": ""
     },
@@ -743,6 +795,19 @@
       "line": 243,
       "rcf": "RCF.md",
       "sentenceSha256": "d469d4a3c139f9a6b040a2aa520094d1b4662cfbc42bc930d3762fc1dea02b6d",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "d50ce026bfd9569d974f8093ec1ea058e52c0700",
+      "ft": "FT-033",
+      "id": "3b0824477ac70930d05a89cd",
+      "line": 245,
+      "rcf": "RCF.md",
+      "sentenceSha256": "1128fdc1d2e72901670828b7beef1ec016928353ed7da38124c4192336974a68",
       "state": "synchronized",
       "syncCommit": ""
     },
@@ -782,6 +847,61 @@
       "line": 253,
       "rcf": "RCF.md",
       "sentenceSha256": "6ad767bcc1f151bc745ec020edff8d680738d6f923808d4b392104fad69d9872",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/app.js",
+        "src/cli.js",
+        "src/gui.js"
+      ],
+      "commit": "7512e740353f000e1fbe756b1226934b9210977c",
+      "ft": "FT-033",
+      "id": "91ab6c4e06094ad26c681e8f",
+      "line": 257,
+      "rcf": "RCF.md",
+      "sentenceSha256": "8718a6f8bcbe310f909820f4df6e0676d9a1181fb658b91e225f7a1acc3e79f2",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "7512e740353f000e1fbe756b1226934b9210977c",
+      "ft": "FT-033",
+      "id": "4c21d227943c8c00a3599edb",
+      "line": 259,
+      "rcf": "RCF.md",
+      "sentenceSha256": "3a2cf82b83abfbb4251b3c9a1a627de195d2836ca2aaf3b561426cee0bd87eb8",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/app.js",
+        "src/gui.js"
+      ],
+      "commit": "58bd55ecb0cf951292c5dc385951e7ad3defadc4",
+      "ft": "FT-033",
+      "id": "9016dcbed12b61af21bf4b9a",
+      "line": 261,
+      "rcf": "RCF.md",
+      "sentenceSha256": "86f3c86698e58cf8455a820933fc702178dba3025061d61211019c0486ba9600",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "6964a241aaa18cd2b4267c091aca965fc9afbb07",
+      "ft": "FT-033",
+      "id": "a2ba4fe280bd0caa9d18510a",
+      "line": 263,
+      "rcf": "RCF.md",
+      "sentenceSha256": "3f336bb653d9d6d303cc963aff81b6c8571785b56e1e10e4a573848366a12a77",
       "state": "synchronized",
       "syncCommit": ""
     },
@@ -827,6 +947,46 @@
     },
     {
       "artifacts": [
+        "src/app.js",
+        "src/gui.js"
+      ],
+      "commit": "58bd55ecb0cf951292c5dc385951e7ad3defadc4",
+      "ft": "FT-033",
+      "id": "0469e43f5ddadb9399a8ad5f",
+      "line": 271,
+      "rcf": "RCF.md",
+      "sentenceSha256": "ad90c90d9ba55f799b55f3a0efe1db704647a015e32c3e449d2ab391aca87aea",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "3a684b8eab7096b3c597a1f4a86c675d698b563a",
+      "ft": "FT-033",
+      "id": "ff4004890358f798c2f0ca00",
+      "line": 273,
+      "rcf": "RCF.md",
+      "sentenceSha256": "5ae16b74ed61706fb07ebf40f9f54c3f7106595fdf14d1ea3875c13019450b07",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "7e3d31476eebe7b5b77a7682f0ee50e060560620",
+      "ft": "FT-033",
+      "id": "692793e34a42340b06a792d4",
+      "line": 275,
+      "rcf": "RCF.md",
+      "sentenceSha256": "5370a6100fc051b39e1b58746e5b1f5028366f88067aa35856266cac059a5662",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/gui.js",
         "src/media-capabilities.js"
       ],
@@ -836,6 +996,32 @@
       "line": 284,
       "rcf": "RCF.md",
       "sentenceSha256": "f8014939225bab005fdef29382ee30c6fd2f4aa5b2ba7baa5b4814ff966a5dc6",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "3a684b8eab7096b3c597a1f4a86c675d698b563a",
+      "ft": "FT-033",
+      "id": "94b7029d1dc6322b71fbd2b2",
+      "line": 287,
+      "rcf": "RCF.md",
+      "sentenceSha256": "0c72de2b48cefcb71f065d320d4c6ec8494e5a6cec079a6a79e22a50691eb010",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/gui.js"
+      ],
+      "commit": "7512e740353f000e1fbe756b1226934b9210977c",
+      "ft": "FT-033",
+      "id": "f418708ae315c65bac033920",
+      "line": 308,
+      "rcf": "RCF.md",
+      "sentenceSha256": "2265b752836cd79e97d1f460f0419832f697dc668f2849d58bba32df4e5316b3",
       "state": "synchronized",
       "syncCommit": ""
     },

@@ -1,0 +1,507 @@
+# FT-033 — editor e persistência local
+
+277 A GUI deve oferecer:
+281 - Toolbar textual para inserir/remover marcadores crus de negrito, itálico, tachado, monoespaçado, anexo e `$postagem$`, além de menu suspenso de emojis, preservando seleção, cursor, foco, rolagem e composição IME sempre que possível. Ao aplicar marcadores sobre seleção, espaços externos não devem ser envolvidos pelos delimitadores.
+282 - A toolbar deve apresentar, no grupo de persistência, nova edição, salvar conjunto de guias no navegador, abrir conjunto salvo no navegador, selecionar modelo preexistente, baixar todas as abas em `.md` e abrir `.md`. O salvamento local deve ser nomeado, versionado, validar schema e preservar o conjunto completo de guias como unidade lógica. O nome reservado `.autosave` deve armazenar somente recuperação automática de edição sem nome definitivo e não deve ser oferecido como nome real.
+283 - A quantidade máxima de salvamentos locais nomeados deve ser configurável por `LOCAL_TEMPLATE_SAVE_LIMIT`, com padrão `10`, sem contar `.autosave`. Ao atingir o limite, a GUI deve avisar o usuário e impedir novo nome sem apagar salvamentos existentes.
+285 - Abas visuais para blocos separados por `^^^`; ao salvar ou enviar, as abas devem ser recombinadas com o separador normatizado, sem criar blocos vazios automaticamente. A criação de novo modelo deve ficar junto das abas, e a exclusão deve pertencer à própria aba, com confirmação explícita.
+286 - Prévia visual baseada no mesmo parser/plano de envio do backend para texto, postagens, anexos, legendas e áudio, renderizando a marcação textual básica como resultado visual final, sem substituir as validações finais. A prévia deve refletir somente a aba ativa e manter rolagem proporcional sincronizada com o editor.
+
+## E01 3a684b8eab7096b3c597a1f4a86c675d698b563a:src/gui.js:762–820
+Linhas deste trecho alteradas contra o pai: 762–820.
+ 762 function buildGuiTemplatePreview(payload = {}, basePaths = PATHS) {
+ 763   const errors = [];
+ 764   const templateText = String(payload.templateText || "");
+ 765   const templateFile = payload.templateFile || null;
+ 766   const templateFileContent = templateFile ? String(templateFile.content || "") : "";
+ 767   const editorBlocks = Array.isArray(payload.editorBlocks)
+ 768     ? payload.editorBlocks
+ 769         .map((block) => normalizeTextContent(String(block || "")))
+ 770         .filter((block) => block.trim())
+ 771     : [];
+ 772   const templateCandidate =
+ 773     templateText.trim() ||
+ 774     templateFileContent.trim() ||
+ 775     readOptionalFile(basePaths.template) ||
+ 776     "";
+ 777   const normalized = normalizeTextContent(templateCandidate);
+ 778
+ 779   if (!normalized.trim() && editorBlocks.length === 0) {
+ 780     return {
+ 781       errors,
+ 782       ok: true,
+ 783       variants: [],
+ 784     };
+ 785   }
+ 786
+ 787   try {
+ 788     const variantSources = editorBlocks.length ? editorBlocks : splitTemplateVariants(normalized);
+ 789     const variants = variantSources.map((variant, variantIndex) => {
+ 790       const postings = splitMessagePostings(variant).map((posting, postingIndex) => {
+ 791         const plan = buildSendPlan(parseTemplateParts(posting)).map((part) =>
+ 792           describePreviewPart(part),
+ 793         );
+ 794
+ 795         return {
+ 796           index: postingIndex,
+ 797           items: plan,
+ 798         };
+ 799       });
+ 800
+ 801       return {
+ 802         index: variantIndex,
+ 803         postings,
+ 804       };
+ 805     });
+ 806
+ 807     return {
+ 808       errors,
+ 809       ok: true,
+ 810       variants,
+ 811     };
+ 812   } catch (err) {
+ 813     errors.push(err.message || String(err));
+ 814     return {
+ 815       errors,
+ 816       ok: false,
+ 817       variants: [],
+ 818     };
+ 819   }
+ 820 }
+
+## E02 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2158–2176
+Linhas deste trecho alteradas contra o pai: 2159–2161, 2165–2170, 2172–2173, 2174–2173.
+2158           <div class="wa-editor">
+2159             <div class="wa-tabs" id="templateTabs" aria-label="Blocos do modelo">
+2160               <button id="newTemplateTabButton" class="wa-tab wa-tab-create" type="button" title="Novo modelo" aria-label="Novo modelo">+</button>
+2161             </div>
+2162             <div class="wa-toolbar" aria-label="Ferramentas de edição textual">
+2163               <button type="button" data-wrap="*" title="Negrito">B</button>
+2164               <button type="button" data-wrap="_" title="Itálico"><em>I</em></button>
+2165               <button type="button" data-wrap="~" title="Tachado"><s>T</s></button>
+2166               <button type="button" data-wrap="\`\`\`" title="Monoespaçado" class="icon-tool">⟨⟩</button>
+2167               <div class="wa-toolbar-group">
+2168                 <button type="button" id="insertEmojiButton" title="Inserir emoji" aria-haspopup="menu" aria-expanded="false">☺</button>
+2169                 <div id="emojiMenu" class="emoji-menu" role="menu" aria-label="Emojis profissionais"></div>
+2170               </div>
+2171               <button type="button" id="insertAttachmentButton" title="Inserir anexo">📎</button>
+2172               <button type="button" id="insertPostingButton" title="Inserir nova postagem">↵ Nova postagem</button>
+2173               <button type="button" id="saveTemplateButton" title="Salvar como" aria-label="Salvar como">💾</button>
+2174             </div>
+2175             <div class="wa-editor-shell">
+2176               <div class="wa-input-pane">
+
+## E03 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2459–2463
+Linhas deste trecho alteradas contra o pai: nenhuma.
+2459     function getPersistableTemplateBlocks() {
+2460       const blocks = templateBlocks.map((block) => String(block || ""));
+2461       const nonEmpty = blocks.filter((block) => block.trim());
+2462       return nonEmpty.length ? nonEmpty : [blocks[0] || ""];
+2463     }
+
+## E04 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2465–2467
+Linhas deste trecho alteradas contra o pai: nenhuma.
+2465     function joinEditorBlocks() {
+2466       return getPersistableTemplateBlocks().join("\\n\\n^^^\\n\\n");
+2467     }
+
+## E05 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2509–2524
+Linhas deste trecho alteradas contra o pai: 2509–2524.
+2509     function syncEditorPreviewScroll(source) {
+2510       if (scrollSyncSource) return;
+2511
+2512       const from = source === "preview" ? templatePreview : templateEditorInput;
+2513       const to = source === "preview" ? templateEditorInput : templatePreview;
+2514       const ratio = getScrollRatio(from);
+2515
+2516       scrollSyncSource = source;
+2517       window.requestAnimationFrame(() => {
+2518         setScrollRatio(to, ratio);
+2519         syncHighlightScroll();
+2520         window.requestAnimationFrame(() => {
+2521           scrollSyncSource = "";
+2522         });
+2523       });
+2524     }
+
+## E06 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2537–2581
+Linhas deste trecho alteradas contra o pai: 2540–2540, 2542–2543, 2545–2554, 2562–2562, 2564–2571, 2573–2577, 2580–2580.
+2537     function renderTemplateTabs() {
+2538       templateTabs.innerHTML = "";
+2539       templateBlocks.forEach((block, index) => {
+2540         const tab = document.createElement("div");
+2541         tab.className = "wa-tab" + (index === activeTemplateBlock ? " active" : "");
+2542         tab.setAttribute("role", "tab");
+2543         tab.tabIndex = 0;
+2544         tab.title = block.trim() ? "Editar modelo " + (index + 1) : "Modelo vazio";
+2545         const label = document.createElement("span");
+2546         label.textContent = "Modelo " + (index + 1);
+2547         const remove = document.createElement("button");
+2548         remove.type = "button";
+2549         remove.className = "wa-tab-delete";
+2550         remove.textContent = "🗑";
+2551         remove.title = "Excluir modelo";
+2552         remove.setAttribute("aria-label", "Excluir modelo " + (index + 1));
+2553
+2554         const activate = () => {
+2555           if (index === activeTemplateBlock) return;
+2556           saveActiveTemplateBlock();
+2557           activeTemplateBlock = index;
+2558           templateEditorInput.value = templateBlocks[activeTemplateBlock] || "";
+2559           syncTemplateHidden();
+2560           renderTemplateTabs();
+2561           renderTemplateHighlight();
+2562           refreshTemplatePreviewNow();
+2563           window.requestAnimationFrame(() => templateEditorInput.focus());
+2564         };
+2565
+2566         tab.addEventListener("click", activate);
+2567         tab.addEventListener("keydown", (event) => {
+2568           if (event.key === "Enter" || event.key === " ") {
+2569             event.preventDefault();
+2570             activate();
+2571           }
+2572         });
+2573         remove.addEventListener("click", (event) => {
+2574           event.stopPropagation();
+2575           removeTemplateTab(index);
+2576         });
+2577         tab.append(label, remove);
+2578         templateTabs.append(tab);
+2579       });
+2580       templateTabs.append(newTemplateTabButton);
+2581     }
+
+## E07 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2628–2674
+Linhas deste trecho alteradas contra o pai: 2629–2630, 2635–2641, 2643–2665, 2669–2670, 2672–2674.
+2628     function wrapSelection(marker) {
+2629       const scrollTop = templateEditorInput.scrollTop;
+2630       const scrollLeft = templateEditorInput.scrollLeft;
+2631       const start = templateEditorInput.selectionStart;
+2632       const end = templateEditorInput.selectionEnd;
+2633       const value = templateEditorInput.value;
+2634       const selected = value.slice(start, end);
+2635       const firstPrintableOffset = selected.search(/\\S/u);
+2636
+2637       if (start === end) {
+2638         templateEditorInput.setRangeText(marker + marker, start, end, "end");
+2639         templateEditorInput.setSelectionRange(start + marker.length, start + marker.length);
+2640       } else if (firstPrintableOffset < 0) {
+2641         templateEditorInput.setSelectionRange(start, end);
+2642       } else {
+2643         const leading = selected.slice(0, firstPrintableOffset);
+2644         const lastPrintableOffset = selected.search(/\\s*$/u);
+2645         const trailing = selected.slice(lastPrintableOffset);
+2646         const core = selected.slice(firstPrintableOffset, lastPrintableOffset);
+2647         const coreStart = start + leading.length;
+2648         const coreEnd = coreStart + core.length;
+2649         const before = value.slice(Math.max(0, coreStart - marker.length), coreStart);
+2650         const after = value.slice(coreEnd, coreEnd + marker.length);
+2651         const coreIsWrapped =
+2652           core.startsWith(marker) && core.endsWith(marker) && core.length >= marker.length * 2;
+2653
+2654         if (coreIsWrapped) {
+2655           const replacement = leading + core.slice(marker.length, core.length - marker.length) + trailing;
+2656           templateEditorInput.setRangeText(replacement, start, end, "select");
+2657           templateEditorInput.setSelectionRange(start + leading.length, start + replacement.length - trailing.length);
+2658         } else if (before === marker && after === marker) {
+2659           templateEditorInput.setRangeText("", coreEnd, coreEnd + marker.length, "end");
+2660           templateEditorInput.setRangeText("", coreStart - marker.length, coreStart, "end");
+2661           templateEditorInput.setSelectionRange(coreStart - marker.length, coreEnd - marker.length);
+2662         } else {
+2663           templateEditorInput.setRangeText(marker, coreEnd, coreEnd, "end");
+2664           templateEditorInput.setRangeText(marker, coreStart, coreStart, "end");
+2665           templateEditorInput.setSelectionRange(coreStart + marker.length, coreEnd + marker.length);
+2666         }
+2667       }
+2668
+2669       templateEditorInput.scrollTop = scrollTop;
+2670       templateEditorInput.scrollLeft = scrollLeft;
+2671       handleTemplateInputChanged();
+2672       syncHighlightScroll();
+2673       templateEditorInput.focus();
+2674     }
+
+## E08 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2676–2701
+Linhas deste trecho alteradas contra o pai: 2676–2699.
+2676     function removeTemplateTab(index) {
+2677       const confirmed = window.confirm("Excluir este modelo? Esta ação remove a aba da edição atual.");
+2678       if (!confirmed) return;
+2679
+2680       saveActiveTemplateBlock();
+2681
+2682       if (templateBlocks.length <= 1) {
+2683         templateBlocks = [""];
+2684         activeTemplateBlock = 0;
+2685       } else {
+2686         const removedActive = index === activeTemplateBlock;
+2687         templateBlocks.splice(index, 1);
+2688         if (removedActive) {
+2689           activeTemplateBlock = Math.min(index, templateBlocks.length - 1);
+2690         } else if (index < activeTemplateBlock) {
+2691           activeTemplateBlock -= 1;
+2692         }
+2693       }
+2694
+2695       templateEditorInput.value = templateBlocks[activeTemplateBlock] || "";
+2696       syncTemplateHidden();
+2697       renderTemplateTabs();
+2698       renderTemplateHighlight();
+2699       refreshTemplatePreviewNow();
+2700       templateEditorInput.focus();
+2701     }
+
+## E09 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2817–2831
+Linhas deste trecho alteradas contra o pai: 2817–2831.
+2817     function renderEmojiMenu() {
+2818       emojiMenu.innerHTML = "";
+2819       emojiOptions.forEach(([emoji, label]) => {
+2820         const option = document.createElement("button");
+2821         option.type = "button";
+2822         option.setAttribute("role", "menuitem");
+2823         option.title = label;
+2824         option.textContent = emoji;
+2825         option.addEventListener("click", () => {
+2826           insertTextAtCursor(emoji);
+2827           closeEmojiMenu();
+2828         });
+2829         emojiMenu.append(option);
+2830       });
+2831     }
+
+## E10 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:2881–2906
+Linhas deste trecho alteradas contra o pai: 2885–2885, 2887–2887, 2889–2889, 2894–2896, 2898–2898, 2900–2900.
+2881     async function updateTemplatePreview() {
+2882       if (isComposingTemplate) return;
+2883
+2884       const token = ++templatePreviewToken;
+2885       saveActiveTemplateBlock();
+2886       syncTemplateHidden();
+2887       const activeText = String(templateBlocks[activeTemplateBlock] || "");
+2888
+2889       if (!activeText.trim()) {
+2890         renderTemplatePreview({ errors: [], ok: true, variants: [] });
+2891         return;
+2892       }
+2893
+2894       if (!templatePreview.children.length) {
+2895         renderTemplatePreviewLoading();
+2896       }
+2897       const result = await postJson("/api/template/preview", {
+2898         editorBlocks: [activeText],
+2899         templateBaseDir: templateBaseDirInput.value,
+2900         templateText: activeText,
+2901       });
+2902
+2903       if (token !== templatePreviewToken) return;
+2904
+2905       renderTemplatePreview(result);
+2906     }
+
+## E11 7fa99a24300bef7d7ce12857b23580d2a9da95b3:src/gui.js:3307–3316
+Linhas deste trecho alteradas contra o pai: 3307–3308.
+3307       syncEditorPreviewScroll("preview");
+3308     });
+3309     templateEditorInput.addEventListener("compositionstart", () => {
+3310       isComposingTemplate = true;
+3311     });
+3312     templateEditorInput.addEventListener("compositionend", () => {
+3313       isComposingTemplate = false;
+3314       handleTemplateInputChanged();
+3315     });
+3316
+
+## E12 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:66–72
+Linhas deste trecho alteradas contra o pai: 66–68.
+  66 const GUI_CLIENT_RECONNECT_GRACE_MS = readIntegerEnv("GUI_CLIENT_RECONNECT_GRACE_MS", 10000);
+  67 const GUI_SHUTDOWN_GRACE_MS = readIntegerEnv("GUI_SHUTDOWN_GRACE_MS", 5000);
+  68 const LOCAL_TEMPLATE_SAVE_LIMIT = readIntegerEnv("LOCAL_TEMPLATE_SAVE_LIMIT", 10);
+  69 const DOCS_USAGE_GITHUB_URL = "https://github.com/JeanCarloEM/WhatSend/blob/main/docs/usage.md";
+  70 const HELP_VIDEO_URLS = Object.freeze({
+  71   clients: "https://tools.jcem.pro/to/csv-rapido",
+  72   expression: "https://tools.jcem.pro/to/operadores",
+
+## E13 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3102–3108
+Linhas deste trecho alteradas contra o pai: nenhuma.
+3102         <section class="full-card template-card">
+3103           <h2>Modelo de mensagem</h2>
+3104           <input id="templateFile" class="visually-hidden-field" type="file" accept=".md,text/markdown,text/plain" tabindex="-1" aria-hidden="true">
+3105           <input id="embeddedAttachmentInput" class="visually-hidden-field" type="file" accept="${getEmbeddedAttachmentAccept()}" tabindex="-1" aria-hidden="true">
+3106           <div id="templateMediaStatus" class="field-message"></div>
+3107           <div id="templateBaseDirBox" class="template-base-dir">
+3108             <label for="templateBaseDir">Pasta de referência dos anexos</label>
+
+## E14 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3135–3141
+Linhas deste trecho alteradas contra o pai: nenhuma.
+3135               <span class="toolbar-separator" aria-hidden="true"></span>
+3136               <button type="button" id="saveTemplateButton" data-hint="${escapeHtml(GUI_HINTS.save)}" aria-label="Salvar">${renderGuiIcon("f56d")}</button>
+3137               <button type="button" id="openTemplateButton" data-hint="${escapeHtml(GUI_HINTS.open)}" aria-label="Abrir">${renderGuiIcon("f574")}</button>
+3138               <span class="toolbar-separator" aria-hidden="true"></span>
+3139               <button type="button" data-wrap="*" data-hint="${escapeHtml(GUI_HINTS.bold)}" aria-label="Negrito">${renderGuiIcon("bold")}</button>
+3140               <button type="button" data-wrap="_" data-hint="${escapeHtml(GUI_HINTS.italic)}" aria-label="Itálico">${renderGuiIcon("italic")}</button>
+3141               <button type="button" data-wrap="~" data-hint="${escapeHtml(GUI_HINTS.strikethrough)}" aria-label="Tachado">${renderGuiIcon("strikethrough")}</button>
+
+## E15 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3580–3586
+Linhas deste trecho alteradas contra o pai: 3580–3586.
+3580     }
+3581
+3582     const LOCAL_SAVE_MAX_NAMED_ITEMS = ${LOCAL_TEMPLATE_SAVE_LIMIT};
+3583     const APP_VERSION = ${JSON.stringify(require("../package.json").version)};
+3584
+3585     const localTemplateStore = {
+3586       keyFor(name) {
+
+## E16 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3593–3599
+Linhas deste trecho alteradas contra o pai: 3593–3599.
+3593         const normalized = this.normalizeName(name);
+3594         if (!normalized) throw new Error("Informe um nome para o salvamento.");
+3595         if (normalized === LOCAL_SAVE_AUTOSAVE_NAME) throw new Error("O nome .autosave é reservado para recuperação automática.");
+3596         return normalized;
+3597       },
+3598       readIndex() {
+3599         try {
+
+## E17 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3605–3611
+Linhas deste trecho alteradas contra o pai: 3605–3611.
+3605       },
+3606       writeIndex(names) {
+3607         const unique = Array.from(new Set(names.map((name) => this.normalizeName(name)).filter((name) => name && name !== LOCAL_SAVE_AUTOSAVE_NAME)));
+3608         unique.sort((left, right) => left.localeCompare(right, "pt-BR"));
+3609         window.localStorage.setItem(LOCAL_SAVE_INDEX_KEY, JSON.stringify(unique));
+3610       },
+3611       read(name) {
+
+## E18 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3618–3624
+Linhas deste trecho alteradas contra o pai: 3618–3624.
+3618         if (normalized !== LOCAL_SAVE_AUTOSAVE_NAME) {
+3619           const existing = this.readIndex();
+3620           if (!existing.includes(normalized) && existing.length >= LOCAL_SAVE_MAX_NAMED_ITEMS) {
+3621             throw new Error("Limite de " + LOCAL_SAVE_MAX_NAMED_ITEMS + " salvamentos locais atingido. Exclua ou sobrescreva um salvamento existente.");
+3622           }
+3623         }
+3624         const payload = this.validateRecord({ ...record, name: normalized });
+
+## E19 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3654–3665
+Linhas deste trecho alteradas contra o pai: 3654–3665.
+3654         try {
+3655           const legacy = window.localStorage.getItem(LEGACY_LOCAL_TEMPLATE_STORAGE_KEY);
+3656           if (legacy && !this.read(LOCAL_SAVE_AUTOSAVE_NAME)) {
+3657             this.save(LOCAL_SAVE_AUTOSAVE_NAME, buildLocalSaveRecord(LOCAL_SAVE_AUTOSAVE_NAME, { origin: "autosave", text: legacy }));
+3658           }
+3659         } catch (_) {}
+3660       },
+3661       validateRecord(record) {
+3662         if (!record || typeof record !== "object" || record.schema !== 1) throw new Error("Schema de salvamento incompatível.");
+3663         if (!String(record.name || "").trim()) throw new Error("Salvamento sem nome.");
+3664         if (!Array.isArray(record.tabs) || !record.tabs.length) throw new Error("Salvamento sem guias válidas.");
+3665         return {
+
+## E20 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3686–3707
+Linhas deste trecho alteradas contra o pai: 3686–3707.
+3686     function buildLocalSaveRecord(name, options = {}) {
+3687       syncTemplateHidden();
+3688       const text = Object.prototype.hasOwnProperty.call(options, "text") ? String(options.text || "") : templateTextHidden.value;
+3689       const documentParts = splitEmbeddedFooter(text);
+3690       const blocks = splitEditorBlocks(documentParts.content);
+3691       const now = new Date().toISOString();
+3692       const record = {
+3693         activeTab: Math.min(activeTemplateBlock, Math.max(0, blocks.length - 1)),
+3694         appVersion: APP_VERSION,
+3695         context: { baseDir: templateBaseDirInput.value.trim(), embeddedFooter: documentParts.footer },
+3696         createdAt: activeDocument.createdAt || now,
+3697         id: activeDocument.id || createStableId(),
+3698         lastModifiedAt: now,
+3699         metadata: { linkedContext: activeDocument.linkedContext || "", linkedModel: activeDocument.linkedModel || "" },
+3700         name,
+3701         origin: { name: activeDocument.sourceName || "", type: options.origin || activeDocument.origin || "local" },
+3702         schema: 1,
+3703         tabs: blocks.map((block, index) => ({ content: block, id: "tab-" + (index + 1), title: "M" + (index + 1) })),
+3704       };
+3705       record.integrity = String(record.tabs.length) + ":" + String(text.length);
+3706       return record;
+3707     }
+
+## E21 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3899–3905
+Linhas deste trecho alteradas contra o pai: 3901–3903.
+3899     function hasUnsavedTemplateChanges() {
+3900       syncTemplateHidden();
+3901       const currentSnapshot = stableStringify(buildLocalSaveRecord(activeDocument.activeName || LOCAL_SAVE_AUTOSAVE_NAME));
+3902       templateDirty = currentSnapshot !== lastSavedSnapshot;
+3903       updateTemplateIdentity();
+3904       return templateDirty && Boolean(templateTextHidden.value.trim() || embeddedFooter.trim());
+3905     }
+
+## E22 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3940–3946
+Linhas deste trecho alteradas contra o pai: 3940–3946.
+3940     function markTemplateSaved() {
+3941       syncTemplateHidden();
+3942       lastSavedSnapshot = stableStringify(buildLocalSaveRecord(activeDocument.activeName || LOCAL_SAVE_AUTOSAVE_NAME));
+3943       activeDocument.updatedAt = new Date().toISOString();
+3944       templateDirty = false;
+3945       autosaveRetryCount = 0;
+3946       updateTemplateIdentity();
+
+## E23 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:3978–3994
+Linhas deste trecho alteradas contra o pai: 3978–3994.
+3978     async function autosaveTemplate() {
+3979       if (autosaveInFlight || !hasUnsavedTemplateChanges()) return;
+3980       autosaveInFlight = true;
+3981       updateTemplateIdentity();
+3982       try {
+3983         const name = activeDocument.activeName || LOCAL_SAVE_AUTOSAVE_NAME;
+3984         const record = localTemplateStore.save(name, buildLocalSaveRecord(name, { origin: activeDocument.activeName ? "local" : "autosave" }));
+3985         if (name !== LOCAL_SAVE_AUTOSAVE_NAME) {
+3986           try { localTemplateStore.remove(LOCAL_SAVE_AUTOSAVE_NAME); } catch (_) {}
+3987         }
+3988         activeDocument.updatedAt = record.lastModifiedAt;
+3989         markTemplateSaved();
+3990       } finally {
+3991         autosaveInFlight = false;
+3992         updateTemplateIdentity();
+3993       }
+3994     }
+
+## E24 af6a7bd47dd755e8099a71c5eb449eef17edf935:src/gui.js:4366–4391
+Linhas deste trecho alteradas contra o pai: 4369–4387, 4389–4389.
+4366     function saveTemplateLocally() {
+4367       syncTemplateHidden();
+4368       try {
+4369         let name = activeDocument.activeName;
+4370         if (!name) {
+4371           name = localTemplateStore.validateName(window.prompt("Nome do salvamento:", activeDocument.sourceName || ""));
+4372         }
+4373         const existing = localTemplateStore.readIndex();
+4374         if (existing.includes(name) || activeDocument.activeName === name) {
+4375           const confirmed = window.confirm("Atualizar o salvamento local \"" + name + "\"?");
+4376           if (!confirmed) return;
+4377         }
+4378         const record = localTemplateStore.save(name, buildLocalSaveRecord(name, { origin: "local" }));
+4379         activeDocument.activeName = name;
+4380         activeDocument.displayName = name;
+4381         activeDocument.origin = "local";
+4382         activeDocument.sourceName = name;
+4383         activeDocument.updatedAt = record.lastModifiedAt;
+4384         try { localTemplateStore.remove(LOCAL_SAVE_AUTOSAVE_NAME); } catch (_) {}
+4385         markTemplateSaved();
+4386         showMessage("Conjunto salvo neste navegador como " + name + ".", "ok");
+4387         notifyLocalSaveLimitIfNeeded();
+4388       } catch (err) {
+4389         showMessage("Não foi possível salvar no navegador: " + err.message, "error");
+4390       }
+4391     }
+
+## E25 2281e96dddf01a65848dad68ea4f3c774a9daf58:test/rcf.test.js:1537–1549
+Linhas deste trecho alteradas contra o pai: 1537–1537, 1542–1546, 1549–1549.
+1537   assert.match(html, /title="Monoespaçado"/);
+1538   assert.match(html, /id="emojiMenu"/);
+1539   assert.match(html, /renderEmojiMenu/);
+1540   assert.match(html, /appendFormattedPreviewText/);
+1541   assert.match(html, /id="insertPostingButton"/);
+1542   assert.match(html, /Nova postagem/);
+1543   assert.match(html, /id="saveTemplateButton"/);
+1544   assert.match(html, /wa-tab-delete/);
+1545   assert.match(html, /syncEditorPreviewScroll/);
+1546   assert.match(html, /editorBlocks: \[activeText\]/);
+1547   assert.match(html, /setEditorContent/);
+1548   assert.match(html, /\/api\/template\/preview/);
+1549   assert.doesNotMatch(html, /id="deleteTemplateTabButton"/);
