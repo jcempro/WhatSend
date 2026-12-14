@@ -65,3 +65,30 @@ A consulta local `npm ls --all --json --long` terminou com código 0. O cruzamen
 | terser | Desenvolvimento e build | terser 5.49.0 |
 
 O cache interno `.runtime/npm-cache-ft017` contém os 171 tarballs distintos requeridos para instalar o lockfile de produção no Windows. A instalação limpa offline do distribuidor confirmou os bytes necessários à versão atual. A listagem dos quatro caches internos não localizou o tarball corrigido de csv-parse 7.0.2. Consultar avisos atualizados e corrigir o lockfile permanecem pendentes.
+
+## Auditoria autorizada e resultado de aa4e1f7
+
+Em 14/12/2026 o desenvolvedor autorizou o envio do inventário e o download das correções em `registry.npmjs.org`. A auditoria online do lockfile de `ab756bb` contou 24 nomes de pacotes, com 9 ocorrências moderadas e 15 altas. Os arquivos JSON da coleta original, do candidato aceito e do ZIP estão em `.runtime/req-20261213-001/issue2-deps/{before.json,audit-final.json,audit-zip.json}`. O npm informou sete nomes na árvore final, todos de severidade alta. A auditoria independente de produção do ZIP identificou exatamente os mesmos nomes e severidades.
+
+| Cadeia e exposição no produto | Correção e resultado |
+| --- | --- |
+| csv-parse lê os registros de entrada. Terser processa JavaScript no build. | csv-parse 7.0.3 e terser 5.51.4 saíram do relatório. |
+| proxy-agent e a infraestrutura de proxy do navegador resolvem destinos e configurações de transporte. | As cadeias usam basic-ftp 6.2.6, ip-address 10.7.7 e get-uri 6.0.5/8.0.2. Saíram do relatório basic-ftp, ip-address, get-uri, pac-proxy-agent e proxy-agent. |
+| Os pacotes opcionais de arquivos chegam por whatsapp-web.js. A aplicação usa LocalAuth. | As resoluções de readdir-glob 4.0.0, glob 15.0.3, minimatch 11.0.13, brace-expansion 5.1.4 e unzipper 0.12.5 eliminaram esses cinco nomes e os avisos herdados em archiver, archiver-utils e zip-stream. A operação de glob em um arquivo conhecido gerou um ZIP. |
+| Ferramentas do navegador e conexão usam js-yaml e ws. | As versões 4.3.3 e 8.23.2, respectivamente, saíram do relatório. |
+
+### Sete ocorrências altas residuais
+
+| Origem direta do aviso | Propagação, exposição e mitigação avaliada |
+| --- | --- |
+| extract-zip 2.0.1, dois avisos envolvendo extração, ambos afetando até 2.0.1. O registro ainda indica essa versão como a última. | Alcança @puppeteer/browsers 2.13.0 pelo provisionamento do navegador. A instalação comum tem `skipDownload` e o produto aceita um executável local. O provisionamento explícito continua exposto à dependência. |
+| zod 3.25.76, esgotamento de memória na validação de coleções, faixa anterior a 4.6.6. | chromium-bidi 14 requer zod 3.x no protocolo de automação. A entrada CSV usa csv-parse. Substituir diretamente zod por 4.x ultrapassa o contrato da biblioteca consumidora. |
+| Avisos herdados | extract-zip, @puppeteer/browsers, zod e chromium-bidi, junto com puppeteer, puppeteer-core e whatsapp-web.js, formam os sete nomes restantes. O cliente está em 1.34.8 e declara Puppeteer 24.38.0. |
+
+Em diretório isolado, os overrides experimentais para Puppeteer 25.19.0 e 26.1.0 zeraram a auditoria. Ambas as versões retiram o método `Browser.isConnected()` usado pelo cliente e tornam assíncrona a descoberta de executável que o produto usa de forma síncrona. Na 25.19.0, um teste com o Chrome real e aba vazia chamou `Client.destroy()` e verificou que o navegador continuava conectado. Fechá-lo explicitamente ao fim do teste preservou o ambiente. A versão 26.1.0 abriu uma página local, mas também retirou o método exigido. A árvore entregue preserva o motor 24.38.0. Reavaliar as duas cadeias quando houver correção compatível ou uma integração que comprove abertura, encerramento, logout e persistência das sessões.
+
+### Suíte e distribuição
+
+A suíte com a árvore instalada passou em 191/191, sem saltos. A regressão adicional inicializou o cliente com LocalAuth e Chrome, verificou a aba vazia antes da autenticação e confirmou que o encerramento desconectou o navegador. A verificação do consumidor aprovou a governança. As verificações de atribuições e ícones aprovaram 175 registros e 42 ícones. O lockfile do checkout tem SHA-256 `1b3cb4c10e2a0c795f02c9312354dc19ff43dd94eb7e2b2af87e5081966f8137`.
+
+O ZIP de `aa4e1f7` está em `.runtime/req-20261213-001/produto-aa4e1f7/dist/WhatSend-v0.4.0-beta.zip`, SHA-256 `d98c0bad6c3322a75837dd7ede3c2960381f360f87a46e6fbaf51707d2949f20`. Os 75 arquivos extraídos conferiram com a saída do build. O validador oficial instalou 175 pacotes offline a partir do lockfile de distribuição e a CLI pré-validou um cliente sintético. O lockfile extraído tem SHA-256 `584042885b3cc68cb534764e0d180fb33d99274d435a5d7ba8be2ebc9d541b7d`.

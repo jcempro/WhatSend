@@ -64,7 +64,7 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Na issue #2, aguardar autorização específica para consultar o registro npm com o inventário e obter as versões corrigidas. Validar a árvore resultante com a suíte e o distribuidor. Nas issues #1/#3, obter evidência de download, reprodução e apresentação no remetente e no destinatário. Submeter o TODO visual e os demais critérios ao aceite humano com o ZIP validado de 7e49afa.
+proximo_ponto_executavel=Issue #2 em aceite parcial. A auditoria autorizada caiu de 24 para sete ocorrências altas, confirmadas no ZIP de aa4e1f7. Reavaliar as cadeias extract-zip e zod quando o motor compatível oferecer correção ou quando uma integração preservar o ciclo da sessão. Acompanhar o retorno do localWorker 36eddb13-8e71-4e26-b441-85fad0475c15. Nas issues #1/#3, obter evidência de mídia em ambos os aparelhos e submeter o TODO visual e demais critérios ao aceite humano.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
 
