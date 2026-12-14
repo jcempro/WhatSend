@@ -3,6 +3,6 @@ origem=.ia.rules/state/requests/FT-033/request.md;vinculo=FT-031,FT-032
 autorizacao=humana; governança atualizada para v0.1.20 e confirmada por update:agents -- --check.
 objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
 etapas=1. Inventariar por regra; 2. Confrontar histórico do produto, implementação e testes por lote; 3. Sincronizar assinaturas com evidência; 4. Validar o mapa global e retomar a FT-032.
-resultado=RN001 com sete vínculos materiais e RN002 com quatro. Seis expressões de filtro e a substituição de coluna extra confirmadas na versão atual. Restam 231 sentenças históricas.
+resultado=19 das 242 lacunas históricas recuperadas. O terceiro lote vinculou as linhas 58, 60, 64, 68, 70, 72, 74 e 84; nove testes focais passaram. Restam 223 sentenças históricas.
 contexto=.ia.rules/state/contexts/FT-033/master.md
-proximo_ponto_executavel=Validar os diffs das linhas 58 e 60 da RN002. O job de filtros terminou sem produzir arquivo; o supervisor verificou e registrou as três linhas na retomada.
+proximo_ponto_executavel=Revisar as evidências da preservação de Markdown e dos anexos nas linhas 92, 96, 98, 100 e 102; o verificador global aponta a linha 92. Prosseguir por lotes até a aprovação global antes da FT-032.

@@ -55,23 +55,23 @@ Quando a GUI fornecer conteúdo via editor textual ou arquivo `.md`, esse conte�
 
 O conteúdo textual deve ser preservado conforme definido no arquivo, após substituição de variáveis e interpretação dos anexos Markdown. [b523452]
 
-Quebras de linha de Windows (`CRLF`), Linux/macOS (`LF`), `CR` isolado e separadores Unicode devem ser normalizados para `LF` antes do envio, por ser o formato mais estável para WhatsApp Web. Recuos, espaços e tabulações intencionais do texto devem ser preservados.
+Quebras de linha de Windows (`CRLF`), Linux/macOS (`LF`), `CR` isolado e separadores Unicode devem ser normalizados para `LF` antes do envio, por ser o formato mais estável para WhatsApp Web. Recuos, espaços e tabulações intencionais do texto devem ser preservados. [2dd88d0]
 
-Entidades HTML numéricas e nomeadas comuns, como `&#x20;`, `&#32;`, `&nbsp;`, `&amp;`, `&lt;` e `&ccedil;`, devem ser convertidas para caracteres Unicode reais antes do envio e antes da interpretação de anexos. O WhatsApp não deve receber essas entidades cruas.
+Entidades HTML numéricas e nomeadas comuns, como `&#x20;`, `&#32;`, `&nbsp;`, `&amp;`, `&lt;` e `&ccedil;`, devem ser convertidas para caracteres Unicode reais antes do envio e antes da interpretação de anexos. O WhatsApp não deve receber essas entidades cruas. [4196c3e]
 
 ### RN003 - Variáveis do Template
 
-Variáveis devem usar o padrão `${nome}`, `${telefone}`, `${conta}` ou qualquer outra coluna existente no CSV.
+Variáveis devem usar o padrão `${nome}`, `${telefone}`, `${conta}` ou qualquer outra coluna existente no CSV. [52c0700]
 
 `${remetente}` é identificador reservado e DEVE obedecer exclusivamente à RN051; coluna CSV homônima NÃO DEVE definir nem sobrescrever seu valor. [4035c86]
 
-O nome da variável dentro de `${}` deve ser insensível a maiúsculas e minúsculas.
+O nome da variável dentro de `${}` deve ser insensível a maiúsculas e minúsculas. [e2a5261]
 
-Dentro de `${...}`, também devem ser aceitas expressões matemáticas simples com colunas do CSV, por exemplo `${(valor+taxa)*2}`.
+Dentro de `${...}`, também devem ser aceitas expressões matemáticas simples com colunas do CSV, por exemplo `${(valor+taxa)*2}`. [030c02c]
 
-O marcador `$diatarde$` deve ser substituído no momento do envio por `bom dia` ou `boa tarde`. A partir das 12h, usar `boa tarde`; antes disso, `bom dia`. Se o marcador estiver no início da frase ou logo após ponto seguido de espaços, a primeira letra deve ser maiúscula.
+O marcador `$diatarde$` deve ser substituído no momento do envio por `bom dia` ou `boa tarde`. A partir das 12h, usar `boa tarde`; antes disso, `bom dia`. Se o marcador estiver no início da frase ou logo após ponto seguido de espaços, a primeira letra deve ser maiúscula. [e2a5261]
 
-Antes do envio efetivo, o sistema deve verificar potenciais erros de sintaxe no modelo, incluindo `${...}` aberto sem fechamento, expressão inválida dentro de `${...}`, `{...}` sem `$` e chave `}` solta. Quando houver aviso, a GUI deve exibir confirmação explícita e a CLI deve perguntar `sim` ou `não`, sem diferenciar maiúsculas/minúsculas ou acentuação. O padrão deve ser abortar.
+Antes do envio efetivo, o sistema deve verificar potenciais erros de sintaxe no modelo, incluindo `${...}` aberto sem fechamento, expressão inválida dentro de `${...}`, `{...}` sem `$` e chave `}` solta. Quando houver aviso, a GUI deve exibir confirmação explícita e a CLI deve perguntar `sim` ou `não`, sem diferenciar maiúsculas/minúsculas ou acentuação. O padrão deve ser abortar. [2dd88d0]
 
 Caso a coluna não exista:
 
@@ -81,7 +81,7 @@ Caso a coluna não exista:
 
 ### RN004 - Formatação do Nome
 
-Ao aplicar `${nome}`, o valor deve ser formatado para mensagem:
+Ao aplicar `${nome}`, o valor deve ser formatado para mensagem: [c170e37]
 
 - Capitalizar as palavras.
 - Manter no máximo duas palavras.

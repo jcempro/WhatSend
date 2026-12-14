@@ -1,0 +1,383 @@
+# FT-033 — fontes históricas de texto e anexos
+
+92 O template pode conter recursos textuais do Markdown aceitos pelo WhatsApp, como listas, blockquote, itálico, destaque e emojis. O sistema não deve sanitizar ou reescrever esse conteúdo textual além das variáveis previstas e da conversão de entidades HTML para caracteres reais.
+96 A notação `![](CAMINHO_OU_URL)` deve ser interpretada como anexo.
+98 O caminho pode ser relativo ao diretório do template em uso, absoluto ou URL `http/https`.
+100 Para caminhos relativos, com ou sem `./` ou `.\`, o diretório do template em uso deve ser a referência primária. Se o arquivo não existir nessa referência, o sistema deve tentar a raiz do projeto antes de falhar. Caminhos absolutos devem ser preservados como referência direta.
+102 Arquivos locais inexistentes devem falhar na pré-validação. URLs devem ser baixadas para uma pasta temporária e reutilizadas quando a mesma URL aparecer novamente.
+
+314ef820651389089883962adfaee807fb523452 (pai ead5db39955c86146434321ed8ead3e90c170e37) — main.js
+Hunks da diferença contra o pai:
+@@ -238,0 +239,4 @@ const fs = require("fs");
+@@ -246 +250 @@ const { parse } = require("csv-parse/sync");
+@@ -259,0 +264 @@ const PATHS = Object.freeze({
+@@ -400,0 +406,229 @@ function applyTemplate(template, data, options = {}) {
+@@ -689,0 +924,2 @@ function validateRuntimeFiles(paths = PATHS, options = {}) {
+@@ -794 +1030 @@ async function processCampaign(client, paths = PATHS) {
+@@ -889,0 +1126,4 @@ module.exports = {
+
+ 406 function parseTemplateParts(renderedTemplate) {
+ 407   const parts = [];
+ 408   const mediaPattern = /!\[[^\]]*]\(([^)]+)\)/g;
+ 409   let lastIndex = 0;
+ 410   let match;
+ 411
+ 412   while ((match = mediaPattern.exec(renderedTemplate)) !== null) {
+ 413     const text = renderedTemplate.slice(lastIndex, match.index);
+ 414
+ 415     if (text.trim()) {
+ 416       parts.push({ type: "text", value: text });
+ 417     }
+ 418
+ 419     parts.push({
+ 420       type: "media",
+ 421       source: normalizeMediaSource(match[1]),
+ 422       raw: match[0],
+ 423     });
+ 424
+ 425     lastIndex = mediaPattern.lastIndex;
+ 426   }
+ 427
+ 428   const tail = renderedTemplate.slice(lastIndex);
+ 429
+ 430   if (tail.trim()) {
+ 431     parts.push({ type: "text", value: tail });
+ 432   }
+ 433
+ 434   return parts;
+ 435 }
+
+ 445 function isUrl(value) {
+ 446   return /^https?:\/\//i.test(value);
+ 447 }
+
+ 478 function findCachedDownload(cacheDir, url) {
+ 479   if (!fs.existsSync(cacheDir)) {
+ 480     return undefined;
+ 481   }
+ 482
+ 483   const hash = hashValue(url);
+ 484   const entry = fs
+ 485     .readdirSync(cacheDir, { withFileTypes: true })
+ 486     .find((dirent) => dirent.isFile() && dirent.name.startsWith(hash));
+ 487
+ 488   return entry ? path.join(cacheDir, entry.name) : undefined;
+ 489 }
+
+ 491 function resolveLocalMediaPath(source, templatePath) {
+ 492   const filePath = path.isAbsolute(source)
+ 493     ? source
+ 494     : path.resolve(path.dirname(templatePath), source);
+ 495
+ 496   if (!fs.existsSync(filePath)) {
+ 497     throw new Error(`Anexo não encontrado: ${source}`);
+ 498   }
+ 499
+ 500   if (!fs.statSync(filePath).isFile()) {
+ 501     throw new Error(`Anexo não é um arquivo: ${source}`);
+ 502   }
+ 503
+ 504   return filePath;
+ 505 }
+
+ 507 async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()) {
+ 508   if (!source) {
+ 509     throw new Error("Anexo sem caminho definido.");
+ 510   }
+ 511
+ 512   if (!isUrl(source)) {
+ 513     return resolveLocalMediaPath(source, paths.template);
+ 514   }
+ 515
+ 516   if (downloadCache.has(source)) {
+ 517     return downloadCache.get(source);
+ 518   }
+ 519
+ 520   const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir);
+ 521   downloadCache.set(source, downloadedPath);
+ 522   return downloadedPath;
+ 523 }
+
+ 525 async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
+ 526   fs.mkdirSync(cacheDir, { recursive: true });
+ 527
+ 528   const cachedPath = findCachedDownload(cacheDir, url);
+ 529
+ 530   if (cachedPath) {
+ 531     return cachedPath;
+ 532   }
+ 533
+ 534   const extFromUrl = extensionFromUrl(url);
+ 535   const pendingPath = path.join(cacheDir, `${hashValue(url)}${extFromUrl}`);
+ 536
+ 537   if (fs.existsSync(pendingPath)) {
+ 538     return pendingPath;
+ 539   }
+ 540
+ 541   const response = await fetchUrlBuffer(url);
+ 542   const ext = extFromUrl || extensionFromContentType(response.contentType);
+ 543   const filePath = path.join(cacheDir, `${hashValue(url)}${ext}`);
+ 544
+ 545   if (!fs.existsSync(filePath)) {
+ 546     fs.writeFileSync(filePath, response.body);
+ 547   }
+ 548
+ 549   return filePath;
+ 550 }
+
+ 599 function validateTemplateMediaReferences(template, paths = PATHS) {
+ 600   const issues = [];
+ 601
+ 602   for (const part of parseTemplateParts(template)) {
+ 603     if (part.type !== "media" || isUrl(part.source)) {
+ 604       continue;
+ 605     }
+ 606
+ 607     try {
+ 608       resolveLocalMediaPath(part.source, paths.template);
+ 609     } catch (err) {
+ 610       issues.push(err.message);
+ 611     }
+ 612   }
+ 613
+ 614   return issues;
+ 615 }
+
+ 617 async function sendRenderedTemplate(client, chatId, renderedTemplate, paths = PATHS) {
+ 618   const parts = parseTemplateParts(renderedTemplate);
+ 619   const downloadCache = new Map();
+ 620
+ 621   for (const part of parts) {
+ 622     if (part.type === "text") {
+ 623       await client.sendMessage(chatId, part.value);
+ 624       continue;
+ 625     }
+ 626
+ 627     const filePath = await resolveMediaPath(part.source, paths, downloadCache);
+ 628     const media = MessageMedia.fromFilePath(filePath);
+ 629     await client.sendMessage(chatId, media, {
+ 630       sendMediaAsDocument: shouldSendAsDocument(media),
+ 631     });
+ 632   }
+ 633 }
+
+8edc1c60fb82a90c1834b203f0759b462fa95e2c (pai 844ba6ba98143a82509f15e0ed326b52b4196c3e) — src/media.js
+Hunks da diferença contra o pai:
+@@ -7 +7 @@ const { MessageMedia } = require("whatsapp-web.js");
+@@ -68,4 +68,2 @@ function findCachedDownload(cacheDir, url) {
+@@ -73,2 +71,10 @@ function resolveLocalMediaPath(source, templatePath, baseDir) {
+@@ -77,2 +83,10 @@ function resolveLocalMediaPath(source, templatePath, baseDir) {
+@@ -81 +95,32 @@ function resolveLocalMediaPath(source, templatePath, baseDir) {
+@@ -90 +135,6 @@ async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()
+@@ -303 +353,6 @@ function validateTemplateMediaReferences(template, paths = PATHS) {
+@@ -360,0 +416 @@ module.exports = {
+@@ -362,0 +419 @@ module.exports = {
+@@ -365,0 +423 @@ module.exports = {
+
+  68 function resolveLocalMediaPath(source, templatePath, baseDir, fallbackDirs = [ROOT_DIR]) {
+  69   const candidates = buildLocalMediaCandidates(source, templatePath, baseDir, fallbackDirs);
+  70
+  71   for (const filePath of candidates) {
+  72     if (!fs.existsSync(filePath)) {
+  73       continue;
+  74     }
+  75
+  76     if (!fs.statSync(filePath).isFile()) {
+  77       throw new Error(`Anexo não é um arquivo: ${source}`);
+  78     }
+  79
+  80     return filePath;
+  81   }
+  82
+  83   throw new Error(
+  84     `Anexo não encontrado: ${source}. Locais verificados: ${candidates.join("; ")}`,
+  85   );
+  86 }
+
+  88 function buildLocalMediaCandidates(source, templatePath, baseDir, fallbackDirs = [ROOT_DIR]) {
+  89   const rawSource = String(source || "").trim();
+  90
+  91   if (path.isAbsolute(rawSource)) {
+  92     return [path.normalize(rawSource)];
+  93   }
+  94
+  95   const dirs = [
+  96     baseDir,
+  97     templatePath ? path.dirname(templatePath) : "",
+  98     ...fallbackDirs,
+  99   ];
+ 100   const uniqueDirs = [];
+ 101   const seen = new Set();
+ 102
+ 103   for (const dir of dirs) {
+ 104     if (!dir) {
+ 105       continue;
+ 106     }
+ 107
+ 108     const normalized = path.resolve(dir);
+ 109     const key = process.platform === "win32"
+ 110       ? normalized.toLocaleLowerCase("pt-BR")
+ 111       : normalized;
+ 112
+ 113     if (!seen.has(key)) {
+ 114       seen.add(key);
+ 115       uniqueDirs.push(normalized);
+ 116     }
+ 117   }
+ 118
+ 119   return uniqueDirs.map((dir) => path.resolve(dir, rawSource));
+ 120 }
+
+ 122 function getMediaFallbackDirs(paths = PATHS) {
+ 123   return [
+ 124     paths.root,
+ 125     ROOT_DIR,
+ 126   ].filter(Boolean);
+ 127 }
+
+ 129 async function resolveMediaPath(source, paths = PATHS, downloadCache = new Map()) {
+ 130   if (!source) {
+ 131     throw new Error("Anexo sem caminho definido.");
+ 132   }
+ 133
+ 134   if (!isUrl(source)) {
+ 135     return resolveLocalMediaPath(
+ 136       source,
+ 137       paths.template,
+ 138       paths.templateBaseDir,
+ 139       getMediaFallbackDirs(paths),
+ 140     );
+ 141   }
+ 142
+ 143   if (downloadCache.has(source)) {
+ 144     return downloadCache.get(source);
+ 145   }
+ 146
+ 147   const downloadedPath = await downloadMediaUrl(source, paths.mediaCacheDir);
+ 148   downloadCache.set(source, downloadedPath);
+ 149   return downloadedPath;
+ 150 }
+
+ 344 function validateTemplateMediaReferences(template, paths = PATHS) {
+ 345   const issues = [];
+ 346
+ 347   for (const part of parseTemplateParts(template)) {
+ 348     if (part.type !== "media" || isUrl(part.source)) {
+ 349       continue;
+ 350     }
+ 351
+ 352     try {
+ 353       resolveLocalMediaPath(
+ 354         part.source,
+ 355         paths.template,
+ 356         paths.templateBaseDir,
+ 357         getMediaFallbackDirs(paths),
+ 358       );
+ 359     } catch (err) {
+ 360       issues.push(err.message);
+ 361     }
+ 362   }
+ 363
+ 364   return issues;
+ 365 }
+
+844ba6ba98143a82509f15e0ed326b52b4196c3e (pai a752b916fb71ede22b51b90c7079a4cf82dd88d0) — src/template.js
+Hunks da diferença contra o pai:
+@@ -14,0 +15,46 @@ const {
+@@ -20 +66 @@ function applyTemplate(template, data, options = {}) {
+@@ -41 +87 @@ function applyTemplate(template, data, options = {}) {
+@@ -59,0 +106,2 @@ function applyTemplate(template, data, options = {}) {
+@@ -267 +315 @@ function normalizeTemplateText(text) {
+@@ -268,0 +317,7 @@ function normalizeTemplateText(text) {
+@@ -273,0 +329,39 @@ function normalizeTemplateText(text) {
+@@ -299 +393 @@ function expressionResultToString(value) {
+@@ -384,0 +479 @@ module.exports = {
+
+  61 function applyTemplate(template, data, options = {}) {
+  62   const missingVariables = new Set();
+  63   const dataMap = buildCaseInsensitiveDataMap(data);
+  64   const normalizedTemplate = normalizeTemplateText(template);
+  65
+  66   const rendered = replaceDayPeriodMarkers(
+  67     replaceTemplateExpressions(normalizedTemplate, (expression) => {
+  68       const key = normalizeNestedTemplateExpression(String(expression).trim());
+  69       let ast;
+  70
+  71       try {
+  72         ast = parseExpression(key);
+  73       } catch (err) {
+  74         notifyMissingTemplateVariable(key, missingVariables, options);
+  75         return "";
+  76       }
+  77
+  78       if (isSimpleIdentifierExpression(ast)) {
+  79         const normalizedKey = normalizeFieldName(key.replace(/^\$/, ""));
+  80         const record = dataMap.get(normalizedKey);
+  81
+  82         if (!record) {
+  83           notifyMissingTemplateVariable(key, missingVariables, options);
+  84           return "";
+  85         }
+  86
+  87         const value = decodeHtmlEntities(record.value ?? "");
+  88         return normalizedKey === "nome" ? formatNameForMessage(value) : value;
+  89       }
+  90
+  91       try {
+  92         const result = evaluateExpression(ast, data, {
+  93           identifierMode: "field",
+  94           onMissingField: (field) =>
+  95             notifyMissingTemplateVariable(field, missingVariables, options),
+  96         });
+  97
+  98         return expressionResultToString(result.value);
+  99       } catch (err) {
+ 100         notifyMissingTemplateVariable(key, missingVariables, options);
+ 101         return "";
+ 102       }
+ 103     }),
+ 104     options.now || new Date(),
+ 105   );
+ 106
+ 107   return normalizeTemplateText(rendered);
+ 108 }
+
+ 314 function normalizeTemplateText(text) {
+ 315   const normalized = normalizeTemplateLineBreaks(String(text || "")
+ 316     .replace(/^\ufeff/u, "")
+ 317   );
+ 318
+ 319   return normalizeTemplateLineBreaks(decodeHtmlEntities(normalized));
+ 320 }
+
+ 423 function parseTemplateParts(renderedTemplate) {
+ 424   const source = normalizeTemplateText(renderedTemplate);
+ 425   const parts = [];
+ 426   const mediaPattern = /!\[[^\]]*]\(([^)]+)\)/g;
+ 427   let lastIndex = 0;
+ 428   let match;
+ 429
+ 430   while ((match = mediaPattern.exec(source)) !== null) {
+ 431     const text = source.slice(lastIndex, match.index);
+ 432
+ 433     if (text.trim()) {
+ 434       parts.push({ type: "text", value: text });
+ 435     }
+ 436
+ 437     parts.push({
+ 438       type: "media",
+ 439       source: normalizeMediaSource(match[1]),
+ 440       raw: match[0],
+ 441     });
+ 442
+ 443     lastIndex = mediaPattern.lastIndex;
+ 444   }
+ 445
+ 446   const tail = source.slice(lastIndex);
+ 447
+ 448   if (tail.trim()) {
+ 449     parts.push({ type: "text", value: tail });
+ 450   }
+ 451
+ 452   return parts;
+ 453 }

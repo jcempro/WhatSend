@@ -70,3 +70,18 @@ Total pendente: 238.
 As linhas 31, 40 e 42 completam a RN001. Os diffs históricos e os controles de comportamento estão em `verificacao-filtros.md`. Na RN002, as linhas 50, 52, 54 e 56 receberam vínculos materiais. Em `d50ce02`, `main.js` define `PATHS.template` e carrega `texto.md` por padrão. Em `3f204ff`, o nome opcional passa por `resolveModelTemplatePath` para resolver `modelos/NOME.md`. Em `3a684b8`, a GUI seleciona o arquivo ou o conteúdo editado para o payload daquela execução e o servidor usa o modelo temporário. Em `314ef82`, o parser recorta os segmentos pelo índice de cada anexo e o envio usa o texto do segmento na posição original.
 
 Saldo após este lote: 231 sentenças históricas. Os próximos itens da RN002 são a normalização de quebras de linha e a decodificação de entidades HTML, nas linhas 58 e 60.
+
+## Terceiro lote
+
+O job `288c6eec-d1ab-4460-b0fc-ba57c32de5b5` gravou o relatório de normalização. Após 13 min 08 s e 12 ações, terminou em `WORKER_INCOMPLETE`. O provedor rejeitou duas chamadas de comando e duas tentativas de commit reservado ao supervisor. O estado Git da entrega mostrava o relatório como arquivo novo, sem commit do worker. Revisão Q8S registrada em 5/10, revisão 1. O supervisor corrigiu as afirmações sobre CR isolado e a entidade decimal na coluna CSV em `verificacao-normalizacao.md`.
+
+| Linhas | Commit | Evidência material |
+| --- | --- | --- |
+| 58 e 60 | `a752b91` e `844ba6b`, respectivamente | Leitura do modelo com quebras mistas, renderização com recuo e decodificação antes da interpretação dos anexos. Detalhes no relatório de normalização. |
+| 64 | `d50ce02` | A substituição em `main.js` consulta a chave capturada em cada marcador nos dados do registro. |
+| 68 e 72 | `3f204ff` | O envio chama `applyTemplate` por cliente. O mapa de chaves normalizadas resolve a capitalização das colunas. A hora local determina a saudação e sua posição determina a inicial. |
+| 70 | `32e3b4a` | O avaliador de expressões recebe as colunas do registro e o teste do próprio commit calcula `(valor+taxa)*2` na renderização. |
+| 74 | `a752b91` | Inspeção sintática no template, confirmação da GUI e pergunta da CLI com normalização da resposta e recusa por padrão. |
+| 84 | `ead5db3` | `formatNameForMessage` seleciona as duas primeiras palavras e capitaliza cada parte do nome composto com hífen. |
+
+Os nove testes focais de nome, variáveis, saudação, cálculo, sintaxe, quebras e entidades passaram. A validação global agora aponta `RCF.md:92`. Restam 223 sentenças históricas. O arquivo `fontes-texto-anexos.txt` reúne requisitos e trechos numerados dos commits candidatos para a próxima unidade.
