@@ -201,7 +201,39 @@ test("instalação usa motor atual, skipDownload oficial e overrides auditáveis
   assert.equal(config.skipDownload, true);
   assert.equal(manifest.dependencies["puppeteer-core"], undefined);
   assert.equal(manifest.dependencies["whatsapp-web.js"], "^1.34.7");
-  assert.equal(manifest.overrides["archiver-utils"].glob, "13.0.6");
-  assert.equal(lock.packages["node_modules/whatsapp-web.js"].version, "1.34.7");
+  assert.equal(manifest.overrides["archiver-utils"].glob, "15.0.3");
+  assert.equal(lock.packages["node_modules/glob"].version, manifest.overrides["archiver-utils"].glob);
+  assert.equal(lock.packages["node_modules/readdir-glob"].version, manifest.overrides.archiver["readdir-glob"]);
+  assert.equal(lock.packages["node_modules/unzipper"].version, manifest.overrides["whatsapp-web.js"].unzipper);
+  assert.equal(lock.packages["node_modules/whatsapp-web.js"].version, "1.34.8");
   assert.equal(lock.packages["node_modules/puppeteer"].version, "24.38.0");
+});
+
+test("cliente abre e encerra o navegador local antes da autenticação", async (t) => {
+  const { resolveBrowserExecutablePath } = require("../src/browser");
+  const { Client, LocalAuth } = require("whatsapp-web.js");
+  let executablePath;
+  try {
+    executablePath = resolveBrowserExecutablePath();
+  } catch (error) {
+    if (error.message.includes("Chrome/Chromium/Edge não encontrado")) return t.skip("Navegador local não provisionado.");
+    throw error;
+  }
+  await withTempDir(async (directory) => {
+    const client = new Client({
+      authStrategy: new LocalAuth({ dataPath: directory }),
+      puppeteer: { executablePath, headless: true, args: ["--disable-background-networking"] },
+    });
+    const stopBeforeNavigation = new Error("Perfil local inicializado");
+    client.authStrategy.afterBrowserInitialized = async () => { throw stopBeforeNavigation; };
+    try {
+      await assert.rejects(client.initialize(), (error) => error === stopBeforeNavigation);
+      assert.equal(await client.pupPage.url(), "about:blank");
+      assert.equal(client.pupBrowser.connected, true);
+      await client.destroy();
+      assert.equal(client.pupBrowser.connected, false);
+    } finally {
+      if (client.pupBrowser?.connected) await client.pupBrowser.close();
+    }
+  });
 });

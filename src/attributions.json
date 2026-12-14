@@ -1,6 +1,6 @@
 {
   "fingerprints": {
-    "package-lock.json": "2a4ac3f7d0aebd5bebf497d53b958c0f9b9993eebf99aea9a2b2971c24f7c663",
+    "package-lock.json": "1b3cb4c10e2a0c795f02c9312354dc19ff43dd94eb7e2b2af87e5081966f8137",
     "src/gui-icon-data.js": "0a8e02732258303cb957a006b3cadf8ca17dd7c07598c66fbf78d77a74cec1d7",
     "node_modules/tabulator-tables/package.json": "068040f00e45b03b958162b6899c581be96f60c2183bf80cf5692f2fea2e3fd9",
     "node_modules/tabulator-tables/LICENSE": "191a2ee554684e1064c897b432f0e1bc6dfa714ca045d3f6ea2cf692cbd398b7",
@@ -33,6 +33,19 @@
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
       "version": "7.29.7"
+    },
+    {
+      "author": "Não informado pela distribuição oficial",
+      "id": "npm-isaacs-nonrecursive-glob-match-1-1-0-058b840534",
+      "license": "BlueOak-1.0.0",
+      "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
+      "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "notice": "===== LICENSE.md =====\n# Blue Oak Model License\n\nVersion 1.0.0\n\n## Purpose\n\nThis license gives everyone as much permission to work with\nthis software as possible, while protecting contributors\nfrom liability.\n\n## Acceptance\n\nIn order to receive this license, you must agree to its\nrules.  The rules of this license are both obligations\nunder that agreement and conditions to your license.\nYou must not do anything with this software that triggers\na rule that you cannot or will not follow.\n\n## Copyright\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe that contributor's\ncopyright in it.\n\n## Notices\n\nYou must ensure that everyone who gets a copy of\nany part of this software from you, with or without\nchanges, also gets the text of this license or a link to\n<https://blueoakcouncil.org/license/1.0.0>.\n\n## Excuse\n\nIf anyone notifies you in writing that you have not\ncomplied with [Notices](#notices), you can keep your\nlicense by taking all practical steps to comply within 30\ndays after the notice.  If you do not do so, your license\nends immediately.\n\n## Patent\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe any patent claims\nthey can license or become able to license.\n\n## Reliability\n\nNo contributor can revoke this license.\n\n## No Liability\n\n***As far as the law allows, this software comes as is,\nwithout any warranty or condition, and no contributor\nwill be liable to anyone for any damages related to this\nsoftware or this license, under any kind of legal claim.***",
+      "originUrl": "https://www.npmjs.com/package/%40isaacs/nonrecursive-glob-match",
+      "purpose": "Dependência opcional de execução para plataforma compatível.",
+      "scope": "runtime",
+      "version": "1.1.0"
     },
     {
       "author": "The Chromium Authors",
@@ -335,7 +348,7 @@
     },
     {
       "author": "Patrick Juchli <patrickjuchli@gmail.com>",
-      "id": "npm-basic-ftp-5-3-1-5fab83b886",
+      "id": "npm-basic-ftp-6-2-6-d4ac032729",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -344,7 +357,7 @@
       "originUrl": "https://github.com/patrickjuchli/basic-ftp",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "5.3.1"
+      "version": "6.2.6"
     },
     {
       "author": "Petka Antonov · petka_antonov@hotmail.com · http://github.com/petkaantonov/",
@@ -361,7 +374,7 @@
     },
     {
       "author": "Não informado pela distribuição oficial",
-      "id": "npm-brace-expansion-5-0-9-ea44a88c21",
+      "id": "npm-brace-expansion-5-1-4-7b2de037d1",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -370,7 +383,7 @@
       "originUrl": "https://github.com/juliangruber/brace-expansion",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "5.0.9"
+      "version": "5.1.4"
     },
     {
       "author": "Feross Aboukhadijeh · feross@feross.org · https://feross.org",
@@ -543,7 +556,7 @@
     },
     {
       "author": "David Worms <david@adaltas.com> (https://www.adaltas.com)",
-      "id": "npm-csv-parse-7-0-1-447b52d0eb",
+      "id": "npm-csv-parse-7-0-3-991ccf6666",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -552,7 +565,7 @@
       "originUrl": "https://github.com/adaltas/node-csv",
       "purpose": "Dependência direta de execução do produto oficial.",
       "scope": "runtime",
-      "version": "7.0.1"
+      "version": "7.0.3"
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
@@ -608,7 +621,7 @@
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
-      "id": "npm-degenerator-7-0-1-83f60e33d3",
+      "id": "npm-degenerator-7-0-2-dcc344d736",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -617,7 +630,7 @@
       "originUrl": "https://github.com/TooTallNate/proxy-agents",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "7.0.1"
+      "version": "7.0.2"
     },
     {
       "author": "The Chromium Authors",
@@ -881,6 +894,19 @@
     },
     {
       "author": "JP Richardson <jprichardson@gmail.com>",
+      "id": "npm-fs-extra-11-3-1-69b56c9364",
+      "license": "MIT",
+      "licenseUrl": "https://spdx.org/licenses/MIT.html",
+      "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
+      "name": "fs-extra",
+      "notice": "===== LICENSE =====\n(The MIT License)\n\nCopyright (c) 2011-2024 JP Richardson\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files\n(the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify,\n merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is\n furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE\nWARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS\nOR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,\n ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+      "originUrl": "https://github.com/jprichardson/node-fs-extra",
+      "purpose": "Dependência opcional de execução para plataforma compatível.",
+      "scope": "runtime",
+      "version": "11.3.1"
+    },
+    {
+      "author": "JP Richardson <jprichardson@gmail.com>",
       "id": "npm-fs-extra-11-3-4-17353f647d",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
@@ -946,7 +972,7 @@
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
-      "id": "npm-get-uri-8-0-1-1752921e42",
+      "id": "npm-get-uri-8-0-2-2440e18b6a",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -955,11 +981,11 @@
       "originUrl": "https://github.com/TooTallNate/proxy-agents",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "8.0.1"
+      "version": "8.0.2"
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me/)",
-      "id": "npm-glob-13-0-6-2eff03729d",
+      "id": "npm-glob-15-0-3-cb595d49b9",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -968,7 +994,7 @@
       "originUrl": "https://github.com/isaacs/node-glob",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "13.0.6"
+      "version": "15.0.3"
     },
     {
       "author": "Não informado pela distribuição oficial",
@@ -1076,7 +1102,7 @@
     },
     {
       "author": "Beau Gunderson <beau@beaugunderson.com> (https://beaugunderson.com/)",
-      "id": "npm-ip-address-10-3-1-07a22070ae",
+      "id": "npm-ip-address-10-7-7-645a9933ce",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1085,7 +1111,7 @@
       "originUrl": "https://github.com/beaugunderson/ip-address",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "10.3.1"
+      "version": "10.7.7"
     },
     {
       "author": "Qix (http://github.com/qix-)",
@@ -1167,7 +1193,7 @@
     },
     {
       "author": "Vladimir Zapparov <dervus.grim@gmail.com>",
-      "id": "npm-js-yaml-4-3-1-ca64ce9ff4",
+      "id": "npm-js-yaml-4-3-3-b8624c2854",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1176,7 +1202,7 @@
       "originUrl": "https://www.npmjs.com/package/js-yaml",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "4.3.1"
+      "version": "4.3.3"
     },
     {
       "author": "Kat Marchán · kzm@zkat.tech",
@@ -1257,19 +1283,6 @@
       "version": "7.18.3"
     },
     {
-      "author": "Isaac Z. Schlueter <i@izs.me>",
-      "id": "npm-lru-cache-11-5-2-39440c48b3",
-      "license": "BlueOak-1.0.0",
-      "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
-      "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
-      "name": "lru-cache",
-      "notice": "===== LICENSE.md =====\n# Blue Oak Model License\n\nVersion 1.0.0\n\n## Purpose\n\nThis license gives everyone as much permission to work with\nthis software as possible, while protecting contributors\nfrom liability.\n\n## Acceptance\n\nIn order to receive this license, you must agree to its\nrules.  The rules of this license are both obligations\nunder that agreement and conditions to your license.\nYou must not do anything with this software that triggers\na rule that you cannot or will not follow.\n\n## Copyright\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe that contributor's\ncopyright in it.\n\n## Notices\n\nYou must ensure that everyone who gets a copy of\nany part of this software from you, with or without\nchanges, also gets the text of this license or a link to\n<https://blueoakcouncil.org/license/1.0.0>.\n\n## Excuse\n\nIf anyone notifies you in writing that you have not\ncomplied with [Notices](#notices), you can keep your\nlicense by taking all practical steps to comply within 30\ndays after the notice.  If you do not do so, your license\nends immediately.\n\n## Patent\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe any patent claims\nthey can license or become able to license.\n\n## Reliability\n\nNo contributor can revoke this license.\n\n## No Liability\n\n***As far as the law allows, this software comes as is,\nwithout any warranty or condition, and no contributor\nwill be liable to anyone for any damages related to this\nsoftware or this license, under any kind of legal claim.***",
-      "originUrl": "https://github.com/isaacs/node-lru-cache",
-      "purpose": "Dependência opcional de execução para plataforma compatível.",
-      "scope": "runtime",
-      "version": "11.5.2"
-    },
-    {
       "author": "Lucide Icons e contribuidores; Cole Bemis nos ícones derivados de Feather",
       "id": "embedded-lucide-icons-cones-svg-utilizados-1-34-0-920c99af6e",
       "license": "ISC",
@@ -1297,7 +1310,7 @@
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me)",
-      "id": "npm-minimatch-10-2-6-573256fdd6",
+      "id": "npm-minimatch-11-0-13-5cba2af47e",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1306,20 +1319,7 @@
       "originUrl": "https://github.com/isaacs/minimatch",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "10.2.6"
-    },
-    {
-      "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me/)",
-      "id": "npm-minipass-7-1-3-e9534fc86a",
-      "license": "BlueOak-1.0.0",
-      "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
-      "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
-      "name": "minipass",
-      "notice": "===== LICENSE.md =====\n# Blue Oak Model License\n\nVersion 1.0.0\n\n## Purpose\n\nThis license gives everyone as much permission to work with\nthis software as possible, while protecting contributors\nfrom liability.\n\n## Acceptance\n\nIn order to receive this license, you must agree to its\nrules.  The rules of this license are both obligations\nunder that agreement and conditions to your license.\nYou must not do anything with this software that triggers\na rule that you cannot or will not follow.\n\n## Copyright\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe that contributor's\ncopyright in it.\n\n## Notices\n\nYou must ensure that everyone who gets a copy of\nany part of this software from you, with or without\nchanges, also gets the text of this license or a link to\n<https://blueoakcouncil.org/license/1.0.0>.\n\n## Excuse\n\nIf anyone notifies you in writing that you have not\ncomplied with [Notices](#notices), you can keep your\nlicense by taking all practical steps to comply within 30\ndays after the notice.  If you do not do so, your license\nends immediately.\n\n## Patent\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe any patent claims\nthey can license or become able to license.\n\n## Reliability\n\nNo contributor can revoke this license.\n\n## No Liability\n\n***As far as the law allows, this software comes as is,\nwithout any warranty or condition, and no contributor\nwill be liable to anyone for any damages related to this\nsoftware or this license, under any kind of legal claim.***",
-      "originUrl": "https://github.com/isaacs/minipass",
-      "purpose": "Dependência opcional de execução para plataforma compatível.",
-      "scope": "runtime",
-      "version": "7.1.3"
+      "version": "11.0.13"
     },
     {
       "author": "Não informado pela distribuição oficial",
@@ -1440,7 +1440,7 @@
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
-      "id": "npm-pac-proxy-agent-9-1-0-51c5cb80ab",
+      "id": "npm-pac-proxy-agent-9-1-1-209dbb6520",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1449,7 +1449,7 @@
       "originUrl": "https://github.com/TooTallNate/proxy-agents",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "9.1.0"
+      "version": "9.1.1"
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
@@ -1466,7 +1466,7 @@
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
-      "id": "npm-pac-resolver-9-0-1-7853100a40",
+      "id": "npm-pac-resolver-9-0-2-15594ac847",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1475,7 +1475,7 @@
       "originUrl": "https://github.com/TooTallNate/proxy-agents",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "9.0.1"
+      "version": "9.0.2"
     },
     {
       "author": "Sindre Sorhus · sindresorhus@gmail.com · sindresorhus.com",
@@ -1505,7 +1505,7 @@
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me)",
-      "id": "npm-path-scurry-2-0-2-c0dc31c7d4",
+      "id": "npm-path-scurry-4-1-2-60898cb2af",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1514,7 +1514,7 @@
       "originUrl": "https://github.com/isaacs/path-scurry",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "2.0.2"
+      "version": "4.1.2"
     },
     {
       "author": "Andrew Kelley <superjoe30@gmail.com>",
@@ -1596,7 +1596,7 @@
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
-      "id": "npm-proxy-agent-8-0-2-cc59b86e44",
+      "id": "npm-proxy-agent-8-0-3-8ddd3f08d5",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1605,7 +1605,7 @@
       "originUrl": "https://github.com/TooTallNate/proxy-agents",
       "purpose": "Dependência direta de execução do produto oficial.",
       "scope": "runtime",
-      "version": "8.0.2"
+      "version": "8.0.3"
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
@@ -1700,16 +1700,16 @@
     },
     {
       "author": "Não informado pela distribuição oficial",
-      "id": "npm-quickjs-wasi-2-2-0-5c3a567901",
+      "id": "npm-quickjs-wasi-3-7-1-78120106f5",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
       "name": "quickjs-wasi",
-      "notice": "Pacote: quickjs-wasi\nTitular/autor informado: não informado\nLicença declarada: MIT\nA distribuição do pacote não contém arquivo de licença próprio; segue o texto canônico da mesma licença presente na árvore oficial:\n\n===== LICENSE =====\nMIT License\n\nCopyright (c) 2014-present Sebastian McKenzie and other contributors\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\nNONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\nLIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\nWITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+      "notice": "===== LICENSE =====\nMIT License\n\nCopyright (c) 2026 Vercel, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",
       "originUrl": "https://github.com/vercel-labs/quickjs-wasi",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "2.2.0"
+      "version": "3.7.1"
     },
     {
       "author": "Não informado pela distribuição oficial",
@@ -1739,7 +1739,7 @@
     },
     {
       "author": "Yann Armelin",
-      "id": "npm-readdir-glob-3-0-0-a3a26646ee",
+      "id": "npm-readdir-glob-4-0-0-6d2b756e8e",
       "license": "Apache-2.0",
       "licenseUrl": "https://spdx.org/licenses/Apache-2.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1748,7 +1748,7 @@
       "originUrl": "https://github.com/Yqnn/node-readdir-glob",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "3.0.0"
+      "version": "4.0.0"
     },
     {
       "author": "Troy Goode <troygoode@gmail.com> (http://github.com/troygoode/)",
@@ -2076,8 +2076,8 @@
       "version": "2.0.1"
     },
     {
-      "author": "Evan Oxfeld <eoxfeld@gmail.com>",
-      "id": "npm-unzipper-0-12-3-72328ad474",
+      "author": "Ziggy Jonsson <ziggy.jonsson.nyc@gmail.com>",
+      "id": "npm-unzipper-0-12-5-3890d9d337",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -2086,7 +2086,7 @@
       "originUrl": "https://github.com/ZJONSSON/node-unzipper",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "0.12.3"
+      "version": "0.12.5"
     },
     {
       "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
@@ -2129,7 +2129,7 @@
     },
     {
       "author": "Pedro Lopez",
-      "id": "npm-whatsapp-web-js-1-34-7-8dcfc41afa",
+      "id": "npm-whatsapp-web-js-1-34-8-8dfb482471",
       "license": "Apache-2.0",
       "licenseUrl": "https://spdx.org/licenses/Apache-2.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -2138,7 +2138,7 @@
       "originUrl": "https://github.com/wwebjs/whatsapp-web.js",
       "purpose": "Dependência direta de execução do produto oficial.",
       "scope": "runtime",
-      "version": "1.34.7"
+      "version": "1.34.8"
     },
     {
       "author": "Sebastian Mayr <github@smayr.name>",
@@ -2194,7 +2194,7 @@
     },
     {
       "author": "Einar Otto Stangvik <einaros@gmail.com> (http://2x.io)",
-      "id": "npm-ws-8-21-1-b6c2d3092c",
+      "id": "npm-ws-8-23-2-2f44b49f2e",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -2203,7 +2203,7 @@
       "originUrl": "https://github.com/websockets/ws",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "8.21.1"
+      "version": "8.23.2"
     },
     {
       "author": "Ben Coe <bencoe@gmail.com>",

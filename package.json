@@ -171,16 +171,16 @@
   },
   "overrides": {
     "archiver": {
-      "readdir-glob": "3.0.0"
+      "readdir-glob": "4.0.0"
     },
     "archiver-utils": {
-      "glob": "13.0.6"
+      "glob": "15.0.3"
     },
-    "glob": {
-      "minimatch": "10.2.6"
+    "whatsapp-web.js": {
+      "unzipper": "0.12.5"
     },
-    "readdir-glob": {
-      "minimatch": "10.2.6"
+    "get-uri@6.0.5": {
+      "basic-ftp": "6.2.6"
     }
   },
   "agentsGovernance": {
