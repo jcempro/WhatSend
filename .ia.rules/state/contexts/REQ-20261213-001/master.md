@@ -43,3 +43,5 @@ A linha 306 acrescenta duas verificações ao painel. O resumo da consulta deve 
 ## Início da FT-032
 
 A FT-033 completou o mapa no commit `ec919f2`. A validação oficial aprovou as 263 sentenças e o verificador de governança aprovou a instalação consumidora. A FT-032 começa pelas issues #4 e #5, com a [matriz de regressão](04-05-regressao.md). A autorização já registrada cobre a execução técnica. A FT-030 conserva seu aceite humano próprio.
+
+Na issue #4, o teste HTTP com anexo ausente reproduziu a campanha presa em `preparando`. Após a correção em `5c00769`, o estado persistido passou a `falhou`, com causa e horário de término. A GUI liberou a operação e aceitou uma segunda tentativa com outro ID. As duas tentativas usaram o mesmo anexo ausente e o cliente simulado registrou zero envios. Passaram os 14 testes dos arquivos `gui-campaign-preflight`, `campaign-state` e `gui-ui`. Falta comprovar a conclusão da nova tentativa após corrigir a entrada e prosseguir com os aceites das sessões.
