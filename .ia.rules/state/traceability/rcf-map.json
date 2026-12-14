@@ -283,6 +283,71 @@
     },
     {
       "artifacts": [
+        "src/template.js"
+      ],
+      "commit": "844ba6ba98143a82509f15e0ed326b52b4196c3e",
+      "ft": "FT-033",
+      "id": "fc4d73f9b82d5625a807cadd",
+      "line": 92,
+      "rcf": "RCF.md",
+      "sentenceSha256": "3879489bbbbc1b23ddea6d91ad14d76577c5eae039e526c219ae77ea5f1a6dee",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "314ef820651389089883962adfaee807fb523452",
+      "ft": "FT-033",
+      "id": "2f8ff6c409d918460a3ca645",
+      "line": 96,
+      "rcf": "RCF.md",
+      "sentenceSha256": "1e172127186cb46a07b7a04585453cd3c8337bbdf948791c62cf98d0da9673c4",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "314ef820651389089883962adfaee807fb523452",
+      "ft": "FT-033",
+      "id": "b0adc248a267ed4d11be1894",
+      "line": 98,
+      "rcf": "RCF.md",
+      "sentenceSha256": "c601d79d98445cc769cf903ce49f04c0723b16db58d277438d4efe5896002262",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/media.js"
+      ],
+      "commit": "8edc1c60fb82a90c1834b203f0759b462fa95e2c",
+      "ft": "FT-033",
+      "id": "27e50f1af6f69bccb1ed2667",
+      "line": 100,
+      "rcf": "RCF.md",
+      "sentenceSha256": "0fe88b64566680dab5c4add2698d40158a6f0e9bff1d67993e63a781848734bc",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "main.js"
+      ],
+      "commit": "314ef820651389089883962adfaee807fb523452",
+      "ft": "FT-033",
+      "id": "506570db0cfd11e3a62b081f",
+      "line": 102,
+      "rcf": "RCF.md",
+      "sentenceSha256": "284d8ac76e5f33ce8e8a3b10638d65cc7c23c164ec31db1f522e320a8f6e5e94",
+      "state": "synchronized",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "README.md",
         "docs/usage.md",
         "scripts/build-offline-bundle.js",

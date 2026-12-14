@@ -89,17 +89,17 @@ Ao aplicar `${nome}`, o valor deve ser formatado para mensagem: [c170e37]
 
 ### RN005 - Recursos Markdown Textuais
 
-O template pode conter recursos textuais do Markdown aceitos pelo WhatsApp, como listas, blockquote, itálico, destaque e emojis. O sistema não deve sanitizar ou reescrever esse conteúdo textual além das variáveis previstas e da conversão de entidades HTML para caracteres reais.
+O template pode conter recursos textuais do Markdown aceitos pelo WhatsApp, como listas, blockquote, itálico, destaque e emojis. O sistema não deve sanitizar ou reescrever esse conteúdo textual além das variáveis previstas e da conversão de entidades HTML para caracteres reais. [4196c3e]
 
 ### RN006 - Anexos via Markdown
 
-A notação `![](CAMINHO_OU_URL)` deve ser interpretada como anexo.
+A notação `![](CAMINHO_OU_URL)` deve ser interpretada como anexo. [b523452]
 
-O caminho pode ser relativo ao diretório do template em uso, absoluto ou URL `http/https`.
+O caminho pode ser relativo ao diretório do template em uso, absoluto ou URL `http/https`. [b523452]
 
-Para caminhos relativos, com ou sem `./` ou `.\`, o diretório do template em uso deve ser a referência primária. Se o arquivo não existir nessa referência, o sistema deve tentar a raiz do projeto antes de falhar. Caminhos absolutos devem ser preservados como referência direta.
+Para caminhos relativos, com ou sem `./` ou `.\`, o diretório do template em uso deve ser a referência primária. Se o arquivo não existir nessa referência, o sistema deve tentar a raiz do projeto antes de falhar. Caminhos absolutos devem ser preservados como referência direta. [fa95e2c]
 
-Arquivos locais inexistentes devem falhar na pré-validação. URLs devem ser baixadas para uma pasta temporária e reutilizadas quando a mesma URL aparecer novamente.
+Arquivos locais inexistentes devem falhar na pré-validação. URLs devem ser baixadas para uma pasta temporária e reutilizadas quando a mesma URL aparecer novamente. [b523452]
 
 O modelo também aceita `![rótulo](@embed:id)`. As definições embedded devem residir exclusivamente no fim do arquivo, entre `@@embedded` e `@@end`, com blocos `[id=...]`, `name`, `mime`, `encoding=base64` e `data=data:MIME;base64,BASE64`. O MIME declarado e o MIME da Data URI devem coincidir. IDs duplicados, Base64 inválido, MIME/extensão incompatíveis, definição sem referência ou referência sem definição devem bloquear a pré-validação. A sintaxe tradicional de caminhos e URLs permanece inalterada; o conteúdo embedded não participa de variantes `^^^`, postagens `$postagem$`, variáveis ou expressões.
 

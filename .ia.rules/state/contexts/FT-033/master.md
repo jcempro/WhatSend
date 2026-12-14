@@ -85,3 +85,9 @@ O job `288c6eec-d1ab-4460-b0fc-ba57c32de5b5` gravou o relatório de normalizaç�
 | 84 | `ead5db3` | `formatNameForMessage` seleciona as duas primeiras palavras e capitaliza cada parte do nome composto com hífen. |
 
 Os nove testes focais de nome, variáveis, saudação, cálculo, sintaxe, quebras e entidades passaram. A validação global agora aponta `RCF.md:92`. Restam 223 sentenças históricas. O arquivo `fontes-texto-anexos.txt` reúne requisitos e trechos numerados dos commits candidatos para a próxima unidade.
+
+## Quarto lote
+
+O job `d131cb25-1f69-4d84-8b5e-563d3ea7ac54` terminou em `NEEDS_SUPERVISOR` na admissão. O provedor informou estagnação de escritas e zero ações iniciadas. O recibo não trouxe seção de estado Git nem duração de execução. Na conferência local, o relatório esperado estava ausente, o HEAD era `23180c5` e as fontes do lote estavam preservadas. Q8S da entrega registrado em 0/10, revisão 1.
+
+O supervisor conferiu a pré-validação, o caminho temporário e a reutilização do download; sete testes focais e o controle de texto passaram. Os cinco vínculos incorporados estão em `verificacao-texto-anexos.md`. Restam 218 sentenças históricas. A próxima unidade usa a rota determinística disponível para inventariar a origem textual de todas as pendências por commit e arquivos alterados. Cada vínculo material continuará a exigir o confronto com código e comportamento.
