@@ -90,6 +90,7 @@
     document.template = { ...(isPlainObject(document.template) ? document.template : {}), name: safeName(input.templateName, "modelo.md", ".md"), content: templateContent };
     document.csv = { ...(isPlainObject(document.csv) ? document.csv : {}), name: safeName(input.csvName, "clientes.csv", ".csv"), content: csvContent };
     document.integrity = {
+      ...(isPlainObject(document.integrity) ? document.integrity : {}),
       algorithm: "SHA-256",
       template: await sha256(templateContent),
       csv: await sha256(csvContent),

@@ -76,6 +76,21 @@ test("pacote unificado valida integridade e preserva campos adicionais", async (
   await assert.rejects(() => WhatSendPackage.parsePackage(tampered), /Integridade SHA-256 divergente/u);
 });
 
+test("reencapsulamento preserva metadados adicionais de integridade e recalcula os hashes", async () => {
+  const original = await WhatSendPackage.createPackage({ templateContent: "Olá", csvContent: "nome;fone\nAna;123\n" });
+  original.integrity.observacao = "revisado";
+  const { document } = await WhatSendPackage.parsePackage(WhatSendPackage.stringifyPackage(original));
+  const templateContent = "Bom dia!";
+  const csvContent = "nome;fone\nAna;456\n";
+  const saved = await WhatSendPackage.createPackage({ templateContent, csvContent, preserved: document });
+  const hash = (content) => crypto.createHash("sha256").update(content, "utf8").digest("hex");
+  assert.deepEqual(saved.integrity, {
+    observacao: "revisado", algorithm: "SHA-256", template: hash(templateContent), csv: hash(csvContent),
+  });
+  assert.deepEqual(document, original);
+  await WhatSendPackage.parsePackage(WhatSendPackage.stringifyPackage(saved));
+});
+
 test("análise editorial protege sintaxe e diferencia erro de aviso", () => {
   const issues = analyzeTemplate("Olá Maria, BOM DIA. `${Boa Noite}` $diatarde$ ![](https://x/Bom Dia.pdf)");
   assert.deepEqual(issues.map((issue) => issue.code), ["POSSIBLE_LITERAL_NAME", "LITERAL_DAY_GREETING"]);

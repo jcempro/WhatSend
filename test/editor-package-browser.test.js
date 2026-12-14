@@ -162,6 +162,16 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     assert.deepEqual(parseCsv(fromNode.parsed.csvContent).records, parseCsv(csv).records);
     await offlinePage.bringToFront();
     await importPackage(offlinePage, fromNode.target, "Modelo de _teste_");
+    const nameCell = '#csvGrid .tabulator-cell[tabulator-field="nome"]';
+    await offlinePage.focus(nameCell);
+    await offlinePage.waitForSelector(nameCell + " input:focus");
+    await offlinePage.keyboard.down("Control");
+    await offlinePage.keyboard.press("a");
+    await offlinePage.keyboard.up("Control");
+    await offlinePage.keyboard.type("Equipe");
+    await offlinePage.keyboard.press("Tab");
+    await offlinePage.waitForSelector('#csvGrid .tabulator-cell[tabulator-field="telefone"] input:focus');
+    await offlinePage.keyboard.press("Enter");
     await selectLastWord(offlinePage, "_teste_");
     await offlinePage.click('[data-wrap="*"]');
     const formatted = "Modelo de *_teste_*";
@@ -169,7 +179,7 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     await setDownloads(downloads.offline);
     const fromOffline = await savePackage(offlinePage, downloads.offline);
     assert.equal(fromOffline.parsed.templateContent, formatted);
-    assert.deepEqual(parseCsv(fromOffline.parsed.csvContent).records, parseCsv(csv).records);
+    assert.deepEqual(parseCsv(fromOffline.parsed.csvContent).records, [{ nome: "Equipe", telefone: "11955550000" }]);
     await nodePage.bringToFront();
     await importPackage(nodePage, fromOffline.target, formatted);
     assert.deepEqual(errors, []);

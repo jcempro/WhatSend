@@ -2,6 +2,6 @@ FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=imp
 origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
 dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=Preservar campos adicionais de integridade ao salvar novamente o pacote (#1/TODO, linha 590). Contraste, seleção, formatação e troca Node/offline passaram em Chrome. Restam a verificação de bytes/BOM, a edição da grade por teclado, a auditoria por cadeia (#2) e os aceites nos aparelhos (#1/#3).
+proximo_ponto_executavel=Corrigir a fidelidade dos bytes no hash e na leitura do pacote com BOM (linha 592), depois conferir o reencapsulamento nos adaptadores. A preservação de metadados de integridade e a edição da grade CSV com Tab passaram em testes. Restam os demais aceites do editor, a auditoria por cadeia (#2), a verificação nos aparelhos (#1/#3) e a validação integrada.
 etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
 contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
