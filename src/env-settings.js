@@ -261,6 +261,12 @@ function parseSessionArg(argv) {
     if (arg.startsWith("--session=")) {
       return normalizeSessionId(arg.slice("--session=".length));
     }
+    if (arg === "--sessao" && argv[index + 1]) {
+      return normalizeSessionId(argv[index + 1]);
+    }
+    if (arg.startsWith("--sessao=")) {
+      return normalizeSessionId(arg.slice("--sessao=".length));
+    }
   }
   return "default";
 }

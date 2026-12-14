@@ -99,9 +99,18 @@ test("GUI inicia heartbeat antes de consultar status", () => {
   assert.match(html, /startGuiHeartbeat\(\);\s*refreshStatus\(\)\.catch/);
 });
 
-test("configurações ENV persistem por escopo global e sessão", () => {
+test("configurações ENV persistem por escopo global e sessão", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-env-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const key of ["MIN_DELAY_MS", "MAX_DELAY_MS"]) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
   saveEnvSettings(root, "global", "default", { MIN_DELAY_MS: "10" });
+  saveEnvSettings(root, "session", "default", { MAX_DELAY_MS: "31" });
   saveEnvSettings(root, "session", "campanha teste", { MAX_DELAY_MS: "20" });
   const snapshot = getEnvSettingsSnapshot(root, "campanha-teste");
   assert.equal(snapshot.scopes.global.MIN_DELAY_MS, "10");
@@ -109,9 +118,22 @@ test("configurações ENV persistem por escopo global e sessão", () => {
   const randomization = snapshot.definitions.find((definition) => definition.name === "TEMPLATE_VARIANT_RANDOMIZATION_ENABLED");
   assert.equal(randomization.fallback, "true");
   assert.equal(randomization.group, "Modelo");
+  for (const args of [
+    ["--session", "campanha teste"],
+    ["--session=campanha teste"],
+    ["--sessao", "campanha teste"],
+    ["--sessao=campanha teste"],
+  ]) {
+    delete process.env.MAX_DELAY_MS;
+    applyStartupEnvSettings(root, args);
+    assert.equal(process.env.MAX_DELAY_MS, "20", args.join(" "));
+  }
   delete process.env.MAX_DELAY_MS;
-  applyStartupEnvSettings(root, ["--session", "campanha teste"]);
-  assert.equal(process.env.MAX_DELAY_MS, "20");
+  applyStartupEnvSettings(root, []);
+  assert.equal(process.env.MAX_DELAY_MS, "31");
+  process.env.MAX_DELAY_MS = "47";
+  applyStartupEnvSettings(root, ["--sessao", "campanha teste"]);
+  assert.equal(process.env.MAX_DELAY_MS, "47");
 });
 
 test("GUI expõe atualização com confirmação explícita e rádio em formato switch", () => {

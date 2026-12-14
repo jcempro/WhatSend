@@ -32,3 +32,11 @@ O teste HTTP de troca reproduziu uma tentativa de iniciar outro processo em dois
 Na inicialização, uma fixture com `MAX_DELAY_MS` igual a 31 na sessão padrão e 42 na sessão equipe produziu 42 para `--session equipe` e 31 para `--sessao equipe` e `--sessao=equipe`. A correção do alias e as verificações dos controles da GUI continuam abertas.
 
 O retorno terminal do job `62ad5b0b-bbf7-4971-8d29-44583022ba01` ficou indisponível nesta revisão. O controle de aprovação rejeitou a leitura por considerá-la repetida. Permanecem pendentes a comparação com o estado Git informado pelo provedor e a Q8S, sem recibo nem nota. Antes da intervenção do Supervisor, o Git local mostrava a mesma condição de reinício no HEAD e na árvore de trabalho.
+
+## Ajustes de inicialização e controles de sessão
+
+A revisão do job `b4d93c22-0e7d-45d6-91ac-6c529f3e53c9` encontrou a alteração em `src/env-settings.js`. O teste da função usada por `main.js` verificou as quatro formas de `--session` e `--sessao`, com valor separado ou após o sinal de igual. Todas carregaram 20 para a sessão indicada. A sessão padrão carregou 31 sem argumento e a variável de ambiente explícita preservou 47. Isso cobre a seleção por ID normalizado. A revisão automática bloqueou `local_result` por considerar a consulta repetida. A Q8S e a comparação com a seção Git do provedor ficam pendentes por falta do recibo e do resultado.
+
+Com a campanha anterior encerrada por erro, a API permitiu renomear e remover sessões inativas. A consulta seguinte confirmou a persistência e a sessão ativa original. Durante a nova campanha válida, criar, trocar, renomear e remover retornaram 409, preservando o cadastro e o ID da campanha. Ainda faltam o fluxo bem-sucedido de criação e troca com reabertura e os controles visíveis no navegador.
+
+Na primeira execução em série, 17 de 18 testes passaram. A gravação da transição de campanha falhou novamente com `EPERM` em `fs.renameSync` no Windows. Os 18 passaram na repetição. A falha ocorreu antes em paralelo e agora também em série; a origem do bloqueio do arquivo continua indeterminada.

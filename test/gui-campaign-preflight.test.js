@@ -17,6 +17,7 @@ const test = require("node:test");
 const { setTimeout: delay } = require("node:timers/promises");
 const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require("../src/gui");
 const { readCampaignState } = require("../src/campaign-state");
+const { createSession } = require("../src/sessions");
 
 test("pré-validação com anexo ausente encerra a campanha e libera nova tentativa", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-preflight-"));
@@ -37,10 +38,15 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   };
   fs.writeFileSync(paths.csv, "nome,telefone\nTeste,11955550000\n");
   fs.writeFileSync(paths.template, "Imagem de teste ![imagem](ausente.png)");
+  paths.activeSession = { id: "default", name: "Principal" };
+  fs.mkdirSync(path.join(paths.auth, "session"), { recursive: true });
+  const spareSession = createSession("Reserva", paths);
+  const obsoleteSession = createSession("Obsoleta", paths);
   const sends = [];
   let releaseSend;
   const sendGate = new Promise((resolve) => { releaseSend = resolve; });
   const client = {
+    destroy: async () => { throw new Error("O cliente de teste deve permanecer conectado"); },
     getNumberId: async (number) => ({ _serialized: number + "@c.us" }),
     sendMessage: async (to, body) => {
       sends.push({ to, body });
@@ -55,13 +61,15 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  function submit(operationKey) {
-    return fetch(base + "/api/run", {
+  function post(endpoint, payload) {
+    return fetch(base + endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ operationKey }),
+      body: JSON.stringify(payload),
     });
   }
+
+  const submit = (operationKey) => post("/api/run", { operationKey });
 
   async function status() {
     const result = await fetch(base + "/api/status");
@@ -84,6 +92,17 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   assert.equal(sends.length, 0);
   assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, 1);
 
+  const renamed = await post("/api/sessions/rename", { sessionId: spareSession.id, name: "Apoio" });
+  assert.equal(renamed.status, 200, await renamed.text());
+  const removed = await post("/api/sessions/remove", { sessionId: obsoleteSession.id });
+  assert.equal(removed.status, 200, await removed.text());
+  const afterChanges = await status();
+  assert.deepEqual(afterChanges.sessions.map(({ id, name }) => ({ id, name })), [
+    { id: "default", name: "Principal" },
+    { id: spareSession.id, name: "Apoio" },
+  ]);
+  assert.equal(afterChanges.activeSession.id, "default");
+  const storeBeforeRetry = fs.readFileSync(paths.sessionsFile, "utf8");
   const message = "Mensagem de teste.";
   fs.writeFileSync(paths.template, message);
   const retry = await submit("segunda");
@@ -99,6 +118,19 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
     assert.equal(reuse.campaign.id, second.campaign.id);
     const conflict = await submit("concorrente");
     assert.equal(conflict.status, 409, await conflict.text());
+    for (const [action, payload] of [
+      ["create", { name: "Outra" }],
+      ["switch", { sessionId: spareSession.id }],
+      ["rename", { sessionId: spareSession.id, name: "Alterada" }],
+      ["remove", { sessionId: spareSession.id }],
+    ]) {
+      const blocked = await post("/api/sessions/" + action, payload);
+      assert.equal(blocked.status, 409, await blocked.text());
+    }
+    assert.equal(fs.readFileSync(paths.sessionsFile, "utf8"), storeBeforeRetry);
+    const stillActive = await status();
+    assert.equal(stillActive.activeSession.id, "default");
+    assert.equal(stillActive.campaign.id, second.campaign.id);
   } finally {
     releaseSend();
   }
