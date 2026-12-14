@@ -35,6 +35,7 @@ const {
   readCampaignState,
   reconcileCampaignState,
   requestCampaignInterrupt,
+  transitionCampaign,
 } = require("./campaign-state");
 const { buildSendPlan, isOggSource, isUrl, validateTemplateMediaReferences } = require("./media");
 const {
@@ -1165,7 +1166,28 @@ async function routeGuiRequest(req, res, context) {
 
 async function runGuiCampaign(payload, context) {
   const { state } = context;
+  const acquired = state.campaign;
   const operationId = beginGuiOperation(state, "campaign", { interruptible: false });
+  try {
+    await executeGuiCampaign(payload, context);
+    endGuiOperation(state, operationId, "concluido");
+  } catch (error) {
+    endGuiOperation(state, operationId, "falhou");
+    const root = context.basePaths.root || ROOT_DIR;
+    const current = readCampaignState(root, acquired.sessionId);
+    if (current && current.id === acquired.id && state.campaign?.id === acquired.id) {
+      state.campaign = isCampaignActive(current)
+        ? transitionCampaign(root, current, "falhou", { error: error.message || String(error), result: "falhou" })
+        : current;
+    }
+    throw error;
+  } finally {
+    scheduleAutoGuiShutdown(context, "gui_processing_finished");
+  }
+}
+
+async function executeGuiCampaign(payload, context) {
+  const { state } = context;
   state.busy = true;
   state.finishedAt = null;
   state.lastError = "";
@@ -1229,26 +1251,18 @@ async function runGuiCampaign(payload, context) {
   }
 
   state.status = "executando";
-  try {
-    const result = await processCampaign(context.client, executionPaths, options);
-    state.campaign = result.state;
-    state.busy = false;
-    state.finishedAt = new Date().toISOString();
-    state.progress = {
-      active: false,
-      current: state.progress && state.progress.total ? state.progress.total : 0,
-      percent: 100,
-      total: state.progress ? state.progress.total : 0,
-    };
-    state.status = result.interrupted ? "interrompido" : "concluido";
-    state.whatsappReady = true;
-    endGuiOperation(state, operationId, "concluido");
-  } finally {
-    if (state.operations && state.operations.active[operationId]) {
-      endGuiOperation(state, operationId, "encerrado");
-    }
-    scheduleAutoGuiShutdown(context, "gui_processing_finished");
-  }
+  const result = await processCampaign(context.client, executionPaths, options);
+  state.campaign = result.state;
+  state.busy = false;
+  state.finishedAt = new Date().toISOString();
+  state.progress = {
+    active: false,
+    current: state.progress && state.progress.total ? state.progress.total : 0,
+    percent: 100,
+    total: state.progress ? state.progress.total : 0,
+  };
+  state.status = result.interrupted ? "interrompido" : "concluido";
+  state.whatsappReady = true;
 }
 
 function materializeGuiExecutionPaths(payload, basePaths = PATHS) {

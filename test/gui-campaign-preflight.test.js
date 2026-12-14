@@ -1,0 +1,75 @@
+// Autor: JeanCarloEM.com
+// Site do Autor: https://jeancarloem.com
+// Licenca: Mozilla Public License 2.0
+// Site da Licenca: https://www.mozilla.org/MPL/2.0/
+// Resumo da Licenca: uso, copia, modificacao e distribuicao permitidos conforme os termos da MPL-2.0.
+// Disclaimer: fornecido AS IS, sem garantias de qualquer tipo.
+
+const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require("../src/gui");
+const { readCampaignState } = require("../src/campaign-state");
+
+test("pré-validação com anexo ausente encerra a campanha e libera nova tentativa", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-preflight-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const logsDir = path.join(root, "logs");
+  const paths = {
+    root, logsDir,
+    auth: path.join(root, "auth"),
+    sessionsFile: path.join(root, "sessions.json"),
+    csv: path.join(root, "clientes.csv"),
+    template: path.join(root, "modelo.md"),
+    templateBaseDir: root,
+    sent: path.join(logsDir, "enviados.csv"),
+    errors: path.join(logsDir, "erros.csv"),
+    skipped: path.join(logsDir, "pulos.csv"),
+    warnings: path.join(logsDir, "avisos.csv"),
+  };
+  fs.writeFileSync(paths.csv, "nome,telefone\nTeste,11955550000\n");
+  fs.writeFileSync(paths.template, "Imagem de teste ![imagem](ausente.png)");
+  let sends = 0;
+  const client = { sendMessage: async () => { sends += 1; } };
+  const state = createGuiState(paths);
+  state.whatsappReady = true;
+  const server = createGuiHttpServer(client, paths, {}, state);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  async function attempt(operationKey) {
+    const response = await fetch(base + "/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ operationKey }),
+    });
+    assert.equal(response.status, 202, await response.text());
+    const result = await fetch(base + "/api/status");
+    assert.equal(result.status, 200);
+    return (await result.json()).state;
+  }
+
+  const first = await attempt("primeira");
+  const persisted = readCampaignState(root, "default");
+  assert.equal(persisted.status, "falhou");
+  assert.equal(persisted.idempotencyKey, "primeira");
+  assert.ok(persisted.completedAt);
+  assert.match(persisted.error, /ausente\.png/u);
+  assert.equal(first.campaign.id, persisted.id);
+  assert.equal(first.campaign.status, "falhou");
+  assert.equal(first.busy, false);
+  assert.equal(hasActiveGuiOperations(state), false);
+  assert.equal(sends, 0);
+  assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, 1);
+
+  const second = await attempt("segunda");
+  assert.notEqual(second.campaign.id, first.campaign.id);
+  assert.equal(second.campaign.idempotencyKey, "segunda");
+  assert.equal(second.campaign.status, "falhou");
+  assert.equal(sends, 0);
+});
