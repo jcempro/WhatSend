@@ -1,0 +1,293 @@
+# FT-033 — ícones da GUI e entrega offline
+
+298 Ícones de controles da GUI DEVEM ser resolvidos pelo registro multiprovedor de RN049, com suporte simultâneo a Font Awesome Free, Lucide e coleções Iconify autorizadas. A escolha DEVE priorizar correspondência semântica inequívoca, aparência flat/solid e monocromática quando compatível com o padrão visual, sem forçar equivalência inadequada nem descaracterizar coleção baseada em traço. Somente os SVGs efetivamente usados DEVEM ser incorporados ao código distribuído, sem CDN, API de ícones ou duplicação evitável em múltiplos formatos. Emojis inseridos no conteúdo da mensagem NÃO DEVEM ser substituídos por ícones.
+
+300 O painel `Modelo de mensagem` da GUI deve oferecer controle identificado por ícone e hint `Baixar versão offline`, que entregue `WhatSend-Modelo-Offline.html` correspondente à versão instalada, produzido e validado pelo pipeline canônico. A transferência deve preservar o nome determinístico, informar preparação, conclusão e falha e nunca entregar silenciosamente artefato ausente, inválido ou de versão divergente. Essa ação pertence somente à GUI executora e constitui a única exceção de controle à projeção literal do painel no próprio bundle offline.
+
+Revisões 35b8c91 e 423946f de implementação. ef43554 é o snapshot de conferência. Os testes são evidência complementar.
+
+## E01 35b8c913ed46ed8a231f7643b84fa462e5ed2471:scripts/sync-gui-icons.js:24–60
+  24   fa("solid", "file", "faFile", ["editor:new"]),
+  25   fa("solid", "paragraph", "faParagraph", ["editor:posting"]),
+  26   fa("solid", "pen", "faPen", ["session:rename"]),
+  27   fa("solid", "plus", "faPlus", ["session:new", "editor:new-tab"]),
+  28   fa("solid", "power-off", "faPowerOff", ["header:shutdown"]),
+  29   fa("solid", "file-arrow-down", "faFileArrowDown", ["editor:save"]),
+  30   fa("solid", "file-arrow-up", "faFileArrowUp", ["editor:open", "csv:open"]),
+  31   fa("solid", "floppy-disk", "faFloppyDisk", ["editor:local-save"]),
+  32   fa("solid", "gear", "faGear", ["header:settings"]),
+  33   fa("solid", "strikethrough", "faStrikethrough", ["editor:strikethrough"]),
+  34   fa("solid", "trash", "faTrash", ["session:remove", "editor:remove-tab"]),
+  35   fa("brands", "youtube", "faYoutube", ["help:video"]),
+  36   lucide("file-spreadsheet", "FileSpreadsheet", ["editor:save-csv", "csv:save"]),
+  37   lucide("package-check", "PackageCheck", ["editor:save-package"]),
+  38   lucide("package-open", "PackageOpen", ["editor:open-package"]),
+  39   lucide("variable", "Variable", ["editor:variable"]),
+  40   lucide("message-circle-more", "MessageCircleMore", ["editor:last-conversation"]),
+  41   lucide("message-circle-check", "MessageCircleCheck", ["editor:in-conversation"]),
+  42   lucide("git-fork", "GitFork", ["editor:if-function"]),
+  43   lucide("split", "Split", ["editor:if-else"]),
+  44   lucide("workflow", "Workflow", ["editor:logic"]),
+  45   lucide("calculator", "Calculator", ["editor:math"]),
+  46   lucide("pause", "Pause", ["editor:pause"]),
+  47   lucide("sun", "Sun", ["editor:day-period"]),
+  48   lucide("layers", "Layers", ["editor:variant"]),
+  49   lucide("table-rows-split", "TableRowsSplit", ["csv:add-row"]),
+  50   lucide("list-x", "ListX", ["csv:delete-rows"]),
+  51   lucide("table-columns-split", "TableColumnsSplit", ["csv:add-column"]),
+  52   lucide("columns-3-cog", "Columns3Cog", ["csv:rename-column"]),
+  53   lucide("panel-right-close", "PanelRightClose", ["csv:remove-column"]),
+  54   lucide("database-x", "DatabaseX", ["csv:clear-storage"]),
+  55   iconify("game-icons", "upgrade", "@iconify-json/game-icons", ["header:update"]),
+  56   iconify("streamline-sharp", "download-box-1-solid", "@iconify-json/streamline-sharp", ["header:offline-download"]),
+  57 ]);
+  58
+  59 if (require.main === module) syncGuiIcons({ checkOnly: CHECK_ONLY });
+  60
+
+## E02 35b8c913ed46ed8a231f7643b84fa462e5ed2471:scripts/sync-gui-icons.js:78–95
+  78 function syncGuiIcons(options = {}) {
+  79   const entries = Object.fromEntries(SELECTIONS.map(loadSelection));
+  80   assertUniqueGeometryWithinProvider(entries);
+  81   const generated = renderModule(entries);
+  82   if (options.checkOnly) {
+  83     if (!fs.existsSync(OUTPUT_PATH) || fs.readFileSync(OUTPUT_PATH, "utf8") !== generated) {
+  84       throw new Error("Catálogo de ícones divergente; execute npm run icons:sync.");
+  85     }
+  86     console.log(`Catálogo de ícones íntegro: ${Object.keys(entries).length} itens usados.`);
+  87     return entries;
+  88   }
+  89   fs.writeFileSync(OUTPUT_PATH, generated, "utf8");
+  90   console.log(`Catálogo de ícones atualizado: ${path.relative(ROOT_DIR, OUTPUT_PATH)} (${Object.keys(entries).length} itens).`);
+  91   return entries;
+  92 }
+  93
+  94 function loadSelection(selection) {
+  95   const packageJson = require(`${selection.packageName}/package.json`);
+
+## E03 35b8c913ed46ed8a231f7643b84fa462e5ed2471:src/gui-icons.js:59–93
+  59 function renderGuiIconSprite() {
+  60   const symbols = Object.entries(GUI_ICON_DEFINITIONS)
+  61     .map(([key, definition]) => renderIconSymbol(key, definition))
+  62     .join("");
+  63   return `<svg class="wa-icon-sprite" aria-hidden="true" focusable="false">${symbols}</svg>`;
+  64 }
+  65
+  66 function renderGuiIcon(input, options = {}) {
+  67   const key = resolveGuiIconKey(input);
+  68   const label = options.label ? ` aria-label="${escapeHtml(options.label)}"` : " aria-hidden=\"true\"";
+  69   const className = options.className ? ` ${escapeHtml(options.className)}` : "";
+  70   return `<svg class="wa-icon${className}" data-icon-key="${escapeHtml(key)}"${label} focusable="false"><use href="#wa-icon-${iconDomId(key)}"></use></svg>`;
+  71 }
+  72
+  73 function resolveGuiIconKey(input) {
+  74   const requested = String(input || "").trim();
+  75   if (GUI_ICON_DEFINITIONS[requested]) return requested;
+  76   const normalized = normalizeIconInput(requested);
+  77   const alias = GUI_ICON_ALIASES[requested] || GUI_ICON_ALIASES[normalized];
+  78   if (alias && GUI_ICON_DEFINITIONS[alias]) return alias;
+  79   throw new Error(`Ícone qualificado não configurado: ${requested || "(vazio)"}`);
+  80 }
+  81
+  82 function getGuiIconManifest() {
+  83   return Object.fromEntries(Object.entries(GUI_ICON_DEFINITIONS).map(([key, definition]) => [key, {
+  84     collection: definition.collection,
+  85     consumers: definition.consumers.slice(),
+  86     license: definition.license,
+  87     licenseUrl: definition.licenseUrl,
+  88     package: definition.package,
+  89     provider: definition.provider,
+  90     sourceUrl: definition.sourceUrl,
+  91     style: definition.style,
+  92     version: definition.version,
+  93   }]));
+
+## E04 35b8c913ed46ed8a231f7643b84fa462e5ed2471:src/gui.js:3424–3427
+3424         <button id="saveOfflineButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("iconify:streamline-sharp:download-box-1-solid")}</button>
+3425         <button id="updateButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.update)}" aria-label="Atualizar">${renderGuiIcon("iconify:game-icons:upgrade")}</button>
+3426         <button id="settingsButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.settings)}" aria-label="Configurações">${renderGuiIcon("fontawesome:solid:gear")}</button>
+3427         <button id="shutdownButton" class="icon-button shutdown-button" type="button" data-hint="${escapeHtml(GUI_HINTS.shutdown)}" aria-label="Desligar">${renderGuiIcon("fontawesome:solid:power-off")}</button>
+
+## E05 35b8c913ed46ed8a231f7643b84fa462e5ed2471:src/gui.js:3489–3495
+3489               <span class="toolbar-separator" aria-hidden="true"></span>
+3490               <button type="button" id="saveTemplateButton" data-hint="${escapeHtml(GUI_HINTS.save)}" aria-label="Salvar">${renderGuiIcon("fontawesome:solid:file-arrow-down")}</button>
+3491               <button type="button" id="openTemplateButton" data-hint="${escapeHtml(GUI_HINTS.open)}" aria-label="Abrir">${renderGuiIcon("fontawesome:solid:file-arrow-up")}</button>
+3492               <button type="button" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
+3493               <button type="button" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
+3494               <button type="button" id="savePackageCsvButton" data-hint="Salvar o CSV importado do pacote" aria-label="Salvar CSV do pacote">${renderGuiIcon("lucide:file-spreadsheet")}</button>
+3495             </div>
+
+## E06 35b8c913ed46ed8a231f7643b84fa462e5ed2471:src/gui.js:4638–4648
+4638       emojiOptions.forEach(([emoji, label]) => {
+4639         const option = document.createElement("button");
+4640         option.type = "button";
+4641         option.setAttribute("role", "menuitem");
+4642         option.title = label;
+4643         option.textContent = emoji;
+4644         option.addEventListener("click", () => {
+4645           insertTextAtCursor(emoji);
+4646           closeEmojiMenu();
+4647         });
+4648         emojiMenu.append(option);
+
+## E07 423946f6ac5fb43dffd4a414668b5725c27af477:src/gui.js:638–652
+ 638   if (req.method === "GET" && url.pathname === "/api/offline-bundle/download") {
+ 639     const { OFFLINE_BUNDLE_NAME, buildOfflineBundle } = require("../scripts/build-offline-bundle");
+ 640     const targetDir = path.join(GUI_RUNTIME_DIR, "offline-bundle");
+ 641     pushGuiLog(context.state, { message: "Preparando bundle offline validado.", type: "info" });
+ 642     try {
+ 643       const built = buildOfflineBundle(targetDir);
+ 644       sendDownload(res, built.outputPath, OFFLINE_BUNDLE_NAME, "text/html; charset=utf-8");
+ 645       pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_BUNDLE_NAME}.`, type: "success" });
+ 646     } catch (error) {
+ 647       pushGuiLog(context.state, { message: `Bundle offline não foi entregue: ${error.message}`, type: "error" });
+ 648       throw error;
+ 649     }
+ 650     return;
+ 651   }
+ 652
+
+## E08 423946f6ac5fb43dffd4a414668b5725c27af477:src/gui.js:3324–3337
+3324       <div>
+3325         <h1>Disparador WhatsApp</h1>
+3326         <p>Acompanhe a conexão do WhatsApp e configure a execução local.</p>
+3327       </div>
+3328       <div class="header-actions">
+3329         <div class="status-pill" id="statusPill">Aguardando</div>
+3330         <button id="saveOfflineButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("cloudDownload")}</button>
+3331         <button id="updateButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.update)}" aria-label="Atualizar">${renderGuiIcon("f0ed")}</button>
+3332         <button id="settingsButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.settings)}" aria-label="Configurações">${renderGuiIcon("settings")}</button>
+3333         <button id="shutdownButton" class="icon-button shutdown-button" type="button" data-hint="${escapeHtml(GUI_HINTS.shutdown)}" aria-label="Desligar">${renderGuiIcon("power")}</button>
+3334       </div>
+3335     </header>
+3336
+3337     <div class="layout">
+
+## E09 423946f6ac5fb43dffd4a414668b5725c27af477:src/gui.js:5824–5838
+5824     saveOfflineButton.addEventListener("click", () => {
+5825       saveOfflineButton.disabled = true;
+5826       showMessage("Preparando versão offline validada...", "warning");
+5827       const link = document.createElement("a");
+5828       link.href = "/api/offline-bundle/download";
+5829       link.download = "WhatSend-Modelo-Offline.html";
+5830       document.body.append(link);
+5831       link.click();
+5832       link.remove();
+5833       window.setTimeout(() => {
+5834         saveOfflineButton.disabled = false;
+5835         showMessage("Download da versão offline solicitado.", "ok");
+5836       }, 500);
+5837     });
+5838
+
+## E10 423946f6ac5fb43dffd4a414668b5725c27af477:scripts/build-offline-bundle.js:23–45
+  23 const ROOT_DIR = path.resolve(__dirname, "..");
+  24 const OFFLINE_BUNDLE_NAME = "WhatSend-Modelo-Offline.html";
+  25
+  26 function buildOfflineBundle(outputDir) {
+  27   const csvSource = readInlineSource("src/csv-contract.js");
+  28   const packageSource = readInlineSource("src/whatsend-package.js");
+  29   const advisorySource = readInlineSource("src/template-advisory.js");
+  30   const expressionSource = wrapCommonJsSource(readInlineSource("src/expression.js"), "WhatSendExpression");
+  31   const tabulatorSource = readInlineSource("node_modules/tabulator-tables/dist/js/tabulator.min.js");
+  32   const tabulatorCss = fs.readFileSync(path.join(ROOT_DIR, "node_modules/tabulator-tables/dist/css/tabulator.min.css"), "utf8");
+  33   const tabulatorLicense = fs.readFileSync(path.join(ROOT_DIR, "node_modules/tabulator-tables/LICENSE"), "utf8");
+  34   const favicon = toDataUri("src/brand/html-favicon/favicon.svg", "image/svg+xml");
+  35   const parityManifest = buildParityManifest();
+  36   const canonicalEditor = buildCanonicalEditorProjection();
+  37   const html = renderOfflineHtml({ advisorySource, canonicalEditor, csvSource, expressionSource, favicon, packageSource, parityManifest, tabulatorCss, tabulatorLicense, tabulatorSource });
+  38   validateOfflineBundle(html);
+  39   fs.mkdirSync(outputDir, { recursive: true });
+  40   const outputPath = path.join(outputDir, OFFLINE_BUNDLE_NAME);
+  41   fs.writeFileSync(outputPath, html, "utf8");
+  42   const sha256 = crypto.createHash("sha256").update(html, "utf8").digest("hex");
+  43   fs.writeFileSync(`${outputPath}.sha256`, `${sha256}  ${OFFLINE_BUNDLE_NAME}\n`, "utf8");
+  44   return { outputPath, sha256 };
+  45 }
+
+## E11 423946f6ac5fb43dffd4a414668b5725c27af477:scripts/build-offline-bundle.js:197–219
+ 197 function validateOfflineBundle(html) {
+ 198   const forbidden = [
+ 199     /<(?:script|link|img|iframe|audio|video|source)\b[^>]+(?:src|href)\s*=\s*["'](?!data:|#)/iu,
+ 200     /\b(?:WebSocket|EventSource)\s*\(/u,
+ 201     /\bimport\s*\(/u,
+ 202   ];
+ 203   for (const pattern of forbidden) {
+ 204     if (pattern.test(html)) throw new Error(`Bundle offline contém dependência externa proibida: ${pattern}`);
+ 205   }
+ 206   for (const required of [
+ 207     "WhatSendCsv",
+ 208     "WhatSendPackage",
+ 209     "WhatSendAdvisory",
+ 210     "WhatSendExpression",
+ 211     "Em desenvolvimento: este software pode conter erros.",
+ 212     "Content-Security-Policy",
+ 213     "connect-src 'none'",
+ 214     'id="insertAttachmentButton"',
+ 215     'id="templatePreview"',
+ 216     "Renomear coluna",
+ 217     "sourceParity",
+ 218     "data:image/svg+xml;base64,",
+ 219   ]) {
+
+## E12 423946f6ac5fb43dffd4a414668b5725c27af477:test/equalizer-expression.test.js:56–66
+  56   try {
+  57     const gui = renderGuiHtml();
+  58     const built = buildOfflineBundle(directory);
+  59     const offline = fs.readFileSync(built.outputPath, "utf8");
+  60     for (const action of COMMON_EDITOR_ACTIONS) {
+  61       assert.match(gui, new RegExp(`data-editor-action="${action.id}"`, "u"));
+  62       assert.match(offline, new RegExp(`data-editor-action="${action.id}"`, "u"));
+  63     }
+  64     assert.doesNotMatch(offline, /id="saveOfflineButton"/u);
+  65     assert.match(offline, /WhatSendExpression/u);
+  66   } finally {
+
+## E13 ef43554738f137ba0c15476101cadf6e957bf681:src/gui.js:3440–3451
+3440       <div>
+3441         <h1>Disparador WhatsApp</h1>
+3442         <p>Acompanhe a conexão do WhatsApp e configure a execução local.</p>
+3443       </div>
+3444       <div class="header-actions">
+3445         <div class="status-pill" id="statusPill">Aguardando</div>
+3446         <button id="saveOfflineButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.saveOffline)}" aria-label="Baixar versão offline">${renderGuiIcon("iconify:streamline-sharp:download-box-1-solid")}</button>
+3447         <button id="updateButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.update)}" aria-label="Atualizar">${renderGuiIcon("iconify:game-icons:upgrade")}</button>
+3448         <button id="settingsButton" class="icon-button" type="button" data-hint="${escapeHtml(GUI_HINTS.settings)}" aria-label="Configurações">${renderGuiIcon("fontawesome:solid:gear")}</button>
+3449         <button id="shutdownButton" class="icon-button shutdown-button" type="button" data-hint="${escapeHtml(GUI_HINTS.shutdown)}" aria-label="Desligar">${renderGuiIcon("fontawesome:solid:power-off")}</button>
+3450       </div>
+3451     </header>
+
+## E14 ef43554738f137ba0c15476101cadf6e957bf681:src/gui.js:6003–6018
+6003     saveOfflineButton.addEventListener("click", () => {
+6004       saveOfflineButton.disabled = true;
+6005       showMessage("Preparando versão offline validada...", "warning");
+6006       const link = document.createElement("a");
+6007       link.href = "/api/offline-bundle/download";
+6008       link.download = "WhatSend-Modelo-Offline.html";
+6009       document.body.append(link);
+6010       link.click();
+6011       link.remove();
+6012       window.setTimeout(() => {
+6013         saveOfflineButton.disabled = false;
+6014         showMessage("Download da versão offline solicitado.", "ok");
+6015       }, 500);
+6016     });
+6017
+6018     updateButton.addEventListener("click", () => {
+
+## E15 ef43554738f137ba0c15476101cadf6e957bf681:src/gui.js:647–661
+ 647   if (req.method === "GET" && url.pathname === "/api/offline-bundle/download") {
+ 648     const { OFFLINE_BUNDLE_NAME, buildOfflineBundle } = require("../scripts/build-offline-bundle");
+ 649     const targetDir = path.join(GUI_RUNTIME_DIR, "offline-bundle");
+ 650     pushGuiLog(context.state, { message: "Preparando bundle offline validado.", type: "info" });
+ 651     try {
+ 652       const built = buildOfflineBundle(targetDir);
+ 653       sendDownload(res, built.outputPath, OFFLINE_BUNDLE_NAME, "text/html; charset=utf-8");
+ 654       pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_BUNDLE_NAME}.`, type: "success" });
+ 655     } catch (error) {
+ 656       pushGuiLog(context.state, { message: `Bundle offline não foi entregue: ${error.message}`, type: "error" });
+ 657       throw error;
+ 658     }
+ 659     return;
+ 660   }
+ 661

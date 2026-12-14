@@ -193,7 +193,7 @@ Ao alternar, encerrar ou remover uma sessão em uso, o navegador controlado deve
 
 ### RN016 - Operação Local e Privacidade
 
-Dados de clientes não devem ser transmitidos para sistemas terceiros, exceto para o próprio WhatsApp durante o envio e para URLs de anexos explicitamente declaradas no template.
+Dados de clientes não devem ser transmitidos para sistemas terceiros, exceto para o próprio WhatsApp durante o envio e para URLs de anexos explicitamente declaradas no template. [PENDENTE-CODIGO]
 
 O projeto deve declarar de forma clara que se destina a comunicação legítima, proporcional e consentida com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos. [298bc5f]
 

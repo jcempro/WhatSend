@@ -174,3 +174,11 @@ O job `dbe09408-4fdf-41a2-b436-3162f659f695` entregou um parecer novo de seis li
 Doze testes focais passaram. Uma verificação isolada do armazenamento do editor com limite de dois modelos confirmou o nome reservado, a exclusão do autosalvamento da contagem, a preservação dos dados ao tentar ultrapassar o limite, a ordem das guias após a leitura e a rejeição de esquema inválido.
 
 Foram adicionados 19 vínculos. Das 242 lacunas iniciais, 94 têm vínculo histórico, 1 aguarda código na linha 192 e 147 seguem sem mapa. A próxima unidade examina exclusivamente a linha 196 com trechos identificados do histórico e da implementação atual em `fontes-privacidade-196.txt`.
+
+## Revisão da linha 196
+
+O job `15898cec-7906-42dc-8c73-886741f28fbb` leu as fontes e gravou o parecer bruto em `parecer-privacidade-196.md`. O quarto passo falhou de forma determinística na conferência de formato. O texto trazia seções e parágrafos, enquanto o verificador exigia quatro campos em uma linha. O recibo registrou WORKER_INCOMPLETE aos 484,654 segundos. A árvore local coincidiu com o estado Git do recibo: dev estava 16 commits à frente de origin/dev, o parecer era novo e o lock, .trunk e .vscode já tinham mudanças locais. A revisão Q8S 4/10 foi registrada na revisão 1.
+
+O supervisor preservou o parecer bruto. A versão revista em `revisao-privacidade-196.md` distingue snapshots históricos, corrige o alcance da interpolação e retira da decisão a exigência de hash de conteúdo, ausente da linha 196. No código atual, normalizeMediaSource limpa espaços e delimitadores. A pré-validação em src/media.js aplica a resolução de arquivo aos anexos locais e deixa as URLs para a etapa de leitura da mídia. A requisição usa o destino extraído após a interpolação. Isso fundamenta uma pendência de código da FT-032 para restringir os destinos externos que recebem dados de cliente às exceções declaradas. O exame não usou dados de clientes nem tráfego externo.
+
+O saldo das 242 lacunas passa a 94 vínculos históricos, 2 pendências de implementação e 146 sentenças sem mapa. Para as linhas 298 e 300, o lote seguinte parte de uma seleção menor e de duas linhas de parecer já estruturadas para edição. A validação de formato continua obrigatória.

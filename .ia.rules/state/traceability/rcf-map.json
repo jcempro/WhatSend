@@ -663,6 +663,21 @@
     },
     {
       "artifacts": [
+        "src/campaign.js",
+        "src/media.js",
+        "src/template.js"
+      ],
+      "commit": "",
+      "ft": "FT-032",
+      "id": "2a5f26635b096ca12c59922e",
+      "line": 196,
+      "rcf": "RCF.md",
+      "sentenceSha256": "6295b28a0bc939e7f3d250ad4e6f6b74ff53ed3900f08a1a66f0c62e28641f01",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "README.md",
         "src/notice.js"
       ],
