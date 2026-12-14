@@ -1,5 +1,7 @@
-FT-036|nome=Contrato de entrada de dados e ações do editor offline|tipo=implementacao_normativa|prioridade=alta|status=em andamento
-release=v0.4.3-beta;issues=7
-origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json
+FT-036|nome=Contrato de entrada de dados e ações do editor offline|tipo=implementacao_normativa|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T15:35:27.111Z|validacao=pendente_desenvolvedor
 objetivo=Registrar navegação, distinção entre filtro e registro e inserções pelo editor canônico.
-etapas=1/2 Equalizar RN039 e RN052. 2/2 Validar mapa do RCF.
+origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json
+resultado=Normas da grade, inserções e leitura de anexos equalizadas e rastreadas.
+verificacoes=263 sentenças validadas. Contratos implementados em 335ebef.
+pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
+historico=.ia.rules/state/history/FT-036.ia|sha256=7acd52035f90101c221d2598df6082f2456efffd425a6b759728247a7329a334

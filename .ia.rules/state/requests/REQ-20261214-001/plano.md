@@ -52,3 +52,12 @@ A FT-036 equaliza RN039/RN052 no RCF e a FT-037 implementa o contrato. A FT-032 
 ## Validação da correção da issue #7
 
 O commit 335ebef corrige a grade, as 11 ações, a restauração de dados e a interoperabilidade de anexos. O parser aceita também arquivos salvos pelo HTML anterior. O navegador testou a criação de linha com Tab, o retorno com Shift+Tab, a edição e exclusão da linha, a recarga da grade e a exportação de um OGG cujos bytes foram conferidos pelo executor. Na GUI Node, a suíte exerceu a liberação após falha externa e os botões de criar, renomear e excluir sessões em uma instalação de teste. O cliente de transporte foi simulado para esse ensaio de sessões. A suíte local passou em 201/201 e o lint aprovou 21 scripts. As issues #2, #3 e #6 foram encerradas com evidências da v0.4.2-beta. A publicação v0.4.3-beta entrega as correções complementares das issues #1, #4, #5 e #7.
+
+
+## Distribuição conferida e encerramentos
+
+A [v0.4.3-beta](https://github.com/jcempro/WhatSend/releases/tag/v0.4.3-beta) foi publicada pelo [workflow 49323236610](https://github.com/jcempro/WhatSend/actions/runs/49323236610). A tag aponta para 6490fb7 e o commit de release é 6403914. Os quatro hashes dos downloads coincidiram com os valores oficiais. O HTML tem 664.721 bytes e SHA-256 f75ecc6c4780bab72a4b3429f32ff2b3baff875bc7630f3d6e1ea90a4cdaa03e. Conferimos os mesmos bytes no ZIP e na instalação de teste após atualizar de 0.4.2-beta pelo lançador do Windows. O CSV de teste foi preservado e a auditoria npm de produção retornou zero vulnerabilidades.
+
+O teste de intercâmbio em Chrome passou sobre o HTML distribuído e a GUI da instalação atualizada. O commit 626939d ajusta a sondagem do teste para aguardar que o Chrome termine de escrever o JSON antes de conferir a integridade. As sete issues foram consultadas no GitHub após o fechamento e todas constavam como CLOSED/COMPLETED, com comentário de evidência e rótulo agents:fixed.
+
+O aceite humano registrado cobre a abertura da imagem e a reprodução da voz no aparelho. A verificação da interface após o último relato foi realizada no Chrome em instalação de teste. As FTs conservam a distinção entre validação técnica e aceite pessoal.

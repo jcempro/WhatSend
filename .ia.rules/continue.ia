@@ -60,14 +60,13 @@ verificacoes=RCF global aprovado, 263 sentenças.
 pendencias=Aceites funcionais e implementação continuam na FT-032.
 historico=.ia.rules/state/history/FT-031.ia|sha256=b1d6235bb311a02c2561fc256a3404ded3b646979bcffbde25b51503cab4ec8c
 
-FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=implementacao_codigo|escopo=Tecnico|prioridade=alta|status=em andamento
-release=v0.4.3-beta;issues=1,4,5
-origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
+FT-032|nome=Corrigir campanha, sessões, mídia, editor e dependências|tipo=implementacao_codigo|escopo=Tecnico|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T15:35:27.111Z|validacao=pendente_desenvolvedor
 objetivo=Implementar e comprovar separadamente os aceites das cinco issues e do TODO visual na distribuição Node e no bundle offline conforme suas capacidades.
-dependencias=Validação global do mapa aprovada em ec919f2 (263/263); autorização posterior recebida no pedido da FT-033. FT-030 aguarda validação própria.
-proximo_ponto_executavel=FT-032: consultas de número e histórico limitadas e interrompíveis nos dois modos, áudio Opus por extensão corrigido em 80afcda. Suíte 199/199, auditoria npm zero. Ensaio real: voz e imagem com ACK 2. Destinatário confirmou reprodução como voz e abertura da imagem. Aceites humanos do editor e das sessões permanecem pendentes.
-etapas=1. Campanha e sessões (#4/#5); 2. Mídia e ordem de envio (#1/#3); 3. Auditoria e correções compatíveis de dependências (#2); 4. Editor e interoperabilidade (#1/TODO); 5. Validação integrada e evidências por issue.
-contexto=.ia.rules/state/contexts/REQ-20261213-001/master.md
+origem=.ia.rules/state/requests/REQ-20261213-001/manifesto.json;vinculo=FT-031,FT-030
+resultado=Campanha, mídia, sessões e editor validados. Issues #1 a #5 encerradas.
+verificacoes=201 testes Windows. Voz e imagem confirmadas pelo destinatário, CRUD em Chrome.
+pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
+historico=.ia.rules/state/history/FT-032.ia|sha256=c279402c04938bd8eb32eafdd593ea5e527c0b17b192b3dfa4b94b1f03721838
 
 FT-033|nome=Recuperar rastreabilidade histórica do RCF|tipo=manutencao_rastreabilidade|escopo=Tecnico|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T10:16:07.222Z|validacao=pendente_desenvolvedor
 objetivo=Recuperar a ligação entre as 242 sentenças históricas sem mapa e os commits de implementação verificáveis, preservando texto, 14 vínculos existentes e 7 pendências da RN052.
@@ -93,14 +92,18 @@ verificacoes=200 testes Windows; hashes 4/4; atualização e download final por 
 pendencias=Nenhuma pendência funcional; validação humana do TODO permanece externa.
 historico=.ia.rules/state/history/FT-035.ia|sha256=c46423e3e2adc971dda6c3d21a53bc610e8f152326794d63e02fed8d82f53875
 
-FT-036|nome=Contrato de entrada de dados e ações do editor offline|tipo=implementacao_normativa|prioridade=alta|status=em andamento
-release=v0.4.3-beta;issues=7
-origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json
+FT-036|nome=Contrato de entrada de dados e ações do editor offline|tipo=implementacao_normativa|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T15:35:27.111Z|validacao=pendente_desenvolvedor
 objetivo=Registrar navegação, distinção entre filtro e registro e inserções pelo editor canônico.
-etapas=1/2 Equalizar RN039 e RN052. 2/2 Validar mapa do RCF.
+origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json
+resultado=Normas da grade, inserções e leitura de anexos equalizadas e rastreadas.
+verificacoes=263 sentenças validadas. Contratos implementados em 335ebef.
+pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
+historico=.ia.rules/state/history/FT-036.ia|sha256=7acd52035f90101c221d2598df6082f2456efffd425a6b759728247a7329a334
 
-FT-037|nome=Restaurar edição e navegação do bundle offline|tipo=implementacao_codigo|prioridade=alta|status=planejada
-release=v0.4.3-beta;issues=7
-origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json;vinculo=FT-036,FT-032
+FT-037|nome=Restaurar edição e navegação do bundle offline|tipo=implementacao_codigo|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T15:35:27.111Z|validacao=pendente_desenvolvedor
 objetivo=Corrigir a edição por teclado, ações de composição e integração do HTML com o executor.
-etapas=1/3 Corrigir os controles identificados. 2/3 Exercitar funções do HTML distribuído em Chrome. 3/3 Integrar estado da GUI e publicar release.
+origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json;vinculo=FT-036,FT-032
+resultado=Editor offline corrigido e distribuído na v0.4.3-beta. Issue #7 encerrada.
+verificacoes=Quatro hashes verificados e HTML distribuído aprovado no Chrome após upgrade.
+pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
+historico=.ia.rules/state/history/FT-037.ia|sha256=0bc5d12e20d9b6fea81ecc99c1da9ea8d55a25f07149b25b9af1dd24c9c04b68

@@ -212,6 +212,13 @@
       "state": "pendente-validacao"
     },
     {
+      "id": "FT-032",
+      "name": "Corrigir campanha, sessões, mídia, editor e dependências",
+      "path": ".ia.rules/state/history/FT-032.ia",
+      "sha256": "c279402c04938bd8eb32eafdd593ea5e527c0b17b192b3dfa4b94b1f03721838",
+      "state": "pendente-validacao"
+    },
+    {
       "id": "FT-033",
       "name": "Recuperar rastreabilidade histórica do RCF",
       "path": ".ia.rules/state/history/FT-033.ia",
@@ -230,6 +237,20 @@
       "name": "Distribuição do editor offline e release incremental",
       "path": ".ia.rules/state/history/FT-035.ia",
       "sha256": "c46423e3e2adc971dda6c3d21a53bc610e8f152326794d63e02fed8d82f53875",
+      "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-036",
+      "name": "Contrato de entrada de dados e ações do editor offline",
+      "path": ".ia.rules/state/history/FT-036.ia",
+      "sha256": "7acd52035f90101c221d2598df6082f2456efffd425a6b759728247a7329a334",
+      "state": "pendente-validacao"
+    },
+    {
+      "id": "FT-037",
+      "name": "Restaurar edição e navegação do bundle offline",
+      "path": ".ia.rules/state/history/FT-037.ia",
+      "sha256": "0bc5d12e20d9b6fea81ecc99c1da9ea8d55a25f07149b25b9af1dd24c9c04b68",
       "state": "pendente-validacao"
     }
   ]

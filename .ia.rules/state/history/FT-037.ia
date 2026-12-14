@@ -1,0 +1,8 @@
+FT-037|nome=Restaurar edição e navegação do bundle offline|tipo=implementacao_codigo|prioridade=alta|status=concluida|autorizacao=humana|conclusao=2026-12-14T15:35:27.111Z
+release=v0.4.3-beta;issues=7
+origem=.ia.rules/state/requests/REQ-20261214-001/issue-7.json;vinculo=FT-036,FT-032
+objetivo=Corrigir a edição por teclado, ações de composição e integração do HTML com o executor.
+etapas=1/3 Corrigir os controles identificados. 2/3 Exercitar funções do HTML distribuído em Chrome. 3/3 Integrar estado da GUI e publicar release.
+resultado=Editor offline corrigido e distribuído na v0.4.3-beta. Issue #7 encerrada.
+verificacoes=Quatro hashes verificados e HTML distribuído aprovado no Chrome após upgrade.
+pendencias=Aceite pessoal do desenvolvedor registrado separadamente.
