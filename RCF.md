@@ -189,15 +189,15 @@ A autenticação do WhatsApp deve permanecer armazenada localmente em `./.wwebjs
 
 Deve ser possível isolar uma sessão alternativa por `WA_CLIENT_ID`. [35dbc15]
 
-Ao alternar, encerrar ou remover uma sessão em uso, o navegador controlado deve ser encerrado de forma graciosa antes de qualquer reinício ou exclusão do diretório de autenticação, aguardando tempo suficiente para que o perfil local seja gravado. Se o encerramento seguro não puder ser confirmado, a exclusão da sessão ativa deve ser cancelada para evitar corrupção ou perda parcial de autenticação.
+Ao alternar, encerrar ou remover uma sessão em uso, o navegador controlado deve ser encerrado de forma graciosa antes de qualquer reinício ou exclusão do diretório de autenticação, aguardando tempo suficiente para que o perfil local seja gravado. Se o encerramento seguro não puder ser confirmado, a exclusão da sessão ativa deve ser cancelada para evitar corrupção ou perda parcial de autenticação. [PENDENTE-CODIGO]
 
 ### RN016 - Operação Local e Privacidade
 
 Dados de clientes não devem ser transmitidos para sistemas terceiros, exceto para o próprio WhatsApp durante o envio e para URLs de anexos explicitamente declaradas no template.
 
-O projeto deve declarar de forma clara que se destina a comunicação legítima, proporcional e consentida com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos.
+O projeto deve declarar de forma clara que se destina a comunicação legítima, proporcional e consentida com clientes reais, assinantes, contatos que autorizaram contato ou públicos próprios e legítimos. [298bc5f]
 
-O projeto deve se posicionar expressamente contra uso massivo, abusivo, enganoso, invasivo, como spam, scraping, assédio, fraude, envio sem consentimento ou qualquer prática que viole leis, termos de serviço, privacidade ou direitos de terceiros.
+O projeto deve se posicionar expressamente contra uso massivo, abusivo, enganoso, invasivo, como spam, scraping, assédio, fraude, envio sem consentimento ou qualquer prática que viole leis, termos de serviço, privacidade ou direitos de terceiros. [298bc5f]
 
 ### RN017 - Integridade dos Dados de Entrada
 
@@ -219,11 +219,11 @@ Arquivos mínimos:
 
 ### RN019 - Saída de Console
 
-O console deve exibir status compacto e legível, com progresso, enviados, pulos, erros e avisos. Quando suportado pelo terminal, deve usar cores e atualizar a linha de progresso sem inundar a tela.
+O console deve exibir status compacto e legível, com progresso, enviados, pulos, erros e avisos. Quando suportado pelo terminal, deve usar cores e atualizar a linha de progresso sem inundar a tela. [c170e37]
 
 Todo pulo deve apresentar motivo claro.
 
-Etapas potencialmente demoradas de anexos, especialmente envio de `.ogg`, retentativas, fallback de áudio de voz para áudio comum e espera por estabilização do WhatsApp Web, devem emitir progresso visual curto no terminal e na GUI para evitar percepção de travamento, sem repetir mensagens em excesso.
+Etapas potencialmente demoradas de anexos, especialmente envio de `.ogg`, retentativas, fallback de áudio de voz para áudio comum e espera por estabilização do WhatsApp Web, devem emitir progresso visual curto no terminal e na GUI para evitar percepção de travamento, sem repetir mensagens em excesso. [ce97388]
 
 ### RN020 - Pré-Validação Segura
 
@@ -233,24 +233,24 @@ O comando de checagem deve validar arquivos, estrutura de logs, template, anexos
 npm run check
 ```
 
-Para validação automatizada e CI, deve existir modo de checagem com fixtures versionadas, sem depender de `clientes.csv` e `texto.md` reais:
+Para validação automatizada e CI, deve existir modo de checagem com fixtures versionadas, sem depender de `clientes.csv` e `texto.md` reais: [298bc5f]
 
 ```text
 npm run check:test
 node main.js --check --check-csv CAMINHO.csv --check-template CAMINHO.md
 ```
 
-Os parâmetros `--check-csv` e `--check-template` devem aceitar paths relativos ou absolutos somente quando usados junto com `--check`.
+Os parâmetros `--check-csv` e `--check-template` devem aceitar paths relativos ou absolutos somente quando usados junto com `--check`. [298bc5f]
 
 Em caso de falha, o processamento deve ser interrompido antes do primeiro envio.
 
 ### RN021 - Navegador Compatível
 
-O sistema deve usar navegador Chromium compatível, detectando automaticamente Chrome, Chromium ou Edge em Windows, macOS e Linux, ou aceitando configuração manual por `PUPPETEER_EXECUTABLE_PATH` e `CHROME_EXECUTABLE_PATH`.
+O sistema deve usar navegador Chromium compatível, detectando automaticamente Chrome, Chromium ou Edge em Windows, macOS e Linux, ou aceitando configuração manual por `PUPPETEER_EXECUTABLE_PATH` e `CHROME_EXECUTABLE_PATH`. [97fc06e]
 
-Ao iniciar navegador controlado pelo projeto, devem ser aplicadas opções compatíveis para reduzir throttling de abas/janelas em segundo plano quando suportado pelo Chromium, sem depender disso como garantia absoluta de envio.
+Ao iniciar navegador controlado pelo projeto, devem ser aplicadas opções compatíveis para reduzir throttling de abas/janelas em segundo plano quando suportado pelo Chromium, sem depender disso como garantia absoluta de envio. [ca3820f]
 
-Quando o navegador já estiver aberto, só deve ser reutilizado se tiver sido iniciado com depuração remota e informado por `BROWSER_URL`, `BROWSER_WS_ENDPOINT` ou `CONNECT_EXISTING_BROWSER`.
+Quando o navegador já estiver aberto, só deve ser reutilizado se tiver sido iniciado com depuração remota e informado por `BROWSER_URL`, `BROWSER_WS_ENDPOINT` ou `CONNECT_EXISTING_BROWSER`. [35dbc15]
 
 ### RN022 - Interface Gráfica Local
 
@@ -262,11 +262,11 @@ A interface local deve ser iniciada no começo do fluxo para exibir status de au
 
 Durante o processamento de envio, a GUI deve exibir uma barra de progresso fina, fixa no topo da janela, visível apenas enquanto houver execução ativa. A barra deve avançar conforme destinatários forem concluídos, pulados ou falharem, com transição suave, animação discreta e cores profissionais que contrastem com a página sem prejudicar a leitura dos demais componentes.
 
-A GUI deve oferecer um botão de desligar que encerre o processo local, fechando o client controlado e a interface. O botão deve pedir confirmação antes de encerrar.
+A GUI deve oferecer um botão de desligar que encerre o processo local, fechando o client controlado e a interface. O botão deve pedir confirmação antes de encerrar. [ca3820f]
 
-Ao iniciar uma execução, a GUI deve exibir aviso não bloqueante de que, se áudio ou anexos parecerem lentos, pode ser necessário manter a aba do WhatsApp Web visível. A CLI deve emitir aviso equivalente no terminal.
+Ao iniciar uma execução, a GUI deve exibir aviso não bloqueante de que, se áudio ou anexos parecerem lentos, pode ser necessário manter a aba do WhatsApp Web visível. A CLI deve emitir aviso equivalente no terminal. [ca3820f]
 
-Ao executar pela GUI, se houver arquivo CSV selecionado manualmente ou múltiplas sessões disponíveis, deve ser exibida confirmação explícita com sessão, modelo, base de clientes e filtro antes de iniciar o envio, permitindo confirmar ou cancelar.
+Ao executar pela GUI, se houver arquivo CSV selecionado manualmente ou múltiplas sessões disponíveis, deve ser exibida confirmação explícita com sessão, modelo, base de clientes e filtro antes de iniciar o envio, permitindo confirmar ou cancelar. [ca3820f]
 
 Quando possível, a GUI deve ser aberta como aba no mesmo navegador controlado pelo WhatsApp Web. Se o navegador controlado ainda não estiver disponível ou não permitir nova aba, a GUI pode ser aberta no navegador padrão, registrando esse fallback de forma clara.
 
@@ -329,7 +329,7 @@ Quando houver apenas uma sessão, ela deve ser selecionada automaticamente. Quan
 
 Sessões nomeadas devem usar logs separados em `./logs/sessions/NOME_DA_SESSAO/`. A sessão padrão preserva os logs legados em `./logs/`.
 
-A GUI deve permitir criar, renomear, alternar e remover sessões. A remoção pela GUI deve permitir escolher qualquer sessão existente, inclusive sessão não ativa ou ainda não autenticada, sem exigir alternância prévia para ela. Como a sessão do WhatsApp é definida na inicialização do `LocalAuth`, alternar, criar ou remover a sessão ativa pela GUI pode reiniciar automaticamente o processo, fechar o navegador controlado atual e reabrir a interface na sessão escolhida. Se a última sessão persistida for removida, a próxima abertura deve retornar ao fluxo inicial de autenticação.
+A GUI deve permitir criar, renomear, alternar e remover sessões. A remoção pela GUI deve permitir escolher qualquer sessão existente, inclusive sessão não ativa ou ainda não autenticada, sem exigir alternância prévia para ela. Como a sessão do WhatsApp é definida na inicialização do `LocalAuth`, alternar, criar ou remover a sessão ativa pela GUI pode reiniciar automaticamente o processo, fechar o navegador controlado atual e reabrir a interface na sessão escolhida. Se a última sessão persistida for removida, a próxima abertura deve retornar ao fluxo inicial de autenticação. [5de1101]
 
 ### RN025 - Múltiplos Modelos
 

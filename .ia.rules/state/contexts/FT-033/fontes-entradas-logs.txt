@@ -1,0 +1,650 @@
+# FT-033 — integridade das entradas, privacidade, logs e pré-validação
+
+196 Dados de clientes não devem ser transmitidos para sistemas terceiros, exceto para o próprio WhatsApp durante o envio e para URLs de anexos explicitamente declaradas no template.
+204 O sistema não deve alterar `clientes.csv` nem `texto.md` durante validação ou envio.
+208 Todo resultado deve possuir rastreabilidade local.
+224 Todo pulo deve apresentar motivo claro.
+230 O comando de checagem deve validar arquivos, estrutura de logs, template, anexos locais, sessão e navegador antes de qualquer envio:
+245 Em caso de falha, o processamento deve ser interrompido antes do primeiro envio.
+
+## E01 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:289–300
+ 289 function readTextFile(filePath, label) {
+ 290   if (!fs.existsSync(filePath)) {
+ 291     throw new Error(`${label} não encontrado: ${filePath}`);
+ 292   }
+ 293
+ 294   const stat = fs.statSync(filePath);
+ 295   if (!stat.isFile()) {
+ 296     throw new Error(`${label} não é um arquivo: ${filePath}`);
+ 297   }
+ 298
+ 299   return fs.readFileSync(filePath, "utf8");
+ 300 }
+
+## E02 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:302–304
+ 302 function loadTemplate(filePath = PATHS.template) {
+ 303   return readTextFile(filePath, "Template");
+ 304 }
+
+## E03 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:306–345
+ 306 function loadCsv(filePath = PATHS.csv) {
+ 307   const csv = readTextFile(filePath, "CSV de clientes");
+ 308   let rows;
+ 309
+ 310   try {
+ 311     rows = parse(csv, {
+ 312       bom: true,
+ 313       skip_empty_lines: true,
+ 314       trim: true,
+ 315     });
+ 316   } catch (err) {
+ 317     throw new Error(`CSV inválido: ${err.message}`);
+ 318   }
+ 319
+ 320   if (rows.length === 0) {
+ 321     throw new Error("CSV inválido: arquivo vazio.");
+ 322   }
+ 323
+ 324   const header = rows[0].map((column) => String(column).trim());
+ 325   const missingColumns = REQUIRED_COLUMNS.filter(
+ 326     (column) => !header.includes(column),
+ 327   );
+ 328
+ 329   if (missingColumns.length > 0) {
+ 330     throw new Error(
+ 331       `CSV inválido: colunas obrigatórias ausentes: ${missingColumns.join(", ")}.`,
+ 332     );
+ 333   }
+ 334
+ 335   try {
+ 336     return parse(csv, {
+ 337       columns: (columns) => columns.map((column) => String(column).trim()),
+ 338       skip_empty_lines: true,
+ 339       bom: true,
+ 340       trim: true,
+ 341     });
+ 342   } catch (err) {
+ 343     throw new Error(`CSV inválido: ${err.message}`);
+ 344   }
+ 345 }
+
+## E04 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:376–381
+ 376 function initLogFiles(paths = PATHS) {
+ 377   ensureDirectory(paths.logsDir);
+ 378   ensureLogFile(paths.sent, "telefone;data_hora");
+ 379   ensureLogFile(paths.errors, "telefone;codigo;detalhe;data_hora");
+ 380   ensureLogFile(paths.warnings, "telefone;codigo;detalhe;data_hora");
+ 381 }
+
+## E05 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:389–395
+ 389 function appendLog(filePath, values) {
+ 390   fs.appendFileSync(
+ 391     filePath,
+ 392     `${values.map(formatLogValue).join(";")}\n`,
+ 393     "utf8",
+ 394   );
+ 395 }
+
+## E06 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:592–669
+ 592 async function processCampaign(client, paths = PATHS) {
+ 593   const enviados = loadAlreadySent(paths.sent);
+ 594   const template = loadTemplate(paths.template);
+ 595   const clientes = loadCsv(paths.csv);
+ 596
+ 597   console.log(`Clientes encontrados: ${clientes.length}`);
+ 598
+ 599   for (const cliente of clientes) {
+ 600     const telefone = sanitizePhone(cliente.telefone);
+ 601
+ 602     try {
+ 603       if (!telefone) {
+ 604         appendLog(paths.errors, [
+ 605           cliente.telefone,
+ 606           "TELEFONE_INVALIDO",
+ 607           "Telefone vazio ou sem dígitos.",
+ 608           new Date().toISOString(),
+ 609         ]);
+ 610
+ 611         console.log("Pulando registro sem telefone válido.");
+ 612         continue;
+ 613       }
+ 614
+ 615       if (enviados.has(telefone)) {
+ 616         console.log(`Pulando ${telefone} (já enviado)`);
+ 617         continue;
+ 618       }
+ 619
+ 620       const numberId = await client.getNumberId(telefone);
+ 621
+ 622       if (!numberId) {
+ 623         appendLog(paths.errors, [
+ 624           telefone,
+ 625           "NAO_REGISTRADO",
+ 626           "Número não encontrado no WhatsApp.",
+ 627           new Date().toISOString(),
+ 628         ]);
+ 629
+ 630         console.log(`${telefone} sem WhatsApp`);
+ 631         continue;
+ 632       }
+ 633
+ 634       const missingVariables = new Set();
+ 635       const mensagem = applyTemplate(template, cliente, {
+ 636         onMissingVariable: (field) => missingVariables.add(field),
+ 637       });
+ 638
+ 639       for (const field of missingVariables) {
+ 640         appendLog(paths.warnings, [
+ 641           telefone,
+ 642           "VARIAVEL_AUSENTE",
+ 643           field,
+ 644           new Date().toISOString(),
+ 645         ]);
+ 646
+ 647         console.warn(`Variável ausente para ${telefone}: ${field}`);
+ 648       }
+ 649
+ 650       await client.sendMessage(numberId._serialized, mensagem);
+ 651
+ 652       appendLog(paths.sent, [telefone, new Date().toISOString()]);
+ 653       enviados.add(telefone);
+ 654
+ 655       console.log(`Enviado para ${telefone}`);
+ 656
+ 657       await sleep(randomDelay());
+ 658     } catch (err) {
+ 659       appendLog(paths.errors, [
+ 660         telefone || cliente.telefone,
+ 661         "ERRO_ENVIO",
+ 662         err.message,
+ 663         new Date().toISOString(),
+ 664       ]);
+ 665
+ 666       console.error(`Erro em ${cliente.telefone}`, err.message);
+ 667     }
+ 668   }
+ 669 }
+
+## E07 d50ce026bfd9569d974f8093ec1ea058e52c0700:main.js:710–728
+ 710 async function main() {
+ 711   try {
+ 712     const validation = validateRuntimeFiles(PATHS);
+ 713     console.log(
+ 714       `Pré-validação RCF concluída. Clientes: ${validation.clientesCount}.`,
+ 715     );
+ 716
+ 717     if (process.argv.includes("--check")) {
+ 718       return;
+ 719     }
+ 720
+ 721     const client = createWhatsAppClient(PATHS);
+ 722     registerClientHandlers(client, PATHS);
+ 723     await client.initialize();
+ 724   } catch (err) {
+ 725     console.error(err.message);
+ 726     process.exitCode = 1;
+ 727   }
+ 728 }
+
+## E08 314ef820651389089883962adfaee807fb523452:main.js:525–550
+ 525 async function downloadMediaUrl(url, cacheDir = PATHS.mediaCacheDir) {
+ 526   fs.mkdirSync(cacheDir, { recursive: true });
+ 527
+ 528   const cachedPath = findCachedDownload(cacheDir, url);
+ 529
+ 530   if (cachedPath) {
+ 531     return cachedPath;
+ 532   }
+ 533
+ 534   const extFromUrl = extensionFromUrl(url);
+ 535   const pendingPath = path.join(cacheDir, `${hashValue(url)}${extFromUrl}`);
+ 536
+ 537   if (fs.existsSync(pendingPath)) {
+ 538     return pendingPath;
+ 539   }
+ 540
+ 541   const response = await fetchUrlBuffer(url);
+ 542   const ext = extFromUrl || extensionFromContentType(response.contentType);
+ 543   const filePath = path.join(cacheDir, `${hashValue(url)}${ext}`);
+ 544
+ 545   if (!fs.existsSync(filePath)) {
+ 546     fs.writeFileSync(filePath, response.body);
+ 547   }
+ 548
+ 549   return filePath;
+ 550 }
+
+## E09 314ef820651389089883962adfaee807fb523452:main.js:552–593
+ 552 function fetchUrlBuffer(url, redirectCount = 0) {
+ 553   if (redirectCount > 5) {
+ 554     return Promise.reject(new Error(`Redirecionamentos demais ao baixar: ${url}`));
+ 555   }
+ 556
+ 557   return new Promise((resolve, reject) => {
+ 558     const parsed = new URL(url);
+ 559     const transport = parsed.protocol === "https:" ? https : http;
+ 560
+ 561     const request = transport.get(parsed, (response) => {
+ 562       const statusCode = response.statusCode || 0;
+ 563       const location = response.headers.location;
+ 564
+ 565       if (statusCode >= 300 && statusCode < 400 && location) {
+ 566         response.resume();
+ 567         resolve(fetchUrlBuffer(new URL(location, parsed).toString(), redirectCount + 1));
+ 568         return;
+ 569       }
+ 570
+ 571       if (statusCode < 200 || statusCode >= 300) {
+ 572         response.resume();
+ 573         reject(new Error(`Falha ao baixar anexo (${statusCode}): ${url}`));
+ 574         return;
+ 575       }
+ 576
+ 577       const chunks = [];
+ 578
+ 579       response.on("data", (chunk) => chunks.push(chunk));
+ 580       response.on("end", () => {
+ 581         resolve({
+ 582           body: Buffer.concat(chunks),
+ 583           contentType: response.headers["content-type"],
+ 584         });
+ 585       });
+ 586     });
+ 587
+ 588     request.on("error", reject);
+ 589     request.setTimeout(60000, () => {
+ 590       request.destroy(new Error(`Tempo esgotado ao baixar anexo: ${url}`));
+ 591     });
+ 592   });
+ 593 }
+
+## E10 314ef820651389089883962adfaee807fb523452:main.js:599–615
+ 599 function validateTemplateMediaReferences(template, paths = PATHS) {
+ 600   const issues = [];
+ 601
+ 602   for (const part of parseTemplateParts(template)) {
+ 603     if (part.type !== "media" || isUrl(part.source)) {
+ 604       continue;
+ 605     }
+ 606
+ 607     try {
+ 608       resolveLocalMediaPath(part.source, paths.template);
+ 609     } catch (err) {
+ 610       issues.push(err.message);
+ 611     }
+ 612   }
+ 613
+ 614   return issues;
+ 615 }
+
+## E11 314ef820651389089883962adfaee807fb523452:main.js:617–633
+ 617 async function sendRenderedTemplate(client, chatId, renderedTemplate, paths = PATHS) {
+ 618   const parts = parseTemplateParts(renderedTemplate);
+ 619   const downloadCache = new Map();
+ 620
+ 621   for (const part of parts) {
+ 622     if (part.type === "text") {
+ 623       await client.sendMessage(chatId, part.value);
+ 624       continue;
+ 625     }
+ 626
+ 627     const filePath = await resolveMediaPath(part.source, paths, downloadCache);
+ 628     const media = MessageMedia.fromFilePath(filePath);
+ 629     await client.sendMessage(chatId, media, {
+ 630       sendMediaAsDocument: shouldSendAsDocument(media),
+ 631     });
+ 632   }
+ 633 }
+
+## E12 314ef820651389089883962adfaee807fb523452:main.js:912–968
+ 912 function validateRuntimeFiles(paths = PATHS, options = {}) {
+ 913   const checkBrowser = options.checkBrowser !== false;
+ 914   const issues = [];
+ 915   let clientes = [];
+ 916   let template = "";
+ 917
+ 918   try {
+ 919     template = loadTemplate(paths.template);
+ 920
+ 921     if (template.trim().length === 0) {
+ 922       issues.push("Template inválido: texto.md está vazio.");
+ 923     }
+ 924
+ 925     issues.push(...validateTemplateMediaReferences(template, paths));
+ 926   } catch (err) {
+ 927     issues.push(err.message);
+ 928   }
+ 929
+ 930   try {
+ 931     clientes = loadCsv(paths.csv);
+ 932   } catch (err) {
+ 933     issues.push(err.message);
+ 934   }
+ 935
+ 936   try {
+ 937     initLogFiles(paths);
+ 938   } catch (err) {
+ 939     issues.push(`Estrutura de logs inválida: ${err.message}`);
+ 940   }
+ 941
+ 942   if (fs.existsSync(paths.auth) && !fs.statSync(paths.auth).isDirectory()) {
+ 943     issues.push(`Sessão inválida: ${paths.auth} não é um diretório.`);
+ 944   }
+ 945
+ 946   if (checkBrowser) {
+ 947     try {
+ 948       const executablePath = resolveBrowserExecutablePath();
+ 949
+ 950       if (!executablePath) {
+ 951         issues.push("Chrome/Edge não encontrado.");
+ 952       }
+ 953     } catch (err) {
+ 954       issues.push(err.message);
+ 955     }
+ 956   }
+ 957
+ 958   if (issues.length > 0) {
+ 959     throw new Error(`Pré-validação RCF falhou:\n- ${issues.join("\n- ")}`);
+ 960   }
+ 961
+ 962   return {
+ 963     clientesCount: clientes.length,
+ 964     templateVariables: [...template.matchAll(/\$\{([^}]+)\}/g)].map((match) =>
+ 965       match[1].trim(),
+ 966     ),
+ 967   };
+ 968 }
+
+## E13 c0a12734fb3bacb33f1625845ab7be5021c3fc02:main.js:1050–1056
+1050 function initLogFiles(paths = PATHS) {
+1051   ensureDirectory(paths.logsDir);
+1052   ensureSentLogFile(paths.sent);
+1053   ensureLogFile(paths.errors, "telefone;codigo;detalhe;data_hora");
+1054   ensureLogFile(paths.skipped, "telefone;codigo;detalhe;data_hora");
+1055   ensureLogFile(paths.warnings, "telefone;codigo;detalhe;data_hora");
+1056 }
+
+## E14 c0a12734fb3bacb33f1625845ab7be5021c3fc02:main.js:555–572
+ 555 function registerTemplateInCache(template, paths = PATHS) {
+ 556   const fingerprint = getTemplateFingerprint(template);
+ 557   const cache = loadMessageCache(paths.messageCache);
+ 558
+ 559   if (!cache.messages[fingerprint.hash]) {
+ 560     cache.messages[fingerprint.hash] = {
+ 561       content: fingerprint.content,
+ 562       createdAt: new Date().toISOString(),
+ 563       hash: fingerprint.hash,
+ 564     };
+ 565     saveMessageCache(cache, paths.messageCache);
+ 566   }
+ 567
+ 568   return {
+ 569     cache,
+ 570     ...fingerprint,
+ 571   };
+ 572 }
+
+## E15 c0a12734fb3bacb33f1625845ab7be5021c3fc02:main.js:1331–1455
+1331 async function processCampaign(client, paths = PATHS, options = {}) {
+1332   const forceResend = Boolean(options.forceResend);
+1333   const sentRecords = loadSentRecords(paths.sent);
+1334   const template = loadTemplate(paths.template);
+1335   const messageContext = registerTemplateInCache(template, paths);
+1336   const clientes = loadCsv(paths.csv);
+1337   const status = createStatusReporter(clientes.length);
+1338
+1339   console.log(`Clientes encontrados: ${clientes.length}`);
+1340
+1341   for (const cliente of clientes) {
+1342     const telefone = sanitizePhone(cliente.telefone);
+1343     status.current(`Validando ${maskPhone(telefone)}`);
+1344
+1345     try {
+1346       if (!telefone) {
+1347         const reason = "Telefone vazio ou sem dígitos.";
+1348
+1349         appendLog(paths.errors, [
+1350           cliente.telefone,
+1351           "TELEFONE_INVALIDO",
+1352           reason,
+1353           new Date().toISOString(),
+1354         ]);
+1355
+1356         status.event(`Pulando registro: ${reason}`, "red");
+1357         status.error("Telefone inválido");
+1358         continue;
+1359       }
+1360
+1361       const sendDecision = getSendDecision(
+1362         telefone,
+1363         sentRecords,
+1364         messageContext,
+1365         options,
+1366       );
+1367
+1368       if (!forceResend && !sendDecision.shouldSend) {
+1369         appendLog(paths.skipped, [
+1370           telefone,
+1371           sendDecision.code || "JA_ENVIADO",
+1372           sendDecision.reason,
+1373           new Date().toISOString(),
+1374         ]);
+1375
+1376         status.event(
+1377           `Pulando ${maskPhone(telefone)}: ${sendDecision.reason}`,
+1378           "yellow",
+1379         );
+1380         status.skip(`Já enviado ${maskPhone(telefone)}`);
+1381         continue;
+1382       }
+1383
+1384       if (forceResend && sentRecords.some((record) => record.telefone === telefone)) {
+1385         status.event(
+1386           `Reenviando ${maskPhone(telefone)}: --force-resend ativo.`,
+1387           "yellow",
+1388         );
+1389       } else if (sendDecision.reason && sendDecision.reason !== "Nenhum envio anterior para este telefone.") {
+1390         status.event(`Enviando ${maskPhone(telefone)}: ${sendDecision.reason}`, "yellow");
+1391       }
+1392
+1393       const numberId = await client.getNumberId(telefone);
+1394
+1395       if (!numberId) {
+1396         const reason = "Número não encontrado no WhatsApp.";
+1397
+1398         appendLog(paths.errors, [
+1399           telefone,
+1400           "NAO_REGISTRADO",
+1401           reason,
+1402           new Date().toISOString(),
+1403         ]);
+1404
+1405         status.event(`Pulando ${maskPhone(telefone)}: ${reason}`, "red");
+1406         status.error(`Sem WhatsApp ${maskPhone(telefone)}`);
+1407         continue;
+1408       }
+1409
+1410       const missingVariables = new Set();
+1411       const mensagem = applyTemplate(template, cliente, {
+1412         onMissingVariable: (field) => missingVariables.add(field),
+1413       });
+1414
+1415       for (const field of missingVariables) {
+1416         appendLog(paths.warnings, [
+1417           telefone,
+1418           "VARIAVEL_AUSENTE",
+1419           field,
+1420           new Date().toISOString(),
+1421         ]);
+1422
+1423         status.warning(`Variável ausente: ${field}`);
+1424       }
+1425
+1426       await sendRenderedTemplate(client, numberId._serialized, mensagem, paths);
+1427
+1428       const sentAt = new Date().toISOString();
+1429
+1430       appendLog(paths.sent, [telefone, messageContext.hash, sentAt]);
+1431       sentRecords.push({
+1432         dataHora: sentAt,
+1433         mensagemHash: messageContext.hash,
+1434         telefone,
+1435       });
+1436
+1437       status.sent(`Enviado ${maskPhone(telefone)}`);
+1438
+1439       const delay = randomDelay();
+1440       status.current(`Aguardando ${Math.round(delay / 1000)}s`);
+1441       await sleep(delay);
+1442     } catch (err) {
+1443       appendLog(paths.errors, [
+1444         telefone || cliente.telefone,
+1445         "ERRO_ENVIO",
+1446         err.message,
+1447         new Date().toISOString(),
+1448       ]);
+1449
+1450       status.error(`Erro ${maskPhone(telefone)}: ${err.message}`);
+1451     }
+1452   }
+1453
+1454   status.finish();
+1455 }
+
+## E16 7512e740353f000e1fbe756b1226934b9210977c:src/app.js:12–71
+  12 async function main() {
+  13   try {
+  14     const options = parseExecutionOptions();
+  15
+  16     if (options.help) {
+  17       printHelp();
+  18       return;
+  19     }
+  20
+  21     if (options.gui) {
+  22       const client = createWhatsAppClient(PATHS);
+  23       registerGuiClientHandlers(client, PATHS, options);
+  24       await client.initialize();
+  25       return;
+  26     }
+  27
+  28     const executionPaths = resolveExecutionPaths(PATHS, options);
+  29     const validation = validateRuntimeFiles(executionPaths);
+  30     console.log(
+  31       `Pré-validação RCF concluída. Clientes: ${validation.clientesCount}.`,
+  32     );
+  33
+  34     if (options.templateName) {
+  35       console.log(
+  36         `Modelo selecionado: ${path.relative(ROOT_DIR, executionPaths.template)}`,
+  37       );
+  38     }
+  39
+  40     if (executionPaths.listFilter) {
+  41       const filterDescription =
+  42         executionPaths.listFilter.expression ||
+  43         `${executionPaths.listFilter.field}${executionPaths.listFilter.operator}${executionPaths.listFilter.expectedValue}`;
+  44       console.log(`Filtro de lista: ${filterDescription}`);
+  45     } else if (options.listArg) {
+  46       console.log(
+  47         `Lista selecionada: ${path.relative(ROOT_DIR, executionPaths.csv)}`,
+  48       );
+  49     }
+  50
+  51     if (options.check) {
+  52       return;
+  53     }
+  54
+  55     if (options.resetSent) {
+  56       resetSentLog(executionPaths.sent);
+  57       console.log("Lista de enviados resetada: logs/enviados.csv");
+  58     }
+  59
+  60     if (options.forceResend) {
+  61       console.log("Reenvio forçado ativo: logs/enviados.csv será ignorado.");
+  62     }
+  63
+  64     const client = createWhatsAppClient(executionPaths);
+  65     registerClientHandlers(client, executionPaths, options);
+  66     await client.initialize();
+  67   } catch (err) {
+  68     console.error(formatBrowserStartupError(err, PATHS));
+  69     process.exitCode = 1;
+  70   }
+  71 }
+
+## E17 7512e740353f000e1fbe756b1226934b9210977c:src/campaign.js:13–74
+  13 function validateRuntimeFiles(paths = PATHS, options = {}) {
+  14   const checkBrowser = options.checkBrowser !== false;
+  15   const issues = [];
+  16   let clientes = [];
+  17   let template = "";
+  18
+  19   try {
+  20     template = loadTemplate(paths.template);
+  21
+  22     if (template.trim().length === 0) {
+  23       issues.push("Template inválido: texto.md está vazio.");
+  24     }
+  25
+  26     issues.push(...validateTemplateMediaReferences(template, paths));
+  27   } catch (err) {
+  28     issues.push(err.message);
+  29   }
+  30
+  31   try {
+  32     clientes = loadClientes(paths);
+  33   } catch (err) {
+  34     issues.push(err.message);
+  35   }
+  36
+  37   try {
+  38     initLogFiles(paths);
+  39   } catch (err) {
+  40     issues.push(`Estrutura de logs inválida: ${err.message}`);
+  41   }
+  42
+  43   if (fs.existsSync(paths.auth) && !fs.statSync(paths.auth).isDirectory()) {
+  44     issues.push(`Sessão inválida: ${paths.auth} não é um diretório.`);
+  45   }
+  46
+  47   if (checkBrowser) {
+  48     try {
+  49       const existingBrowserConfig = getExistingBrowserConnectionConfig();
+  50       const executablePath = existingBrowserConfig
+  51         ? null
+  52         : resolveBrowserExecutablePath();
+  53
+  54       if (!existingBrowserConfig && !executablePath) {
+  55         issues.push("Chrome/Chromium/Edge não encontrado.");
+  56       }
+  57
+  58       getWhatsAppClientId();
+  59     } catch (err) {
+  60       issues.push(err.message);
+  61     }
+  62   }
+  63
+  64   if (issues.length > 0) {
+  65     throw new Error(`Pré-validação RCF falhou:\n- ${issues.join("\n- ")}`);
+  66   }
+  67
+  68   return {
+  69     clientesCount: clientes.length,
+  70     templateVariables: [...template.matchAll(/\$\{([^}]+)\}/g)].map((match) =>
+  71       match[1].trim(),
+  72     ),
+  73   };
+  74 }
+
+## E18 aafd993caa7cfc930450632fd683c0c6657ad57b:package.json:141–141
+ 141     "check": "npm run agent:verify",
+
+## E19 aafd993caa7cfc930450632fd683c0c6657ad57b:package.json:142–142
+ 142     "check:test": "npm run check",
+
+## E20 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:package.json:18–18
+  18     "check": "node main.js --check",
+
+## E21 c72c789bf8aafca858ce1056ec5bba5bf298bc5f:package.json:19–19
+  19     "check:test": "node main.js --check --check-csv test/check-clientes.csv --check-template test/check-texto.md",

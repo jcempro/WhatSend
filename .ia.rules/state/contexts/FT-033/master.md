@@ -124,3 +124,18 @@ Além dos oito vínculos do parecer, o supervisor verificou nove requisitos cont
 | 190 | `ab27d15` | getWhatsAppClientId lê e valida WA_CLIENT_ID; createWhatsAppClient fornece seu resultado no clientId de LocalAuth. |
 
 Passaram também os três testes focais de limpeza, identificação de sessão e nome no log. O verificador global chega à linha 192. Saldo: 194 lacunas. Para o próximo parecer, `fontes-sessoes-check.txt` identifica os trechos históricos por código, commit, caminho e intervalo. `conferir-parecer.cjs` verifica a ordem e a presença das seis linhas e rejeita referências inexistentes. O supervisor conserva a revisão semântica. A consulta de memória operacional de escrita não retornou resumo.
+
+## Sétimo lote
+
+O job `5b291dc7-c03f-44c9-8247-7f88c99fe2f9` gravou o parecer de seis cláusulas e executou a verificação formal. O Git do recibo e a conferência local mostraram o parecer novo, sem commit do worker. Q8S da entrega em 6/10, revisão 1. A revisão corrigiu a referência de linha da CLI, distinguiu exclusão de troca e complementou a evidência do CRUD.
+
+| Linhas | Evidência histórica e situação verificada |
+| --- | --- |
+| 192 | Em `3c42b26`, a remoção da sessão ativa requer encerramento confirmado antes de chamar removeSession. Na troca sem beforeSpawn, um retorno negativo de destroyWhatsAppClient permite prosseguir ao spawn. O mesmo ramo permanece em dev. O mapa registra pendência de código da FT-032, sem assinatura material integral. |
+| 198, 200, 236, 243 | `c72c789` introduz o aviso de uso consentido, as fixtures versionadas, o passo da CI e as opções de CLI exclusivas do modo de checagem. A guarda está em src/cli.js:201–203 daquele commit. A linha 236 recebeu a origem histórica. O atual check:test encaminha para check e agent:verify, enquanto a CI continua chamando check:test. A validação integrada precisa verificar a execução das fixtures pelo comando público. |
+| 332 | `3c42b26` permite escolher pela GUI a sessão a remover e diferencia ativa e inativa. A árvore histórica contém os quatro endpoints da GUI. Em src/sessions.js, removeSession tolera ausência de pasta de autenticação e listSessions oferece default quando a lista fica vazia. As origens anteriores são `f4d10fc` para sessões nomeadas e `ecde7ac` para remoção. Os testes com arquivos temporários cobrem a última sessão e a sessão ainda sem autenticação; não houve autenticação ao vivo. |
+| 222, 226 | Em `ead5db3`, createStatusReporter mantém os contadores, detecta TTY e redesenha a linha. Em `888408f`, eventos de envio, retentativa, espera e fallback são produzidos por operação e entregues ao status do terminal e ao callback de progresso da GUI. |
+| 249, 251, 253 | `3739362` seleciona candidatos instalados por plataforma e mantém os overrides manuais. `b9d90ef` acrescenta ao Chromium as opções contra throttling em segundo plano. `ab27d15` introduz as três configurações de conexão a um navegador existente por depuração remota. |
+| 265, 267, 269 | `b9d90ef` implementa a confirmação de desligamento, o aviso de lentidão no fluxo da campanha e a confirmação contextual quando o CSV foi escolhido manualmente ou há múltiplas sessões. O diálogo identifica sessão, modelo, base de clientes e filtro. |
+
+Dez testes focais passaram. Este lote acrescentou 13 vínculos históricos e uma pendência de código. Das 242 lacunas iniciais, 61 têm compromisso material identificado, 1 aguarda código e 180 seguem sem mapa. A consulta à memória de escrita para o novo lote retornou sem resumo.
