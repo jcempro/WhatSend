@@ -61,3 +61,6 @@ A [v0.4.3-beta](https://github.com/jcempro/WhatSend/releases/tag/v0.4.3-beta) fo
 O teste de intercâmbio em Chrome passou sobre o HTML distribuído e a GUI da instalação atualizada. O commit 626939d ajusta a sondagem do teste para aguardar que o Chrome termine de escrever o JSON antes de conferir a integridade. As sete issues foram consultadas no GitHub após o fechamento e todas constavam como CLOSED/COMPLETED, com comentário de evidência e rótulo agents:fixed.
 
 O aceite humano registrado cobre a abertura da imagem e a reprodução da voz no aparelho. A verificação da interface após o último relato foi realizada no Chrome em instalação de teste. As FTs conservam a distinção entre validação técnica e aceite pessoal.
+
+
+O diagnóstico exploratório do LocalWorker terminou sem conclusão após repetir leituras. No novo job 793682b1-e8a3-4eb9-a771-5a3d6334d617, o LocalWorker executou o teste focal de anexos legados e retornou 1/1 aprovado, código zero. O supervisor conferiu o recibo. Além do teste de intercâmbio, os dois testes de campanha, recuperação e gestão de sessões passaram usando os módulos da instalação efetivamente atualizada. A CI do commit de entrega 4af132a também passou.
