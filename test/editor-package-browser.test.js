@@ -16,7 +16,7 @@ const { buildOfflineBundle } = require("../scripts/build-offline-bundle");
 const { resolveBrowserExecutablePath } = require("../src/browser");
 const { renderGuiHtml } = require("../src/gui");
 const { parseCsv } = require("../src/csv-contract");
-const { parsePackage } = require("../src/whatsend-package");
+const { createPackage, parsePackage, stringifyPackage } = require("../src/whatsend-package");
 
 function contrast(foreground, background) {
   const luminance = (color) => color.match(/[\d.]+/g).slice(0, 3).reduce((sum, component, index) => {
@@ -105,7 +105,16 @@ async function savePackage(page, directory) {
 async function importPackage(page, file, expected) {
   const [chooser] = await Promise.all([page.waitForFileChooser(), page.click("#openPackageButton")]);
   await chooser.accept([file]);
-  await page.waitForFunction((text) => document.querySelector("#templateEditorInput").value === text, {}, expected);
+  try {
+    await page.waitForFunction((text) => document.querySelector("#templateEditorInput").value === text, { timeout: 5000 }, expected);
+  } catch (cause) {
+    const state = await page.evaluate(() => ({
+      text: document.querySelector("#templateEditorInput").value,
+      status: document.querySelector("#templateMediaStatus").textContent,
+      csv: document.querySelector("#packageCsvStatus")?.textContent,
+    }));
+    throw new Error("Falha ao abrir " + path.basename(file) + ": " + JSON.stringify(state), { cause });
+  }
 }
 
 test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", async (t) => {
@@ -163,6 +172,18 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     await offlinePage.bringToFront();
     await importPackage(offlinePage, fromNode.target, "Modelo de _teste_");
     const nameCell = '#csvGrid .tabulator-cell[tabulator-field="nome"]';
+    await offlinePage.bringToFront();
+    await offlinePage.$eval("#csvGrid", async (grid) => {
+      grid.scrollIntoView({ block: "center", behavior: "instant" });
+      await new Promise((resolve) => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        });
+        observer.observe(grid);
+      });
+    });
     await offlinePage.focus(nameCell);
     await offlinePage.waitForSelector(nameCell + " input:focus");
     await offlinePage.keyboard.down("Control");
@@ -170,7 +191,7 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     await offlinePage.keyboard.up("Control");
     await offlinePage.keyboard.type("Equipe");
     await offlinePage.keyboard.press("Tab");
-    await offlinePage.waitForSelector('#csvGrid .tabulator-cell[tabulator-field="telefone"] input:focus');
+    await offlinePage.waitForSelector('#csvGrid .tabulator-cell[tabulator-field="telefone"]:focus-within');
     await offlinePage.keyboard.press("Enter");
     await selectLastWord(offlinePage, "_teste_");
     await offlinePage.click('[data-wrap="*"]');
@@ -182,6 +203,26 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     assert.deepEqual(parseCsv(fromOffline.parsed.csvContent).records, [{ nome: "Equipe", telefone: "11955550000" }]);
     await nodePage.bringToFront();
     await importPackage(nodePage, fromOffline.target, formatted);
+    const exact = await createPackage({
+      templateContent: "\uFEFF\uFEFFOlá 👋\r\nOutra\u2028linha\r\n",
+      templateName: "recado.md",
+      csvContent: "\uFEFF\uFEFFnome;telefone\r\nEquipe;11955550000\r\n",
+      csvName: "equipe.csv",
+      preserved: { integrity: { observacao: "revisado" } },
+    });
+    let source = path.join(root, "original.whatsend.json");
+    await fs.writeFile(source, stringifyPackage(exact), "utf8");
+    for (const [surface, page] of [["offline", offlinePage], ["node", nodePage]]) {
+      await page.bringToFront();
+      const editorText = surface === "offline" ? "\uFEFFOlá 👋\nOutra\u2028linha\n" : "\uFEFFOlá 👋\nOutra\nlinha\n";
+      await importPackage(page, source, editorText);
+      const directory = path.join(root, "bytes-" + surface);
+      await fs.mkdir(directory);
+      await setDownloads(directory);
+      const exported = await savePackage(page, directory);
+      assert.deepEqual(exported.parsed.document, exact, surface + " alterou o pacote sem edição");
+      source = exported.target;
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

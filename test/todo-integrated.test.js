@@ -91,6 +91,26 @@ test("reencapsulamento preserva metadados adicionais de integridade e recalcula 
   await WhatSendPackage.parsePackage(WhatSendPackage.stringifyPackage(saved));
 });
 
+test("pacote verifica os bytes UTF-8 exatos após remover somente o BOM externo", async () => {
+  const template = "\uFEFFOlá 👋\r\n";
+  const csv = "\uFEFFnome;fone\r\nAna;123\r\n";
+  const document = await WhatSendPackage.createPackage({
+    templateContent: "\uFEFF" + template,
+    csvContent: "\uFEFF" + csv,
+  });
+  const hash = (content) => crypto.createHash("sha256").update(content, "utf8").digest("hex");
+  assert.equal(document.template.content, template);
+  assert.equal(document.csv.content, csv);
+  assert.equal(document.integrity.template, hash(template));
+  assert.equal(document.integrity.csv, hash(csv));
+  const parsed = await WhatSendPackage.parsePackage("\uFEFF" + WhatSendPackage.stringifyPackage(document));
+  assert.equal(parsed.templateContent, template);
+  assert.equal(parsed.csvContent, csv);
+  const changed = structuredClone(document);
+  changed.template.content = template.slice(1);
+  await assert.rejects(() => WhatSendPackage.parsePackage(changed), /Integridade SHA-256 divergente/u);
+});
+
 test("análise editorial protege sintaxe e diferencia erro de aviso", () => {
   const issues = analyzeTemplate("Olá Maria, BOM DIA. `${Boa Noite}` $diatarde$ ![](https://x/Bom Dia.pdf)");
   assert.deepEqual(issues.map((issue) => issue.code), ["POSSIBLE_LITERAL_NAME", "LITERAL_DAY_GREETING"]);

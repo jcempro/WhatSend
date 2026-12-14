@@ -158,7 +158,8 @@ function renderModelTabs(){var source=templateText.value;var starts=[0];var patt
 function renderAdvisories(){var issues=WhatSendAdvisory.analyzeTemplate(templateText.value);templateTextHidden.value=templateText.value;templateHighlight.textContent=templateText.value+"\\n";document.getElementById("templateSaveState").textContent="Salvo localmente";renderPreview();renderModelTabs();advisories.innerHTML="";templateText.classList.toggle("editor-alert",issues.length>0);if(!issues.length){advisories.textContent="Nenhuma ocorrência ativa.";}issues.forEach(function(issue){var button=document.createElement("button");button.type="button";button.className="issue "+issue.severity;button.textContent=(issue.severity==="error"?"Erro":"Aviso")+" — linha "+issue.line+", coluna "+issue.column+": "+issue.message;button.addEventListener("click",function(){templateText.focus();templateText.setSelectionRange(issue.index,issue.index+issue.length);});advisories.append(button);});saveState();}
 function validateGrid(){table.getRows().forEach(function(row){row.getCells().forEach(function(cell){cell.getElement().classList.remove("invalid-cell");});});var validation=WhatSendCsv.validateRecords(headers,table.getData());if(!validation.ok){validation.issues.forEach(function(issue){if(issue.row<2||!issue.column)return;var row=table.getRows()[issue.row-2];var cell=row&&row.getCell(issue.column);if(cell)cell.getElement().classList.add("invalid-cell");});setStatus(csvStatus,validation.issues.map(function(issue){return "Linha "+issue.row+(issue.column?", coluna "+issue.column:"")+": "+issue.message;}).join(" "),"error");return false;}setStatus(csvStatus,"Estrutura válida. Linhas: "+table.getData().length+".","ok");return true;}
 function applyCsv(content){var parsed=WhatSendCsv.parseCsv(content);headers=parsed.headers.slice();table.setColumns(columnsFor(headers));return table.setData(parsed.records).then(function(){validateGrid();saveState();});}
-function csvContent(){if(!validateGrid())throw new Error("Corrija os erros do CSV antes de salvar.");var result=WhatSendCsv.serializeCsv(headers,table.getData());if(result.warnings.length)setStatus(csvStatus,result.warnings.join(" "),"error");return result.content;}
+function csvContent(options){if(!validateGrid())throw new Error("Corrija os erros do CSV antes de salvar.");var result=WhatSendCsv.serializeCsv(headers,table.getData(),options);if(result.warnings.length)setStatus(csvStatus,result.warnings.join(" "),"error");return result.content;}
+var importedGridContent=null;
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,template:templateText.value,headers:headers,records:table.getData()}));}catch(error){setStatus(modelStatus,"Persistência local indisponível: "+error.message,"error");}}
 function restoreState(){try{var state=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(!state||state.version!==1)return;templateText.value=String(state.template||"");if(Array.isArray(state.headers)&&state.headers.length){headers=state.headers.map(String);table.setColumns(columnsFor(headers));table.setData(Array.isArray(state.records)?state.records:[]);} }catch(error){localStorage.removeItem(STORAGE_KEY);setStatus(modelStatus,"Estado local inválido foi descartado.","error");}}
 function replaceSelection(before,after,value){var start=templateText.selectionStart;var end=templateText.selectionEnd;var selected=templateText.value.slice(start,end);var text=value!=null?value:before+selected+after;templateText.setRangeText(text,start,end,"end");templateText.focus();renderAdvisories();}
@@ -167,10 +168,47 @@ function applySnapshot(state){if(!state||state.version!==1||!Array.isArray(state
 document.getElementById("templateFile").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;if((templateText.value||table.getData().length)&&!confirm("Substituir o modelo atual?")){event.target.value="";return;}templateText.value=await readFile(file);preservedPackage=null;document.getElementById("templateActiveName").textContent=file.name;renderAdvisories();setStatus(modelStatus,"Modelo carregado: "+file.name,"ok");event.target.value="";});
 document.getElementById("openCsvButton").addEventListener("click",function(){document.getElementById("openCsv").click();});
 document.getElementById("openCsv").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;try{if(table.getData().length&&!confirm("Substituir os dados CSV atuais?")){event.target.value="";return;}await applyCsv(await readFile(file));preservedPackage=null;setStatus(csvStatus,"CSV carregado: "+file.name,"ok");}catch(error){setStatus(csvStatus,error.message,"error");}event.target.value="";});
-document.getElementById("packageFile").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;try{var parsed=await WhatSendPackage.parsePackage(await readFile(file));WhatSendCsv.parseCsv(parsed.csvContent);if((templateText.value||table.getData().length)&&!confirm("Substituir atomicamente o modelo e o CSV atuais?")){event.target.value="";return;}await applyCsv(parsed.csvContent);templateText.value=parsed.templateContent;preservedPackage=parsed.document;document.getElementById("templateActiveName").textContent=file.name;renderAdvisories();setStatus(modelStatus,"Pacote íntegro carregado: "+file.name,"ok");}catch(error){setStatus(modelStatus,error.message,"error");}event.target.value="";});
+document.getElementById("packageFile").addEventListener("change",async function(event){
+  var file=event.target.files[0];
+  if(!file)return;
+  try{
+    var parsed=await WhatSendPackage.parsePackage(await readFile(file));
+    var grid=WhatSendCsv.parseCsv(parsed.csvContent);
+    var projection=WhatSendCsv.serializeCsv(grid.headers,grid.records,{bom:false});
+    if((templateText.value||table.getData().length)&&!confirm("Substituir atomicamente o modelo e o CSV atuais?")){event.target.value="";return;}
+    await applyCsv(parsed.csvContent);
+    templateText.value=parsed.templateContent;
+    preservedPackage=parsed.document;
+    importedGridContent=projection.warnings.length ? null : projection.content;
+    document.getElementById("templateActiveName").textContent=file.name;
+    renderAdvisories();
+    setStatus(modelStatus,"Pacote íntegro carregado: "+file.name,"ok");
+  }catch(error){setStatus(modelStatus,error.message,"error");}
+  event.target.value="";
+});
 document.getElementById("saveTemplateButton").addEventListener("click",function(){renderAdvisories();download("modelo-whatsend.md",templateText.value,"text/markdown;charset=utf-8");});
 document.getElementById("saveCsv").addEventListener("click",function(){try{download("clientes-whatsend.csv",csvContent(),"text/csv;charset=utf-8");setStatus(csvStatus,"CSV salvo localmente.","ok");}catch(error){setStatus(csvStatus,error.message,"error");}});
-document.getElementById("savePackageButton").addEventListener("click",async function(){try{renderAdvisories();var documentValue=await WhatSendPackage.createPackage({templateContent:templateText.value,csvContent:csvContent(),templateName:"modelo-whatsend.md",csvName:"clientes-whatsend.csv",preserved:preservedPackage});download("modelo-whatsend.whatsend.json",WhatSendPackage.stringifyPackage(documentValue),"application/json;charset=utf-8");preservedPackage=documentValue;setStatus(modelStatus,"Pacote íntegro salvo localmente.","ok");}catch(error){setStatus(modelStatus,error.message,"error");}});
+document.getElementById("savePackageButton").addEventListener("click",async function(){
+  try{
+    renderAdvisories();
+    var gridContent=csvContent({bom:false});
+    var templateContent=templateText.value;
+    if(preservedPackage && preservedPackage.template.content.replace(/\\r\\n?/g,"\\n")===templateContent){
+      templateContent=preservedPackage.template.content;
+    }
+    var documentValue=await WhatSendPackage.createPackageFromContents({
+      templateContent:templateContent,
+      csvContent:preservedPackage && importedGridContent===gridContent ? preservedPackage.csv.content : gridContent,
+      templateName:preservedPackage ? preservedPackage.template.name : "modelo-whatsend.md",
+      csvName:preservedPackage ? preservedPackage.csv.name : "clientes-whatsend.csv",
+      preserved:preservedPackage
+    });
+    download("modelo-whatsend.whatsend.json",WhatSendPackage.stringifyPackage(documentValue),"application/json;charset=utf-8");
+    preservedPackage=documentValue;
+    importedGridContent=gridContent;
+    setStatus(modelStatus,"Pacote íntegro salvo localmente.","ok");
+  }catch(error){setStatus(modelStatus,error.message,"error");}
+});
 document.getElementById("addRow").addEventListener("click",function(){table.addRow({});});document.getElementById("deleteRows").addEventListener("click",function(){table.getSelectedRows().forEach(function(row){row.delete();});saveState();});
 document.getElementById("addColumn").addEventListener("click",function(){var name=prompt("Nome da nova coluna:","");if(!name)return;var next=headers.concat([name.trim()]);var validation=WhatSendCsv.validateHeaders(next);if(validation.errors.some(function(error){return /vazio|duplicado|aliases/u.test(error);})){setStatus(csvStatus,validation.errors.join(" "),"error");return;}headers=next;table.setColumns(columnsFor(headers));validateGrid();saveState();});
 document.getElementById("renameColumn").addEventListener("click",function(){var current=prompt("Nome exato da coluna a renomear:","");if(!current)return;var index=headers.indexOf(current.trim());if(index<0){setStatus(csvStatus,"Coluna não encontrada.","error");return;}var replacement=prompt("Novo nome da coluna:",current.trim());if(!replacement)return;var next=headers.slice();next[index]=replacement.trim();var validation=WhatSendCsv.validateHeaders(next);if(!validation.ok){setStatus(csvStatus,validation.errors.join(" "),"error");return;}var records=table.getData().map(function(record){var copy=Object.assign({},record);copy[replacement.trim()]=copy[current.trim()];delete copy[current.trim()];return copy;});headers=next;table.setColumns(columnsFor(headers));table.setData(records).then(function(){validateGrid();saveState();});});

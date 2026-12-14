@@ -3841,6 +3841,7 @@ function renderGuiHtml() {
     let logExpanded = false;
     let importedPackageCsv = null;
     let preservedPackageDocument = null;
+    let templateFileSnapshot = null;
     let currentEditorialIssues = [];
     let lastGuiState = null;
     let completionInvalidated = false;
@@ -3957,15 +3958,18 @@ function renderGuiHtml() {
       }
     }
 
-    function readFile(input) {
+    function readFile(input, { preserveLineBreaks = false } = {}) {
       const file = input.files && input.files[0];
       if (!file) return Promise.resolve(null);
 
-      return file.arrayBuffer().then((buffer) => ({
-        content: decodeUploadedText(buffer),
-        name: file.name,
-        path: file.path || file.webkitRelativePath || file.name,
-      }));
+      return file.arrayBuffer().then((buffer) => {
+        const decoded = decodeUploadedText(buffer);
+        return {
+          content: preserveLineBreaks ? decoded : normalizeUploadedText(decoded),
+          name: file.name,
+          path: file.path || file.webkitRelativePath || file.name,
+        };
+      });
     }
 
     function decodeUploadedText(buffer) {
@@ -3973,13 +3977,11 @@ function renderGuiHtml() {
       let text = "";
 
       if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
-        text = new TextDecoder("utf-8").decode(bytes.slice(3));
-        return normalizeUploadedText(text);
+        return new TextDecoder("utf-8").decode(bytes);
       }
 
       if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
-        text = new TextDecoder("utf-16le").decode(bytes.slice(2));
-        return normalizeUploadedText(text);
+        return new TextDecoder("utf-16le").decode(bytes);
       }
 
       try {
@@ -3992,12 +3994,11 @@ function renderGuiHtml() {
         }
       }
 
-      return normalizeUploadedText(text);
+      return text;
     }
 
     function normalizeUploadedText(text) {
       return String(text || "")
-        .replace(/^\\ufeff/u, "")
         .replace(/\\r\\n/g, "\\n")
         .replace(/\\r/g, "\\n")
         .replace(/[\\u2028\\u2029]/gu, "\\n");
@@ -4839,7 +4840,7 @@ function renderGuiHtml() {
 
     async function loadSelectedTemplateFile() {
       const token = ++templateFileLoadToken;
-      const templateFile = await readFile(templateFileInput);
+      const templateFile = await readFile(templateFileInput, { preserveLineBreaks: true });
 
       if (token !== templateFileLoadToken) return;
 
@@ -4855,6 +4856,7 @@ function renderGuiHtml() {
         sourceName: templateFile.name || "arquivo .md",
       };
       setEditorContent(normalizeUploadedText(templateFile.content));
+      rememberTemplateFile(templateFile.content);
       markTemplateSaved();
       scheduleTemplateMediaAnalysis();
     }
@@ -4891,12 +4893,23 @@ function renderGuiHtml() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function rememberTemplateFile(content) {
+      templateFileSnapshot = { document: activeDocument, editorText: templateTextHidden.value, content };
+    }
+
+    function getTemplateFileContent() {
+      if (templateFileSnapshot && templateFileSnapshot.document === activeDocument &&
+          templateFileSnapshot.editorText === templateTextHidden.value) return templateFileSnapshot.content;
+      return templateTextHidden.value;
+    }
+
     async function getCurrentCsvFile() {
-      const selected = await readFile(csvFileInput);
+      const selected = await readFile(csvFileInput, { preserveLineBreaks: true });
       if (selected) return selected;
       if (importedPackageCsv) return importedPackageCsv;
       const defaults = await getJson("/api/inputs/default");
-      return defaults.csv && String(defaults.csv.content || "").trim() ? defaults.csv : null;
+      if (!defaults.csv || !String(defaults.csv.content || "").trim()) return null;
+      return { ...defaults.csv, content: defaults.csv.content.replace(/^\\ufeff/u, "") };
     }
 
     async function saveUnifiedPackage() {
@@ -4904,12 +4917,12 @@ function renderGuiHtml() {
       const csvFile = await getCurrentCsvFile();
       if (!csvFile) throw new Error("Selecione ou disponibilize um CSV antes de salvar o pacote.");
       WhatSendCsv.parseCsv(csvFile.content);
-      let templateContent = templateTextHidden.value;
+      let templateContent = getTemplateFileContent();
       if (!templateContent.trim()) {
         const defaults = await getJson("/api/inputs/default");
-        templateContent = defaults.template ? String(defaults.template.content || "") : "";
+        templateContent = defaults.template ? String(defaults.template.content || "").replace(/^\\ufeff/u, "") : "";
       }
-      const documentValue = await WhatSendPackage.createPackage({
+      const documentValue = await WhatSendPackage.createPackageFromContents({
         csvContent: csvFile.content,
         csvName: csvFile.name || "clientes.csv",
         preserved: preservedPackageDocument,
@@ -4926,7 +4939,7 @@ function renderGuiHtml() {
     }
 
     async function loadUnifiedPackage() {
-      const packageFile = await readFile(packageFileInput);
+      const packageFile = await readFile(packageFileInput, { preserveLineBreaks: true });
       if (!packageFile) return;
       const parsed = await WhatSendPackage.parsePackage(packageFile.content);
       WhatSendCsv.parseCsv(parsed.csvContent);
@@ -4941,6 +4954,7 @@ function renderGuiHtml() {
         sourceName: parsed.templateName,
       };
       setEditorContent(parsed.templateContent, { dirty: false });
+      rememberTemplateFile(parsed.templateContent);
       importedPackageCsv = { content: parsed.csvContent, name: parsed.csvName };
       preservedPackageDocument = parsed.document;
       csvFileInput.value = "";
@@ -5742,7 +5756,9 @@ function renderGuiHtml() {
       templateFileInput.value = "";
       templateBaseDirInput.value = model.baseDir || "";
       setTemplateBaseDirVisible(Boolean(templateBaseDirInput.value.trim()));
-      setEditorContent(model.content || "", { dirty: false });
+      const content = String(model.content || "").replace(/^\\ufeff/u, "");
+      setEditorContent(content, { dirty: false });
+      rememberTemplateFile(content);
       markTemplateSaved();
       setTemplateMediaStatus("Modelo carregado: " + (model.path || model.name), "info");
       closeTemplateModelsMenu();

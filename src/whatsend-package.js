@@ -21,7 +21,7 @@
   }
 
   async function sha256(value) {
-    const content = normalizeContent(value);
+    const content = String(value == null ? "" : value);
     if (typeof require === "function") {
       try { return require("crypto").createHash("sha256").update(content, "utf8").digest("hex"); } catch (_) {}
     }
@@ -79,9 +79,17 @@
     return hash.map((word) => word.toString(16).padStart(8, "0")).join("");
   }
 
-  async function createPackage(input = {}) {
-    const templateContent = normalizeContent(input.templateContent);
-    const csvContent = normalizeContent(input.csvContent);
+  function createPackage(input = {}) {
+    return createPackageFromContents({
+      ...input,
+      templateContent: normalizeContent(input.templateContent),
+      csvContent: normalizeContent(input.csvContent),
+    });
+  }
+
+  // Os textos do editor e do pacote lido já passaram pela decodificação do arquivo.
+  async function createPackageFromContents(input) {
+    const { templateContent, csvContent } = input;
     if (!templateContent.trim() || !csvContent.trim()) throw new Error("O pacote completo exige modelo e CSV.");
     const document = isPlainObject(input.preserved) ? cloneSafe(input.preserved) : {};
     document.schema = SCHEMA;
@@ -114,10 +122,10 @@
       throw new Error("Integridade SHA-256 divergente; o pacote não foi aplicado.");
     }
     return {
-      csvContent: normalizeContent(document.csv.content),
+      csvContent: document.csv.content,
       csvName: safeName(document.csv.name, "clientes.csv", ".csv"),
       document,
-      templateContent: normalizeContent(document.template.content),
+      templateContent: document.template.content,
       templateName: safeName(document.template.name, "modelo.md", ".md"),
     };
   }
@@ -148,5 +156,5 @@
     return difference === 0;
   }
 
-  return { MAX_PACKAGE_BYTES, SCHEMA, VERSION, createPackage, parsePackage, sha256, stringifyPackage };
+  return { MAX_PACKAGE_BYTES, SCHEMA, VERSION, createPackage, createPackageFromContents, parsePackage, sha256, stringifyPackage };
 });
