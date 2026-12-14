@@ -81,3 +81,21 @@ O validador oficial concluiu a instalação limpa offline a partir do cache da F
 O ZIP validado está em `.runtime/req-20261213-001/produto-0ed2ace/dist/WhatSend-v0.4.0-beta.zip`, SHA-256 `d184e3e8b84034af789eb91cc351bde20a3f4d046e19c39cedd4816fd12a2da0`. O [inventário da issue #2](02-auditoria-local.md) já identifica as quatro dependências diretas que introduzem os 24 nomes inventariados. A instalação prescinde de autorização de rede. Permanecem a auditoria online, as correções de dependências, a restrição de destinos de mídia da linha 196, os aceites nos aparelhos e a validação humana.
 
 Na linha 306, duas consultas simuladas que falham ainda levam o resumo a anunciar `atualizada`. A regressão focal em `test/update-check.test.js` usa respostas locais e distingue resultado inconclusivo de atualização comprovada. Corrigir o estado agregado e verificar os hints do cabeçalho.
+
+## Revisão do job 0a52e86a e distribuição de 7e49afa
+
+O provedor encerrou o job `0a52e86a-b8c3-4891-b357-117235b574d7` na admissão com `NEEDS_SUPERVISOR`. O controle de escritas estagnadas voltou a apontar o job 00df8e97 e pediu campos de recuperação já fornecidos. Nenhuma ação do Worker começou. O resultado não incluiu a seção ESTADO GIT DETERMINÍSTICO. Na conferência independente, dev estava 57 commits à frente de origin/dev, a fonte conservava o hash do despacho e a regressão existente ainda produzia `atualizada`. A revisão registrou Q8S 3/10 pelo diagnóstico parcial, sem indicação do campo insatisfeito, correção ou validação. Recibo de revisão `37ae40042ce5bf245327d577376ffd4e6578d010140a39a96c0f3023a64163c8`, revisão 1.
+
+O Supervisor assumiu a regressão e registrou as correções em `7e49afa`. A consulta de versões conserva uma atualização comprovada e só declara o produto atualizado quando todos os componentes confirmam esse estado. O Chrome confirmou a posição dos hints abaixo dos controles do cabeçalho. Nos modos sequencial e alternado, o modelo original delimita os destinos de mídia antes do envio. A interpolação de dados no caminho ou consulta preserva a origem declarada, inclusive nos redirecionamentos dos anexos parametrizados. Os testes usaram registros sintéticos e HTTP em loopback.
+
+| Origem | Verificação acumulada | Aceite pendente |
+| --- | --- | --- |
+| #1 e TODO visual | Texto e seleção nas duas superfícies, contraste dos controles, salvar e abrir pacote, editar por teclado e conferir os dados reimportados. | Validação visual humana e confirmação da apresentação de mídia nos aparelhos. |
+| #2 | O inventário identifica 24 nomes em quatro cadeias diretas. A instalação offline reproduziu o lockfile vigente. | Autorização para a auditoria online e downloads. Aplicar correções compatíveis, medir o risco residual e retestar com a nova árvore. |
+| #3 | Áudio, imagem, ordem de texto e legenda, confirmação, falha parcial e nova tentativa exercitados com transporte controlado. | Verificar apresentação, download e reprodução no remetente e no destinatário. |
+| #4 | A pré-validação inválida encerrou a campanha, liberou a GUI e permitiu concluir uma nova tentativa com entrada corrigida e cliente simulado. | Aceite humano. |
+| #5 | A API persistiu mudanças de sessão, a reabertura da GUI recuperou a sessão esperada e o Chrome confirmou os controles após erro e durante campanha. | Aceite humano com sessão real. |
+
+A suíte integral passou em 190/190. O check confirmou `VERIFY_CONSUMER_OK`. As verificações de ícones e atribuições passaram. O validador oficial instalou 174 pacotes offline e a CLI pré-validou um cliente sintético. Todos os 75 arquivos extraídos do ZIP conferem em SHA-256 com a saída do build. Na GUI extraída, a rota de download devolveu HTTP 200 e os mesmos 662.295 bytes do HTML, SHA-256 `a2894de987227adbea449baa4a5445c7f40e6b4892cac545a600b274eb9f6079`.
+
+O pacote de validação local está em `.runtime/req-20261213-001/produto-7e49afa/dist/WhatSend-v0.4.0-beta.zip`, SHA-256 `679ec9d6392e500246b4e319fe17ba55c4ae058ae0180d7c6d3d532afa424c22`.
