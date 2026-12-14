@@ -47,6 +47,7 @@ const SELECTIONS = Object.freeze([
   lucide("pause", "Pause", ["editor:pause"]),
   lucide("sun", "Sun", ["editor:day-period"]),
   lucide("layers", "Layers", ["editor:variant"]),
+  lucide("funnel", "Funnel", ["csv:filter"]),
   lucide("table-rows-split", "TableRowsSplit", ["csv:add-row"]),
   lucide("list-x", "ListX", ["csv:delete-rows"]),
   lucide("table-columns-split", "TableColumnsSplit", ["csv:add-column"]),

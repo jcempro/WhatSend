@@ -97,7 +97,22 @@
       : rendered;
   }
 
+  function splitAttachmentFooter(text) {
+    const marker = /(?:^|\n)@@embedded[ \t]*\n[\s\S]*\n@@end[ \t\n]*$/u.exec(text);
+    if (!marker) return { content: text, footer: "" };
+    return { content: text.slice(0, marker.index).replace(/\n+$/u, ""), footer: marker[0].trimStart() };
+  }
+
+  function appendAttachmentDefinition(footer, id, name, mime, data) {
+    const definition = "[id=" + id + "]\nname=" + name + "\nmime=" + mime + "\nencoding=base64\ndata=" + data;
+    return footer
+      ? footer.replace(/\n@@end[ \t\n]*$/u, (end) => "\n\n" + definition + end)
+      : "@@embedded\n\n" + definition + "\n@@end";
+  }
+
   return {
+    splitAttachmentFooter,
+    appendAttachmentDefinition,
     SENDER_IDENTIFIER,
     SENDER_PREVIEW_EXAMPLE,
     appendSenderSpacing,

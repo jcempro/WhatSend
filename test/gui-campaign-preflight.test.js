@@ -16,7 +16,7 @@ const path = require("node:path");
 const test = require("node:test");
 const { setTimeout: delay } = require("node:timers/promises");
 const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require("../src/gui");
-const { readCampaignState } = require("../src/campaign-state");
+const { acquireCampaign, transitionCampaign, readCampaignState } = require("../src/campaign-state");
 const { createSession } = require("../src/sessions");
 
 function createFixturePaths(t) {
@@ -176,7 +176,9 @@ test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusi
   const calls = [];
   let release;
   let started;
+  const removable = createSession("Secundária", paths);
   const client = {
+    destroy: async () => { throw new Error("Reinício isolado no teste da GUI"); },
     getNumberId: async (number) => ({ _serialized: number + "@c.us" }),
     sendMessage: async (_to, media, options) => {
       calls.push({ name: media.filename, sameBytes: Buffer.from(media.data, "base64").equals(bytes), voice: options.sendAudioAsVoice });
@@ -199,8 +201,26 @@ test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusi
     for (const [index, name] of names.entries()) {
       const page = await browser.newPage();
       page.setDefaultTimeout(12000);
-      page.on("dialog", (dialog) => dialog.accept());
+      page.on("dialog", (dialog) => {
+        const message = dialog.message();
+        if (message.includes("Novo nome")) return dialog.accept("Principal editada");
+        if (message.includes("Qual sessão")) return dialog.accept(removable.id);
+        if (message.includes("Nome da nova")) return dialog.accept("Sessão criada no teste");
+        return dialog.accept();
+      });
+      const external = index === 0 ? acquireCampaign(paths.root, "default", "externa").state : null;
       await page.goto(base);
+      if (external) {
+        await page.waitForFunction(() => document.querySelector("#newSessionButton").disabled);
+        transitionCampaign(paths.root, external, "falhou", { error: "Falha de anexo na execução externa" });
+        await page.waitForFunction(() => ["newSessionButton", "renameSessionButton", "removeSessionButton", "runButton"]
+          .every((id) => !document.getElementById(id).disabled));
+        await page.click("#renameSessionButton");
+        await page.waitForFunction(() => document.getElementById("sessionSelect").selectedOptions[0]?.textContent.includes("Principal editada"));
+        await page.click("#removeSessionButton");
+        await page.waitForFunction(() => document.getElementById("sessionSelect").options.length === 1);
+        assert.deepEqual((await (await fetch(base + "/api/status")).json()).state.sessions.map((item) => item.name), ["Principal editada"]);
+      }
       await page.waitForFunction(() => !document.querySelector("#runButton").disabled);
       const file = path.join(paths.root, name);
       fs.writeFileSync(file, bytes);
@@ -230,6 +250,13 @@ test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusi
         assert.match(result, confirmed ? /Enviados: 1.*Com erro: 0/u : /concluído com falhas.*Enviados: 0.*Com erro: 1/u);
         assert.equal(fs.readFileSync(paths.sent, "utf8").trim().split(/\r?\n/u).length, confirmed ? 2 : 1);
         assert.equal(calls.length, before + 1);
+      }
+      if (index === names.length - 1) {
+        const response = page.waitForResponse((result) => result.url().endsWith("/api/sessions/create"));
+        await page.click("#newSessionButton");
+        assert.equal((await response).status(), 201);
+        assert.ok((await (await fetch(base + "/api/status")).json()).state.sessions.some((item) => item.name === "Sessão criada no teste"));
+        await delay(350);
       }
       await page.close();
     }

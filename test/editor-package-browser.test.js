@@ -262,6 +262,22 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     assert.equal(fromNode.parsed.templateContent, "Modelo de _teste_");
     assert.deepEqual(parseCsv(fromNode.parsed.csvContent).records, parseCsv(csv).records);
     await offlinePage.bringToFront();
+    for (const { id, insert } of require("../src/editor-actions").COMMON_EDITOR_ACTIONS) {
+      await offlinePage.$eval(input, (field) => {
+        field.value = "aXXb";
+        field.focus();
+        field.setSelectionRange(1, 3);
+      });
+      await offlinePage.click("#" + id);
+      assert.equal(await offlinePage.$eval(input, (field) => field.value), "a" + insert + "b", id);
+    }
+    const gridRow = "#csvGrid .tabulator-row";
+    assert.equal(await offlinePage.$$eval(gridRow, (rows) => rows.length), 1);
+    const filters = "#csvGrid .tabulator-header-filter input";
+    assert.equal(await offlinePage.$eval(filters, (field) => field.offsetWidth), 0);
+    await offlinePage.click("#toggleGridFilters");
+    assert.ok(await offlinePage.$eval(filters, (field) => field.offsetWidth) > 0);
+    await offlinePage.click("#toggleGridFilters");
     await importPackage(offlinePage, fromNode.target, "Modelo de _teste_");
     const nameCell = '#csvGrid .tabulator-cell[tabulator-field="nome"]';
     await offlinePage.bringToFront();
@@ -284,7 +300,20 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     await offlinePage.keyboard.type("Equipe");
     await offlinePage.keyboard.press("Tab");
     await offlinePage.waitForSelector('#csvGrid .tabulator-cell[tabulator-field="telefone"]:focus-within');
+    await offlinePage.keyboard.press("Tab");
+    await offlinePage.waitForSelector(gridRow + ":nth-child(2) [tabulator-field=nome] input:focus");
+    assert.equal(await offlinePage.$$eval(gridRow, (rows) => rows.length), 2);
+    await offlinePage.keyboard.down("Shift");
+    await offlinePage.keyboard.press("Tab");
+    await offlinePage.keyboard.up("Shift");
+    await offlinePage.waitForSelector(gridRow + ":first-child [tabulator-field=telefone] input:focus");
     await offlinePage.keyboard.press("Enter");
+    await offlinePage.click(gridRow + ":nth-child(2) [tabulator-field=nome]");
+    await offlinePage.keyboard.press("Enter");
+    await offlinePage.click("#deleteRows");
+    await offlinePage.waitForFunction(() => document.querySelectorAll("#csvGrid .tabulator-row").length === 1);
+    await offlinePage.reload();
+    await offlinePage.waitForFunction(() => document.querySelector("[tabulator-field=nome].tabulator-cell")?.textContent === "Equipe");
     await selectLastWord(offlinePage, "_teste_");
     await offlinePage.click('[data-wrap="*"]');
     const formatted = "Modelo de *_teste_*";
@@ -315,6 +344,22 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
       assert.deepEqual(exported.parsed.document, exact, surface + " alterou o pacote sem edição");
       source = exported.target;
     }
+    const voice = path.join(root, "áudio.ogg");
+    const audio = process.env.WHATSEND_TEST_OGG ? await fs.readFile(process.env.WHATSEND_TEST_OGG) : Buffer.from("OggSfixture");
+    await fs.writeFile(voice, audio);
+    await offlinePage.bringToFront();
+    await (await offlinePage.$("#embeddedAttachmentInput")).uploadFile(voice);
+    await offlinePage.waitForFunction(() => document.querySelector("#templateEditorInput").value.includes("@embed:"));
+    const mediaDirectory = path.join(root, "com-anexo");
+    await fs.mkdir(mediaDirectory);
+    await setDownloads(mediaDirectory);
+    const mediaPackage = await savePackage(offlinePage, mediaDirectory);
+    const { attachments } = require("../src/template").parseEmbeddedTemplate(mediaPackage.parsed.templateContent);
+    const [attachment] = attachments.values();
+    assert.equal(attachments.size, 1);
+    assert.equal(attachment.name, "áudio.ogg");
+    assert.equal(attachment.mime, "audio/ogg");
+    assert.deepEqual(attachment.bytes, audio);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

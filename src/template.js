@@ -5,6 +5,7 @@
 // Resumo da Licenca: uso, copia, modificacao e distribuicao permitidos conforme os termos da MPL-2.0.
 // Disclaimer: fornecido "AS IS", sem garantias de qualquer tipo.
 
+const { createHash } = require("node:crypto");
 const {
   TEMPLATE_VARIANT_MIN_LENGTH,
 } = require("./config");
@@ -22,6 +23,7 @@ const { MAX_EMBEDDED_ATTACHMENT_BYTES, getMediaCapability } = require("./media-c
 const {
   SENDER_PREVIEW_EXAMPLE,
   appendSenderSpacing,
+  splitAttachmentFooter,
   isSenderExpression,
   validateSender,
 } = require("./template-contract");
@@ -583,8 +585,29 @@ function splitTemplateVariants(template, minLength = TEMPLATE_VARIANT_MIN_LENGTH
   return valid ? trimmed : [source];
 }
 
+// Os bundles antigos gravavam o arquivo diretamente no destino Markdown.
+function expandLegacyAttachments(source) {
+  if (!source.includes("](data:")) return source;
+  const { content, footer } = splitAttachmentFooter(source);
+  const definitions = new Map();
+  const body = content.replace(/!\[([A-Za-z0-9._ -]+)\]\(data:([^;,()]*);base64,([^)]*)\)/gu, (_, name, type, data) => {
+    const capability = getMediaCapability(name);
+    const mime = capability && (!type || type === "application/octet-stream") ? capability.mime : type;
+    if (!capability || capability.mime !== mime) throw new Error("MIME ou extensão não suportado no embedded: " + name);
+    if (data.length > Math.ceil(MAX_EMBEDDED_ATTACHMENT_BYTES / 3) * 4 || !isStrictBase64(data)) {
+      throw new Error("Tamanho ou Base64 inválido no anexo legado: " + name);
+    }
+    const id = "legacy-" + createHash("sha256").update(name).update("\0").update(data).digest("hex").slice(0, 56);
+    definitions.set(id, "[id=" + id + "]\nname=" + name + "\nmime=" + mime + "\nencoding=base64\ndata=data:" + mime + ";base64," + data);
+    return "![" + name + "](@embed:" + id + ")";
+  });
+  if (!definitions.size) return source;
+  const prefix = footer ? footer.slice(0, footer.lastIndexOf("\n@@end")) : "@@embedded";
+  return body + "\n\n" + prefix + "\n\n" + [...definitions.values()].join("\n\n") + "\n@@end";
+}
+
 function parseEmbeddedTemplate(template) {
-  const source = normalizeTemplateText(template);
+  const source = expandLegacyAttachments(normalizeTemplateText(template));
   const startMarker = /^@@embedded[ \t]*$/gmu;
   const markers = [...source.matchAll(startMarker)];
 

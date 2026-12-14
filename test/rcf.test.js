@@ -2957,3 +2957,16 @@ test("baixa URL de anexo uma única vez e reutiliza o cache", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("anexos de bundles antigos preservam posição, bytes, nome e limites", () => {
+  const { parseEmbeddedTemplate, parseTemplateParts } = require("../src/template");
+  const legacy = "Antes ![voz.ogg](data:audio/ogg;base64,T2dnUw==) depois ![foto.png](data:application/octet-stream;base64,iVBORw==)";
+  const { content, attachments } = parseEmbeddedTemplate(legacy);
+  assert.deepEqual([...attachments.values()].map(({ name, mime, bytes }) => [name, mime, bytes.toString("hex")]), [
+    ["voz.ogg", "audio/ogg", "4f676753"], ["foto.png", "image/png", "89504e47"],
+  ]);
+  assert.deepEqual(parseTemplateParts(content).filter((part) => part.type === "media").map((part) => part.source),
+    [...attachments.keys()].map((id) => "@embed:" + id));
+  assert.throws(() => parseEmbeddedTemplate(legacy.replace("audio/ogg", "image/png")), /MIME/);
+  assert.throws(() => parseEmbeddedTemplate(legacy.replace("T2dnUw==", "%%%")), /Base64/);
+});

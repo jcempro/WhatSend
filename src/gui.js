@@ -504,9 +504,12 @@ function hasKnownGuiClients(state) {
 }
 
 function hasActiveGuiOperations(state) {
+  return Boolean(state.busy || hasTrackedGuiOperations(state));
+}
+
+function hasTrackedGuiOperations(state) {
   return Boolean(
-    state.busy ||
-      (state.update && state.update.active) ||
+    (state.update && state.update.active) ||
       Object.keys((state.operations && state.operations.active) || {}).length,
   );
 }
@@ -4237,10 +4240,7 @@ function renderGuiHtml() {
     }
 
     function splitEmbeddedFooter(text) {
-      const normalized = normalizeUploadedText(text);
-      const match = /(?:^|\\n)@@embedded[ \\t]*\\n[\\s\\S]*\\n@@end[ \\t\\n]*$/u.exec(normalized);
-      if (!match) return { content: normalized, footer: "" };
-      return { content: normalized.slice(0, match.index).replace(/\\n+$/u, ""), footer: match[0].replace(/^\\n/u, "") };
+      return WhatSendTemplateContract.splitAttachmentFooter(normalizeUploadedText(text));
     }
 
     function getPersistableTemplateBlocks() {
@@ -4556,10 +4556,7 @@ function renderGuiHtml() {
     }
 
     function appendEmbeddedDefinition(id, file, data) {
-      const definition = "[id=" + id + "]\\nname=" + file.name + "\\nmime=" + file.type + "\\nencoding=base64\\ndata=" + data;
-      embeddedFooter = embeddedFooter
-        ? embeddedFooter.replace(/\\n@@end[ \\t\\n]*$/u, (end) => "\\n\\n" + definition + end)
-        : "@@embedded\\n\\n" + definition + "\\n@@end";
+      embeddedFooter = WhatSendTemplateContract.appendAttachmentDefinition(embeddedFooter, id, file.name, file.type, data);
     }
 
     function isSupportedEmbeddedFile(file) {
@@ -6406,7 +6403,7 @@ function refreshAuthoritativeCampaign(context) {
     context.basePaths.sessionClientId ||
     "default";
   context.state.campaign = reconcileCampaignState(context.basePaths.root || ROOT_DIR, sessionId);
-  context.state.busy = isCampaignActive(context.state.campaign) || hasActiveGuiOperations(context.state);
+  context.state.busy = isCampaignActive(context.state.campaign) || hasTrackedGuiOperations(context.state);
   return context.state.campaign;
 }
 
