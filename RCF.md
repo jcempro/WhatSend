@@ -521,7 +521,7 @@ Quando arquitetura, regras, UX, build, distribuição, documentação ou fluxos 
 
 Restrições de configuração operacional devem ser centralizadas em arquivo JSON dentro de `src`, contendo defaults, mínimos, máximos e relações obrigatórias quando existirem. [a0a136a]
 
-A resolução de configuração deve seguir a hierarquia:
+A resolução de configuração deve seguir a hierarquia: [PENDENTE-CODIGO]
 
 ```text
 Execução
@@ -530,7 +530,7 @@ Global
 Default
 ```
 
-O usuário pode informar apenas os parâmetros que deseja alterar. Os demais devem ser herdados automaticamente. Após a resolução, o conjunto aplicável deve ser validado contra as restrições centralizadas antes de ser persistido ou aplicado.
+O usuário pode informar apenas os parâmetros que deseja alterar. Os demais devem ser herdados automaticamente. Após a resolução, o conjunto aplicável deve ser validado contra as restrições centralizadas antes de ser persistido ou aplicado. [PENDENTE-CODIGO]
 
 ### RN036 - Título Dinâmico da Execução
 

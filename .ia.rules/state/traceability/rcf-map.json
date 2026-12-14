@@ -2256,6 +2256,33 @@
     },
     {
       "artifacts": [
+        "src/cli.js",
+        "src/env-settings.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "cb821b92cf2ff0be5bf30c70",
+      "line": 524,
+      "rcf": "RCF.md",
+      "sentenceSha256": "d1742684be8e2d3a05ae3435c603a91a161d13fc8f67f022f8c02a9ab15aa873",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/env-settings.js"
+      ],
+      "commit": "",
+      "ft": "FT-033",
+      "id": "795cecb14c40265f11058b3e",
+      "line": 533,
+      "rcf": "RCF.md",
+      "sentenceSha256": "0ae3e07fe594219e29e113c9af6821da96955f9d51e355e1b64e3abecaded7b9",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/gui.js"
       ],
       "commit": "",
