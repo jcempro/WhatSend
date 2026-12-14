@@ -348,17 +348,15 @@
     },
     {
       "artifacts": [
-        "src/media-capabilities.js",
-        "src/media.js",
         "src/template.js"
       ],
-      "commit": "991807ecaea72b2fa14b9eac9d8095acc450f2d9",
-      "ft": "FT-033",
-      "id": "16ec5d4d9d15fa5cb919577b",
+      "commit": "",
+      "ft": "FT-037",
+      "id": "809b30ada4bce006e12528e1",
       "line": 104,
       "rcf": "RCF.md",
-      "sentenceSha256": "35d8774bd7ffbae47b368ec7fc3c115ca9bc57d19b8a55f2a0bd65b5e5402958",
-      "state": "synchronized",
+      "sentenceSha256": "5a4c8abf93083adc990b193fe3e2021e8448f0768960186c998b9b5fcc5d1c12",
+      "state": "pending",
       "syncCommit": ""
     },
     {
