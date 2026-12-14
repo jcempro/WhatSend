@@ -253,3 +253,17 @@ test("cliente encerra o navegador e reabre a sessão antes de efetuar logout", a
     }
   });
 });
+
+test("pacote sem base distingue a ausência legítima de um CSV ou hash perdido", async () => {
+  const original = await WhatSendPackage.createPackage({ templateContent: "Modelo", csvContent: "nome;fone\nAna;123" });
+  const model = await WhatSendPackage.createPackage({ templateContent: "Modelo", preserved: original });
+  assert.equal(Object.hasOwn(model, "csv"), false);
+  assert.equal(Object.hasOwn(model.integrity, "csv"), false);
+  assert.equal((await WhatSendPackage.parsePackage(model)).csvContent, null);
+  for (const partial of [
+    { ...model, integrity: original.integrity },
+    { ...original, integrity: model.integrity },
+    { ...model, csv: null },
+    { ...model, template: { ...model.template, content: "Alterado" } },
+  ]) await assert.rejects(() => WhatSendPackage.parsePackage(partial), /CSV|Integridade/u);
+});

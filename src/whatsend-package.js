@@ -83,26 +83,32 @@
     return createPackageFromContents({
       ...input,
       templateContent: normalizeContent(input.templateContent),
-      csvContent: normalizeContent(input.csvContent),
+      csvContent: input.csvContent == null ? null : normalizeContent(input.csvContent),
     });
   }
 
   // Os textos do editor e do pacote lido já passaram pela decodificação do arquivo.
   async function createPackageFromContents(input) {
     const { templateContent, csvContent } = input;
-    if (!templateContent.trim() || !csvContent.trim()) throw new Error("O pacote completo exige modelo e CSV.");
+    if (!templateContent.trim()) throw new Error("O pacote exige um modelo.");
+    if (csvContent != null && !csvContent.trim()) throw new Error("Conteúdo CSV vazio.");
     const document = isPlainObject(input.preserved) ? cloneSafe(input.preserved) : {};
     document.schema = SCHEMA;
     document.version = VERSION;
     document.createdAt = input.createdAt || document.createdAt || new Date().toISOString();
     document.template = { ...(isPlainObject(document.template) ? document.template : {}), name: safeName(input.templateName, "modelo.md", ".md"), content: templateContent };
-    document.csv = { ...(isPlainObject(document.csv) ? document.csv : {}), name: safeName(input.csvName, "clientes.csv", ".csv"), content: csvContent };
     document.integrity = {
       ...(isPlainObject(document.integrity) ? document.integrity : {}),
       algorithm: "SHA-256",
       template: await sha256(templateContent),
-      csv: await sha256(csvContent),
     };
+    if (csvContent != null) {
+      document.csv = { ...(isPlainObject(document.csv) ? document.csv : {}), name: safeName(input.csvName, "clientes.csv", ".csv"), content: csvContent };
+      document.integrity.csv = await sha256(csvContent);
+    } else {
+      delete document.csv;
+      delete document.integrity.csv;
+    }
     return document;
   }
 
@@ -114,16 +120,17 @@
     catch (error) { throw new Error(`Pacote JSON inválido: ${error.message}`); }
     if (!isPlainObject(document) || document.schema !== SCHEMA || document.version !== VERSION) throw new Error("Schema ou versão do pacote não suportado.");
     if (!isPlainObject(document.template) || typeof document.template.content !== "string") throw new Error("Modelo ausente ou inválido no pacote.");
-    if (!isPlainObject(document.csv) || typeof document.csv.content !== "string") throw new Error("CSV ausente ou inválido no pacote.");
+    const hasCsv = Object.hasOwn(document, "csv");
+    if (hasCsv && (!isPlainObject(document.csv) || typeof document.csv.content !== "string" || !document.csv.content.trim())) throw new Error("CSV ausente ou inválido no pacote.");
     if (!isPlainObject(document.integrity) || document.integrity.algorithm !== "SHA-256") throw new Error("Contrato de integridade ausente ou inválido.");
     const templateHash = await sha256(document.template.content);
-    const csvHash = await sha256(document.csv.content);
-    if (!constantTimeEqual(templateHash, document.integrity.template) || !constantTimeEqual(csvHash, document.integrity.csv)) {
+    const csvValid = hasCsv ? constantTimeEqual(await sha256(document.csv.content), document.integrity.csv) : !Object.hasOwn(document.integrity, "csv");
+    if (!constantTimeEqual(templateHash, document.integrity.template) || !csvValid) {
       throw new Error("Integridade SHA-256 divergente; o pacote não foi aplicado.");
     }
     return {
-      csvContent: document.csv.content,
-      csvName: safeName(document.csv.name, "clientes.csv", ".csv"),
+      csvContent: hasCsv ? document.csv.content : null,
+      csvName: hasCsv ? safeName(document.csv.name, "clientes.csv", ".csv") : null,
       document,
       templateContent: document.template.content,
       templateName: safeName(document.template.name, "modelo.md", ".md"),

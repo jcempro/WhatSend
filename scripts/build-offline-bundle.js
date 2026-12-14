@@ -19,7 +19,7 @@ const {
   renderLegalFooterHtml,
 } = require("../src/notice");
 const { MAX_EMBEDDED_ATTACHMENT_BYTES, getEmbeddedAttachmentCapabilities } = require("../src/media-capabilities");
-const { COMMON_EDITOR_ACTIONS } = require("../src/editor-actions");
+const { COMMON_EDITOR_ACTIONS, bindPackageCsvControls, renderPackageCsvControls } = require("../src/editor-actions");
 const { renderGuiHintRuntime } = require("../src/gui-hints");
 const { renderGuiIcon } = require("../src/gui-icons");
 
@@ -131,7 +131,7 @@ function renderOfflineHtml(parts) {
 <label class="file-button">Abrir .md<input id="openMd" type="file" accept=".md,text/markdown,text/plain"></label><button id="saveMd" type="button">Salvar .md</button>
 <label class="file-button">Abrir pacote<input id="openPackage" type="file" accept=".whatsend.json,application/json"></label><button id="savePackage" type="button">Salvar pacote</button><button id="saveLocal" type="button">Salvar no navegador</button><button id="openLocal" type="button">Abrir do navegador</button><button id="deleteLocal" type="button">Excluir do navegador</button><button id="clearAll" type="button">Nova edição</button>
 </div><div class="toolbar" aria-label="Ferramentas de edição textual"><button type="button" data-wrap="*" aria-label="Negrito"><strong>B</strong></button><button type="button" data-wrap="_" aria-label="Itálico"><em>I</em></button><button type="button" data-wrap="~" aria-label="Tachado"><s>S</s></button><button type="button" data-wrap="&#96;&#96;&#96;" aria-label="Monoespaçado">Código</button>${commonEditorActions}<button type="button" data-insert-marker="$postagem$">Nova postagem</button><label for="emojiSelect" class="hint">Emoji</label><select id="emojiSelect" aria-label="Inserir emoji profissional"><option value="">Escolher</option><option>✅</option><option>⚠️</option><option>📌</option><option>📎</option><option>📅</option><option>💬</option><option>👍</option><option>🙏</option></select><label class="file-button">Incorporar anexo<input id="embedAttachment" type="file"></label></div><div id="modelTabs" class="model-tabs" aria-label="Blocos do modelo"></div><div class="layout"><div><label for="templateText"><strong>Texto do modelo</strong></label><textarea id="templateText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="$diatarde$, \${nome}."></textarea><div id="modelStatus" class="status" role="status" aria-live="polite"></div></div><div><strong>Prévia com a linha selecionada</strong><div id="preview" class="preview"></div><strong>Verificações editoriais</strong><div id="advisories" class="advisories" aria-live="polite"></div></div></div></section>
-<section class="panel" aria-labelledby="csvTitle"><h2 id="csvTitle">Dados CSV</h2><p class="hint">Obrigatórios: nome e exatamente um alias telefônico (telefone ou fone). A exportação usa UTF-8 com BOM, ponto e vírgula e aspas.</p><input id="openCsv" class="visually-hidden-field" type="file" accept=".csv,text/csv,text/plain" tabindex="-1" aria-hidden="true"><div class="wa-toolbar wa-toolbar-document csv-toolbar" aria-label="Ferramentas do editor CSV">
+<section class="panel" aria-labelledby="csvTitle"><h2 id="csvTitle">Dados CSV</h2>${renderPackageCsvControls()}<p class="hint">Obrigatórios: nome e exatamente um alias telefônico (telefone ou fone). A exportação usa UTF-8 com BOM, ponto e vírgula e aspas.</p><input id="openCsv" class="visually-hidden-field" type="file" accept=".csv,text/csv,text/plain" tabindex="-1" aria-hidden="true"><div class="wa-toolbar wa-toolbar-document csv-toolbar" aria-label="Ferramentas do editor CSV">
 <button id="openCsvButton" type="button" data-hint="Abrir arquivo CSV" aria-label="Abrir arquivo CSV">${renderGuiIcon("fontawesome:solid:file-arrow-up")}</button><button id="saveCsv" type="button" data-hint="Salvar arquivo CSV" aria-label="Salvar arquivo CSV">${renderGuiIcon("lucide:file-spreadsheet")}</button><span class="toolbar-separator" aria-hidden="true"></span><button id="toggleGridFilters" type="button" aria-expanded="false" aria-controls="csvGrid" aria-label="Filtrar colunas" data-hint="Filtrar colunas">${renderGuiIcon("lucide:funnel")}</button><button id="addRow" type="button" data-hint="Adicionar linha" aria-label="Adicionar linha">${renderGuiIcon("lucide:table-rows-split")}</button><button id="deleteRows" type="button" data-hint="Excluir linhas selecionadas" aria-label="Excluir linhas selecionadas">${renderGuiIcon("lucide:list-x")}</button><span class="toolbar-separator" aria-hidden="true"></span><button id="addColumn" type="button" data-hint="Adicionar coluna" aria-label="Adicionar coluna">${renderGuiIcon("lucide:table-columns-split")}</button><button id="renameColumn" type="button" data-hint="Renomear coluna" aria-label="Renomear coluna">${renderGuiIcon("lucide:columns-3-cog")}</button><button id="removeColumn" type="button" data-hint="Remover coluna" aria-label="Remover coluna">${renderGuiIcon("lucide:panel-right-close")}</button><span class="toolbar-separator" aria-hidden="true"></span><button id="clearStorage" class="danger-tool" type="button" data-hint="Limpar dados locais" aria-label="Limpar dados locais">${renderGuiIcon("lucide:database-x")}</button>
 </div><div id="csvGrid" aria-label="Editor tabular de CSV"></div><div id="csvStatus" class="status" role="status" aria-live="polite"></div></section>
 </main>
@@ -151,6 +151,9 @@ var guiTooltip=document.getElementById("guiTooltip");
 ${renderGuiHintRuntime()}
 var embeddedFooter="";
 var restored=false;
+var packageCsvName=null;
+var selectedCsvName=null;
+var showCsvSource=(${bindPackageCsvControls.toString()})(document.getElementById("openCsv"),document.getElementById("openCsvButton"));
 var starterRow=true;
 var table=new Tabulator("#csvGrid",{data:[{}],tabEndNewRow:true,addRowPos:"bottom",height:300,layout:"fitColumns",selectableRows:true,clipboard:true,history:true,index:"__rowId",columns:columnsFor(headers)});
 function columnsFor(names){return names.map(function(name){return{title:name,field:name,editor:"input",headerFilter:"input",headerFilterPlaceholder:"Filtrar "+name,headerSort:true,minWidth:130,sorter:"string"};});}
@@ -187,23 +190,34 @@ async function restoreState(){
   }catch(error){setStatus(modelStatus,"Não foi possível restaurar o estado local: "+error.message,"error");}
 }
 function replaceSelection(before,after,value){var start=templateText.selectionStart;var end=templateText.selectionEnd;var selected=templateText.value.slice(start,end);var text=value!=null?value:before+selected+after;templateText.setRangeText(text,start,end,"end");templateText.focus();renderAdvisories();}
-function localSnapshot(){return{version:1,template:modelContent(),headers:headers.slice(),records:gridRecords(),starterRow:starterRow && !gridRecords().length,preservedPackage:preservedPackage,importedGridContent:importedGridContent};}
-function applySnapshot(state){if(!state||state.version!==1||!Array.isArray(state.headers)||!Array.isArray(state.records))throw new Error("Salvamento local inválido.");setModel(state.template);preservedPackage=state.preservedPackage||null;importedGridContent=state.importedGridContent||null;starterRow=Boolean(state.starterRow);headers=state.headers.map(String);var validation=WhatSendCsv.validateHeaders(headers);if(!validation.ok)throw new Error(validation.errors.join(" "));table.setColumns(columnsFor(headers));return table.setData(starterRow && !state.records.length ? [{}] : state.records).then(function(){renderAdvisories();validateGrid();});}
+function localSnapshot(){return{version:1,template:modelContent(),headers:headers.slice(),records:gridRecords(),starterRow:starterRow && !gridRecords().length,preservedPackage:preservedPackage,packageCsvName:packageCsvName,selectedCsvName:selectedCsvName,importedGridContent:importedGridContent};}
+function applySnapshot(state){if(!state||state.version!==1||!Array.isArray(state.headers)||!Array.isArray(state.records))throw new Error("Salvamento local inválido.");setModel(state.template);preservedPackage=state.preservedPackage||null;packageCsvName=state.packageCsvName===undefined ? preservedPackage?.csv?.name : state.packageCsvName;selectedCsvName=state.selectedCsvName||null;showCsvSource(packageCsvName,selectedCsvName,true);importedGridContent=state.importedGridContent||null;starterRow=Boolean(state.starterRow);headers=state.headers.map(String);var validation=WhatSendCsv.validateHeaders(headers);if(!validation.ok)throw new Error(validation.errors.join(" "));table.setColumns(columnsFor(headers));return table.setData(starterRow && !state.records.length ? [{}] : state.records).then(function(){renderAdvisories();validateGrid();});}
 document.getElementById("templateFile").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;if((templateText.value||gridRecords().length)&&!confirm("Substituir o modelo atual?")){event.target.value="";return;}setModel(await readFile(file));preservedPackage=null;document.getElementById("templateActiveName").textContent=file.name;renderAdvisories();setStatus(modelStatus,"Modelo carregado: "+file.name,"ok");event.target.value="";});
 document.getElementById("openCsvButton").addEventListener("click",function(){document.getElementById("openCsv").click();});
-document.getElementById("openCsv").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;try{if(gridRecords().length&&!confirm("Substituir os dados CSV atuais?")){event.target.value="";return;}await applyCsv(await readFile(file));preservedPackage=null;setStatus(csvStatus,"CSV carregado: "+file.name,"ok");}catch(error){setStatus(csvStatus,error.message,"error");}event.target.value="";});
+document.getElementById("openCsv").addEventListener("change",async function(event){var file=event.target.files[0];if(!file)return;try{if(gridRecords().length&&!confirm("Substituir os dados CSV atuais?")){event.target.value="";return;}await applyCsv(await readFile(file));selectedCsvName=file.name;importedGridContent=null;showCsvSource(packageCsvName,selectedCsvName,false);saveState();setStatus(csvStatus,"CSV carregado: "+file.name,"ok");}catch(error){setStatus(csvStatus,error.message,"error");}event.target.value="";});
 document.getElementById("packageFile").addEventListener("change",async function(event){
   var file=event.target.files[0];
   if(!file)return;
   try{
     var parsed=await WhatSendPackage.parsePackage(await readFile(file));
-    var grid=WhatSendCsv.parseCsv(parsed.csvContent);
-    var projection=WhatSendCsv.serializeCsv(grid.headers,grid.records,{bom:false});
+    var grid=parsed.csvContent==null ? null : WhatSendCsv.parseCsv(parsed.csvContent);
+    var projection=grid && WhatSendCsv.serializeCsv(grid.headers,grid.records,{bom:false});
     if((templateText.value||gridRecords().length)&&!confirm("Substituir atomicamente o modelo e o CSV atuais?")){event.target.value="";return;}
-    await applyCsv(parsed.csvContent);
+    if(grid){
+      await applyCsv(parsed.csvContent);
+    }else{
+      starterRow=true;
+      headers=["nome","telefone"];
+      table.setColumns(columnsFor(headers));
+      await table.setData([{}]);
+    }
     setModel(parsed.templateContent);
     preservedPackage=parsed.document;
-    importedGridContent=projection.warnings.length ? null : projection.content;
+    importedGridContent=projection && !projection.warnings.length ? projection.content : null;
+    packageCsvName=parsed.csvName;
+    selectedCsvName=null;
+    showCsvSource(packageCsvName,null,true);
+    saveState();
     document.getElementById("templateActiveName").textContent=file.name;
     renderAdvisories();
     setStatus(modelStatus,"Pacote íntegro carregado: "+file.name,"ok");
@@ -215,16 +229,16 @@ document.getElementById("saveCsv").addEventListener("click",function(){try{downl
 document.getElementById("savePackageButton").addEventListener("click",async function(){
   try{
     renderAdvisories();
-    var gridContent=csvContent({bom:false});
+    var gridContent=gridRecords().length || packageCsvName || selectedCsvName ? csvContent({bom:false}) : null;
     var templateContent=modelContent();
     if(preservedPackage && preservedPackage.template.content.replace(/\\r\\n?/g,"\\n")===templateContent){
       templateContent=preservedPackage.template.content;
     }
     var documentValue=await WhatSendPackage.createPackageFromContents({
       templateContent:templateContent,
-      csvContent:preservedPackage && importedGridContent===gridContent ? preservedPackage.csv.content : gridContent,
+      csvContent:preservedPackage?.csv && importedGridContent===gridContent ? preservedPackage.csv.content : gridContent,
       templateName:preservedPackage ? preservedPackage.template.name : "modelo-whatsend.md",
-      csvName:preservedPackage ? preservedPackage.csv.name : "clientes-whatsend.csv",
+      csvName:selectedCsvName || preservedPackage?.csv?.name || "clientes-whatsend.csv",
       preserved:preservedPackage
     });
     download("modelo-whatsend.whatsend.json",WhatSendPackage.stringifyPackage(documentValue),"application/json;charset=utf-8");

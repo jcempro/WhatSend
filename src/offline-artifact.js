@@ -11,6 +11,8 @@ const path = require("node:path");
 
 const OFFLINE_BUNDLE_NAME = "WhatSend-Modelo-Offline.html";
 
+const OFFLINE_DOWNLOAD_NAME = `WhatSender-Editor-${require("../package.json").version}.html`;
+
 function readInstalledOfflineBundle(directory) {
   const metadata = JSON.parse(fs.readFileSync(path.join(directory, "whatsend-version.json"), "utf8"));
   const pkg = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
@@ -27,4 +29,4 @@ function readInstalledOfflineBundle(directory) {
   return content;
 }
 
-module.exports = { OFFLINE_BUNDLE_NAME, readInstalledOfflineBundle };
+module.exports = { OFFLINE_BUNDLE_NAME, OFFLINE_DOWNLOAD_NAME, readInstalledOfflineBundle };

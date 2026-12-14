@@ -273,7 +273,9 @@ O botão Atualizar da GUI abre painel visual para atualizar somente `whatsapp-we
 
 ## Bundle offline e formato unificado
 
-O build gera `dist/WhatSend-Modelo-Offline.html` como saída adicional. Na GUI Node, o botão **Baixar versão offline** fica ao lado de **Desligar**. A release também oferece o mesmo HTML com a versão no nome. O arquivo funciona por `file://` desde a primeira abertura e incorpora CSS, scripts, favicon, contrato do pacote e Tabulator 6.5.2 sob licença MIT. A política CSP bloqueia conexões automáticas; não há CDN, servidor, Node.js ou arquivo auxiliar obrigatório em runtime.
+O build gera `dist/WhatSend-Modelo-Offline.html` como saída adicional. Na GUI Node, o botão **Baixar versão offline** fica ao lado de **Desligar**. O botão da GUI baixa `WhatSender-Editor-<versão>.html`. A release também oferece o mesmo HTML com a versão no nome. O arquivo funciona por `file://` desde a primeira abertura e incorpora CSS, scripts, favicon, contrato do pacote e Tabulator 6.5.2 sob licença MIT. A política CSP bloqueia conexões automáticas; não há CDN, servidor, Node.js ou arquivo auxiliar obrigatório em runtime.
+
+Ao abrir um pacote, confira a seção da base de clientes. Se o pacote trouxer CSV, marque **Permitir selecionar outro CSV** para escolher um arquivo substituto. Cada abertura reinicia essa permissão. Pacotes só com modelo deixam a seleção disponível de imediato.
 
 O editor offline contém somente os painéis legais, o modelo e a grade CSV. Ele permite marcações de WhatsApp, múltiplos modelos, `$diatarde$`, `$postagem$`, anexo incorporado de até 8 MiB, prévia com a linha selecionada, salvamentos locais e edição tabular. A exportação CSV usa UTF-8 com BOM, `;`, aspas duplas e escape compatível; valores iniciados por caracteres de fórmula são neutralizados como texto e informados na interface.
 
@@ -281,9 +283,9 @@ Na grade, digite na primeira linha abaixo dos títulos. Tab avança para a próx
 
 Para anexar, posicione o cursor no modelo e use o clipe. O editor insere a referência no texto e guarda os bytes no rodapé do arquivo Markdown ou do pacote. O executor também lê modelos de versões anteriores que guardavam o anexo diretamente no endereço Markdown, respeitando o formato e o limite de tamanho.
 
-O formato unificado usa a extensão `.whatsend.json`, schema `https://jeancarloem.com/whatsend/package/v1` e versão `1`. Ele contém o `.md` proprietário e o CSV como textos independentes, nomes seguros e hashes SHA-256 separados. GUI e bundle usam o mesmo parser/serializer; campos adicionais compatíveis são preservados durante reencapsulamento. O hash detecta corrupção, truncamento ou alteração acidental e não prova autoria.
+O formato unificado usa a extensão `.whatsend.json`, schema `https://jeancarloem.com/whatsend/package/v1` e versão `1`. Ele contém o modelo `.md` e, quando incluído, o CSV. Cada arquivo tem nome e hash SHA-256 próprios. GUI e bundle usam o mesmo parser/serializer; campos adicionais compatíveis são preservados durante reencapsulamento. O hash detecta corrupção, truncamento ou alteração acidental e não prova autoria.
 
-Ao abrir um pacote sobre conteúdo preenchido, a interface pede confirmação antes de substituir e só aplica os dois artefatos depois de validar schema, versão, tamanho e integridade. O modelo e o CSV podem ser novamente baixados separadamente. A página principal vincula o CSV ao processamento sem adicionar editor tabular; o bundle prepara os arquivos, mas nunca autentica WhatsApp nem envia mensagens.
+Ao abrir um pacote sobre conteúdo preenchido, a interface pede confirmação antes de substituir e só aplica o conteúdo depois de validar schema, versão, tamanho e integridade. O modelo e o CSV podem ser novamente baixados separadamente. A página principal vincula o CSV ao processamento sem adicionar editor tabular; o bundle prepara os arquivos, mas nunca autentica WhatsApp nem envia mensagens.
 
 ## Releases
 

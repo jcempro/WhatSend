@@ -216,6 +216,13 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
       });
       await page.bringToFront();
       await page.goto(surface === "node" ? "http://127.0.0.1/" : pathToFileURL(bundle.outputPath).href, { waitUntil: "domcontentloaded" });
+      const rows = await page.$$eval(".wa-toolbar:not(.csv-toolbar)", (bars) => bars.map((bar) =>
+        [...bar.querySelectorAll(":scope > button, :scope > .wa-toolbar-group > button")].map((button) => button.getAttribute("aria-label"))));
+      assert.equal(rows.length, 3, surface);
+      assert.deepEqual(rows[0].slice(0, 2), ["Abrir pacote", "Salvar pacote"]);
+      assert.deepEqual(rows[1], ["Negrito", "Itálico", "Tachado", "Monoespaçado", "Inserir emoji", "Inserir anexo",
+        "Inserir nova postagem", "Inserir variável", "Inserir saudação por horário"]);
+      assert.equal(rows[2].length, 9);
       await verifyControls(page, surface);
       if (surface === "node") {
         await page.$eval("header", async (header) => {
@@ -256,7 +263,7 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     offlineDownloadAvailable = true;
     await nodePage.click(downloadButton);
     await nodePage.waitForFunction(() => document.querySelector("#message.ok")?.textContent.includes("Download iniciado"));
-    const htmlPath = path.join(downloads.node, path.basename(bundle.outputPath));
+    const htmlPath = path.join(downloads.node, `WhatSender-Editor-${require("../package.json").version}.html`);
     for (let attempt = 0; attempt < 100 && !(await fs.stat(htmlPath).catch(() => null)); attempt++) await delay(50);
     assert.deepEqual(await fs.readFile(htmlPath), offlineHtml);
     await nodePage.click(input);
@@ -331,6 +338,43 @@ test("editor Node e HTML offline abrem, editam e salvam o pacote pela toolbar", 
     assert.deepEqual(parseCsv(fromOffline.parsed.csvContent).records, [{ nome: "Equipe", telefone: "11955550000" }]);
     await nodePage.bringToFront();
     await importPackage(nodePage, fromOffline.target, formatted);
+    const withoutCsv = await createPackage({ templateContent: "Somente modelo" });
+    const modelFile = path.join(root, "sem-base.whatsend.json");
+    await fs.writeFile(modelFile, stringifyPackage(withoutCsv));
+    const alternateFile = path.join(root, "alternativa.csv");
+    await fs.writeFile(alternateFile, "nome;telefone\nOutro;11955550001\n");
+    for (const [surface, page] of [["node", nodePage], ["offline", offlinePage]]) {
+      await page.bringToFront();
+      const selector = surface === "node" ? "#csvFile" : "#openCsv";
+      const readGate = () => page.evaluate((field) => ({
+        disabled: document.querySelector(field).disabled,
+        checked: document.querySelector("#replaceCsv").checked,
+        hidden: document.querySelector("#replaceCsvLabel").getClientRects().length === 0,
+      }), selector);
+      await importPackage(page, modelFile, "Somente modelo");
+      assert.deepEqual(await readGate(), { disabled: false, checked: false, hidden: true });
+      const gateDownloads = path.join(downloads[surface], "selecao");
+      await fs.mkdir(gateDownloads);
+      await setDownloads(gateDownloads);
+      const noBaseExport = await savePackage(page, gateDownloads);
+      await fs.unlink(noBaseExport.target);
+      assert.equal(noBaseExport.parsed.csvContent, null);
+      await importPackage(page, fromNode.target, "Modelo de _teste_");
+      assert.deepEqual(await readGate(), { disabled: true, checked: false, hidden: false });
+      await page.click("#replaceCsv");
+      assert.equal((await readGate()).disabled, false);
+      await (await page.$(selector)).uploadFile(alternateFile);
+      await page.waitForFunction(() => document.querySelector("#packageCsvStatus").textContent.includes("alternativa.csv"));
+      if (surface === "offline") {
+        await page.reload();
+        await page.waitForFunction(() => document.querySelector("#packageCsvStatus").textContent.includes("alternativa.csv"));
+        assert.deepEqual(await readGate(), { disabled: true, checked: false, hidden: false });
+      }
+      const replacement = await savePackage(page, gateDownloads);
+      assert.equal(parseCsv(replacement.parsed.csvContent).records[0].nome, "Outro");
+      await importPackage(page, fromOffline.target, formatted);
+      assert.deepEqual(await readGate(), { disabled: true, checked: false, hidden: false });
+    }
     const exact = await createPackage({
       templateContent: "\uFEFF\uFEFFOlá 👋\r\nOutra\u2028linha\r\n",
       templateName: "recado.md",

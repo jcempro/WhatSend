@@ -26,7 +26,7 @@ const {
   saveEnvSettings,
 } = require("../main");
 
-test("GUI usa registro multiprovedor qualificado, used-only e duas toolbars", () => {
+test("GUI usa registro multiprovedor qualificado, used-only e três toolbars", () => {
   const html = renderGuiHtml();
 
   assert.match(html, /wa-icon-sprite/);
@@ -48,7 +48,7 @@ test("GUI usa registro multiprovedor qualificado, used-only e duas toolbars", ()
   assert.equal(resolveGuiIconKey("iconify:game-icons:upgrade"), "iconify:game-icons:upgrade");
   assert.throws(() => resolveGuiIconKey("f0ed"), /não configurado/u);
   assert.ok(html.indexOf('id="newEditionButton"') < html.indexOf('id="saveTemplateLocalButton"'));
-  assert.ok(html.indexOf('id="newEditionButton"') < html.indexOf('class="toolbar-separator"'));
+  assert.ok(html.indexOf('id="savePackageButton"') < html.indexOf('class="toolbar-separator"'));
   assert.ok(html.indexOf('class="toolbar-separator"') < html.indexOf('id="saveTemplateLocalButton"'));
   assert.ok(html.indexOf('id="saveTemplateLocalButton"') < html.indexOf('id="openLocalSavesButton"'));
   assert.ok(html.indexOf('id="openLocalSavesButton"') < html.indexOf('id="templateModelsButton"'));
@@ -59,7 +59,7 @@ test("GUI usa registro multiprovedor qualificado, used-only e duas toolbars", ()
   assert.match(html, /data-icon-key="iconify:streamline-sharp:download-box-1-solid"/);
   assert.match(html, /data-icon-key="lucide:variable"/);
   assert.match(html, /id="openLocalSavesButton"[\s\S]*data-icon-key="fontawesome:regular:folder-open"/);
-  assert.equal((html.match(/class="wa-toolbar wa-toolbar-/gu) || []).length, 2);
+  assert.equal((html.match(/class="wa-toolbar wa-toolbar-/gu) || []).length, 3);
   assert.match(html, /class="wa-toolbar wa-toolbar-document" aria-label="Ferramentas de documento e persistência"/u);
   assert.match(html, /class="wa-toolbar wa-toolbar-composition" aria-label="Ferramentas de composição e expressões"/u);
   const iconManifestMatch = html.match(/<script type="application\/json" id="guiIconManifest">([^<]+)<\/script>/u);

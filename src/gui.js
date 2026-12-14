@@ -13,9 +13,9 @@ const path = require("path");
 
 const { PATHS, ROOT_DIR, readIntegerEnv } = require("./config");
 const { renderAttributionsPage, validateAttributionsData } = require("./attributions");
-const { COMMON_EDITOR_ACTIONS } = require("./editor-actions");
+const { COMMON_EDITOR_ACTIONS, bindPackageCsvControls, renderPackageCsvControls } = require("./editor-actions");
 const { renderGuiHintRuntime } = require("./gui-hints");
-const { OFFLINE_BUNDLE_NAME, readInstalledOfflineBundle } = require("./offline-artifact");
+const { OFFLINE_DOWNLOAD_NAME, readInstalledOfflineBundle } = require("./offline-artifact");
 const { getGuiIconManifest, renderGuiIcon, renderGuiIconSprite } = require("./gui-icons");
 const {
   AUTHOR,
@@ -661,8 +661,8 @@ async function routeGuiRequest(req, res, context) {
         const built = buildOfflineBundle(path.join(GUI_RUNTIME_DIR, "offline-bundle"));
         content = fs.readFileSync(built.outputPath);
       }
-      sendDownload(res, content, OFFLINE_BUNDLE_NAME, "text/html; charset=utf-8");
-      pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_BUNDLE_NAME}.`, type: "success" });
+      sendDownload(res, content, OFFLINE_DOWNLOAD_NAME, "text/html; charset=utf-8");
+      pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_DOWNLOAD_NAME}.`, type: "success" });
     } catch (error) {
       pushGuiLog(context.state, { message: `Bundle offline não foi entregue: ${error.message}`, type: "error" });
       throw error;
@@ -2715,9 +2715,28 @@ function renderGuiHtml() {
     .template-advisory.warning { color: #b54708; }
 
     .package-csv-status {
-      color: var(--info);
-      font-size: 12px;
-      margin-top: 6px;
+      background: #f2f4f7;
+      color: #344054;
+      border-inline-start: 3px solid #667085;
+      border-radius: 4px;
+      padding: 7px 10px;
+      margin: 6px 0;
+      overflow-wrap: anywhere;
+    }
+    .package-csv-status[data-included="true"] {
+      background: #e6f5ef;
+      color: #075a40;
+      border-color: #087a55;
+    }
+    .replace-csv:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 8px 0;
+    }
+    .replace-csv[hidden] { display: none; }
+    .replace-csv input[type="checkbox"] {
+      width: auto;
     }
 
     code,
@@ -3575,6 +3594,9 @@ function renderGuiHtml() {
               <button id="newTemplateTabButton" class="wa-tab wa-tab-create" type="button" data-hint="${escapeHtml(GUI_HINTS.newModel)}" aria-label="Novo modelo">${renderGuiIcon("fontawesome:solid:plus")}</button>
             </div>
             <div class="wa-toolbar wa-toolbar-document" aria-label="Ferramentas de documento e persistência">
+              <button type="button" class="package-action" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
+              <button type="button" class="package-action" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
+              <span class="toolbar-separator" aria-hidden="true"></span>
               <button type="button" id="newEditionButton" data-hint="${escapeHtml(GUI_HINTS.newEdition)}" aria-label="Nova edição">${renderGuiIcon("fontawesome:solid:file")}</button>
               <span class="toolbar-separator" aria-hidden="true"></span>
               <button type="button" id="saveTemplateLocalButton" data-hint="${escapeHtml(GUI_HINTS.saveLocal)}" aria-label="Salvar no navegador">${renderGuiIcon("fontawesome:solid:floppy-disk")}</button>
@@ -3586,8 +3608,6 @@ function renderGuiHtml() {
               <span class="toolbar-separator" aria-hidden="true"></span>
               <button type="button" id="saveTemplateButton" data-hint="${escapeHtml(GUI_HINTS.save)}" aria-label="Salvar">${renderGuiIcon("fontawesome:solid:file-arrow-down")}</button>
               <button type="button" id="openTemplateButton" data-hint="${escapeHtml(GUI_HINTS.open)}" aria-label="Abrir">${renderGuiIcon("fontawesome:solid:file-arrow-up")}</button>
-              <button type="button" class="package-action" id="savePackageButton" data-hint="Salvar modelo e CSV em pacote .whatsend.json" aria-label="Salvar pacote">${renderGuiIcon("lucide:package-check")}</button>
-              <button type="button" class="package-action" id="openPackageButton" data-hint="Abrir pacote .whatsend.json" aria-label="Abrir pacote">${renderGuiIcon("lucide:package-open")}</button>
               <button type="button" id="savePackageCsvButton" data-hint="Salvar o CSV importado do pacote" aria-label="Salvar CSV do pacote">${renderGuiIcon("lucide:file-spreadsheet")}</button>
             </div>
             <div class="wa-toolbar wa-toolbar-composition" aria-label="Ferramentas de composição e expressões">
@@ -3596,13 +3616,17 @@ function renderGuiHtml() {
               <button type="button" data-wrap="~" data-hint="${escapeHtml(GUI_HINTS.strikethrough)}" aria-label="Tachado">${renderGuiIcon("fontawesome:solid:strikethrough")}</button>
               <button type="button" data-wrap="\`\`\`" data-hint="${escapeHtml(GUI_HINTS.code)}" aria-label="Monoespaçado" class="icon-tool">${renderGuiIcon("fontawesome:solid:code")}</button>
               <span class="toolbar-separator" aria-hidden="true"></span>
-              ${renderTemplateMarkerButtons()}
               <div class="wa-toolbar-group">
                 <button type="button" id="insertEmojiButton" data-hint="${escapeHtml(GUI_HINTS.emoji)}" aria-label="Inserir emoji" aria-haspopup="menu" aria-expanded="false">${renderGuiIcon("fontawesome:solid:face-smile")}</button>
                 <div id="emojiMenu" class="emoji-menu" role="menu" aria-label="Emojis profissionais"></div>
               </div>
               <button type="button" id="insertAttachmentButton" data-hint="${escapeHtml(GUI_HINTS.attachment)}" aria-label="Inserir anexo">${renderGuiIcon("fontawesome:solid:paperclip")}</button>
               <button type="button" id="insertPostingButton" data-hint="${escapeHtml(GUI_HINTS.newPosting)}" aria-label="Inserir nova postagem">${renderGuiIcon("fontawesome:solid:paragraph")}</button>
+              <span class="toolbar-separator" aria-hidden="true"></span>
+              ${renderTemplateMarkerButtons(true)}
+            </div>
+            <div class="wa-toolbar wa-toolbar-expressions" aria-label="Expressões e controle de fluxo">
+              ${renderTemplateMarkerButtons(false)}
             </div>
             <div class="wa-editor-shell">
               <div class="wa-input-pane">
@@ -3662,12 +3686,12 @@ function renderGuiHtml() {
             </div>
             <div>
               <h2>Base de clientes</h2>
+              ${renderPackageCsvControls()}
               <div class="label-with-help">
                 <label for="csvFile">Arquivo .csv opcional</label>
                 <span class="help-links">${renderHelpLink("fontawesome:brands:youtube", HELP_VIDEO_URLS.clients, GUI_HINTS.videoClients, "video-help")}</span>
               </div>
               <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
-              <div id="packageCsvStatus" class="package-csv-status" aria-live="polite"></div>
               <div class="hint">CSV com cabeçalho; colunas obrigatórias: nome e exatamente um alias, telefone ou fone. Outras colunas podem ser usadas em <code>\${campo}</code>.</div>
             </div>
           </div>
@@ -3805,7 +3829,7 @@ function renderGuiHtml() {
     const savePackageCsvButton = document.getElementById("savePackageCsvButton");
     const templateAdvisories = document.getElementById("templateAdvisories");
     const csvFileInput = document.getElementById("csvFile");
-    const packageCsvStatus = document.getElementById("packageCsvStatus");
+    const showCsvSource = (${bindPackageCsvControls.toString()})(csvFileInput);
     const templateActiveName = document.getElementById("templateActiveName");
     const templateSaveState = document.getElementById("templateSaveState");
     const templateModelsButton = document.getElementById("templateModelsButton");
@@ -3866,6 +3890,7 @@ function renderGuiHtml() {
     let selectedUpdateAction = "";
     let logExpanded = false;
     let importedPackageCsv = null;
+    let loadedPackageWithoutCsv = false;
     let preservedPackageDocument = null;
     let templateFileSnapshot = null;
     let currentEditorialIssues = [];
@@ -4930,7 +4955,7 @@ function renderGuiHtml() {
     async function getCurrentCsvFile() {
       const selected = await readFile(csvFileInput, { preserveLineBreaks: true });
       if (selected) return selected;
-      if (importedPackageCsv) return importedPackageCsv;
+      if (importedPackageCsv || loadedPackageWithoutCsv) return importedPackageCsv;
       const defaults = await getJson("/api/inputs/default");
       if (!defaults.csv || !String(defaults.csv.content || "").trim()) return null;
       return { ...defaults.csv, content: defaults.csv.content.replace(/^\\ufeff/u, "") };
@@ -4939,16 +4964,15 @@ function renderGuiHtml() {
     async function saveUnifiedPackage() {
       syncTemplateHidden();
       const csvFile = await getCurrentCsvFile();
-      if (!csvFile) throw new Error("Selecione ou disponibilize um CSV antes de salvar o pacote.");
-      WhatSendCsv.parseCsv(csvFile.content);
+      if (csvFile) WhatSendCsv.parseCsv(csvFile.content);
       let templateContent = getTemplateFileContent();
       if (!templateContent.trim()) {
         const defaults = await getJson("/api/inputs/default");
         templateContent = defaults.template ? String(defaults.template.content || "").replace(/^\\ufeff/u, "") : "";
       }
       const documentValue = await WhatSendPackage.createPackageFromContents({
-        csvContent: csvFile.content,
-        csvName: csvFile.name || "clientes.csv",
+        csvContent: csvFile?.content,
+        csvName: csvFile?.name,
         preserved: preservedPackageDocument,
         templateContent,
         templateName: activeDocument.sourceName || "modelo.md",
@@ -4966,7 +4990,7 @@ function renderGuiHtml() {
       const packageFile = await readFile(packageFileInput, { preserveLineBreaks: true });
       if (!packageFile) return;
       const parsed = await WhatSendPackage.parsePackage(packageFile.content);
-      WhatSendCsv.parseCsv(parsed.csvContent);
+      if (parsed.csvContent != null) WhatSendCsv.parseCsv(parsed.csvContent);
       const hasCurrentState = Boolean(templateTextHidden.value.trim() || csvFileInput.files.length || importedPackageCsv);
       if (hasCurrentState && !window.confirm("Substituir atomicamente o modelo e o CSV atuais pelo pacote validado?")) {
         packageFileInput.value = "";
@@ -4979,10 +5003,11 @@ function renderGuiHtml() {
       };
       setEditorContent(parsed.templateContent, { dirty: false });
       rememberTemplateFile(parsed.templateContent);
-      importedPackageCsv = { content: parsed.csvContent, name: parsed.csvName };
+      loadedPackageWithoutCsv = parsed.csvContent == null;
+      importedPackageCsv = parsed.csvName ? { content: parsed.csvContent, name: parsed.csvName } : null;
       preservedPackageDocument = parsed.document;
       csvFileInput.value = "";
-      packageCsvStatus.textContent = "CSV ativo do pacote: " + parsed.csvName;
+      showCsvSource(parsed.csvName, "", true);
       markTemplateSaved();
       invalidateCompletionForMaterialChange();
       showMessage("Pacote íntegro carregado sem alteração parcial.", "ok");
@@ -6087,11 +6112,8 @@ function renderGuiHtml() {
       saveUnifiedPackageCsv().catch((err) => showMessage(err.message, "error"));
     });
     csvFileInput.addEventListener("change", () => {
-      if (csvFileInput.files && csvFileInput.files.length) {
-        importedPackageCsv = null;
-        preservedPackageDocument = null;
-        packageCsvStatus.textContent = "CSV ativo: " + csvFileInput.files[0].name;
-      }
+      showCsvSource(importedPackageCsv?.name, csvFileInput.files[0]?.name);
+      invalidateCompletionForMaterialChange();
     });
     logToggleButton.addEventListener("click", () => {
       logExpanded = !logExpanded;
@@ -6127,7 +6149,7 @@ function renderGuiHtml() {
         if (!(response.headers.get("content-type") || "").startsWith("text/html")) {
           throw new Error("A resposta não contém o editor HTML.");
         }
-        downloadContent("${OFFLINE_BUNDLE_NAME}", await response.blob(), "text/html;charset=utf-8");
+        downloadContent("${OFFLINE_DOWNLOAD_NAME}", await response.blob(), "text/html;charset=utf-8");
         showMessage("Versão offline recebida. Download iniciado.", "ok");
       } catch (error) {
         showMessage("Falha ao baixar a versão offline: " + error.message, "error");
@@ -6307,9 +6329,9 @@ function renderGuiHtml() {
 </html>`;
 }
 
-function renderTemplateMarkerButtons() {
+function renderTemplateMarkerButtons(quickInsert) {
   let previousGroup = "";
-  return COMMON_EDITOR_ACTIONS.map((action) => {
+  return COMMON_EDITOR_ACTIONS.filter((action) => (action.group === "insercoes") === quickInsert).map((action) => {
     const id = escapeHtml(action.id);
     const label = escapeHtml(action.label);
     const hint = escapeHtml(action.hint);
