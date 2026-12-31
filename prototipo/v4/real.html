@@ -9351,7 +9351,7 @@ async function attachOffline() {
   const bytes = await response.arrayBuffer()
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
   if (hash !== '0926f9722b84ec693374352b99702ff0085258f7a9dd1081bbb119c46b400b9e') throw Error('Editor divergente. Atualize a página e tente novamente.')
-  download('WhatSender-Editor-0.5.0-beta.html',bytes,'text/html')
+  download('WhatSender-Editor-0.6.0-beta.html',bytes,'text/html')
   closePanel()
   notify('Editor offline preparado. Confira os downloads do navegador.')
 }

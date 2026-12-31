@@ -9502,7 +9502,7 @@ async function attachOffline() {
     .map((x) => x.toString(16).padStart(2, '0'))
     .join('')
   if (hash !== '0926f9722b84ec693374352b99702ff0085258f7a9dd1081bbb119c46b400b9e') throw Error('A versão do editor mudou. Recarregue e tente de novo.')
-  download('WhatSender-Editor-0.5.0-beta.html', bytes, 'text/html;charset=utf-8')
+  download('WhatSender-Editor-0.6.0-beta.html', bytes, 'text/html;charset=utf-8')
   closePanel()
   notify('Editor offline preparado. Confira os downloads do navegador.')
 }
