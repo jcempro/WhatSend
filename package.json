@@ -1,6 +1,6 @@
 {
   "name": "whatsapp",
-  "version": "0.4.5-beta",
+  "version": "0.5.0-beta",
   "description": "WhatSend para edição offline, revisão e envio local de mensagens personalizadas.",
   "repository": "github:jcempro/WhatSend",
   "homepage": "https://github.com/jcempro/WhatSend",
@@ -221,10 +221,22 @@
     "release": {
       "assembly": true,
       "assets": [
-        { "name": "WhatSend-v{version}.zip", "source": "dist/WhatSend-v{version}.zip" },
-        { "name": "whatsend-version.json", "source": "dist/whatsend-version.json" },
-        { "name": "WhatSend-Modelo-Offline.html", "source": "dist/WhatSend-Modelo-Offline.html" },
-        { "name": "WhatSend-Editor-v4.html", "source": "dist/WhatSend-Editor-v4.html" }
+        {
+          "name": "WhatSend-v{version}.zip",
+          "source": "dist/WhatSend-v{version}.zip"
+        },
+        {
+          "name": "whatsend-version.json",
+          "source": "dist/whatsend-version.json"
+        },
+        {
+          "name": "WhatSend-Modelo-Offline.html",
+          "source": "dist/WhatSend-Modelo-Offline.html"
+        },
+        {
+          "name": "WhatSend-Editor-v4.html",
+          "source": "dist/WhatSend-Editor-v4.html"
+        }
       ]
     }
   },
