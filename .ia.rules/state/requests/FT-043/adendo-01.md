@@ -1,0 +1,1 @@
+Faça uma avaliação autocrítica da versão 3 do protótipo, considerando todos os requisitos do RCF, a experiência de usuários leigos nos dois modos e o que ainda pode ser melhorado, simplificado e otimizado.

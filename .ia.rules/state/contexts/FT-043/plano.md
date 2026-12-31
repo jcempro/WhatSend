@@ -7,3 +7,5 @@
 3. Testes de regressão com dados fictícios, paridade, acessibilidade, escala em 100, 1000 e 5000 registros e custo frente à versão 2. Inspecionar e refinar. Abrir ambos os modos no Chrome e aguardar avaliação humana.
 
 3/3 Entregue em cc4d5c9. [Roteiro, medições e limites](../../../../prototipo/v3/guia.md). Nove testes de regras aprovados, regressões em Chrome isolado e seis rotas locais verificadas. Editor offline e demonstração conectada à simulação abertos no Chrome. Validação humana pendente.
+
+[Adendo 01](../../requests/FT-043/adendo-01.md) · 31/12/2026 · solicitação do usuário no chat, SHA-256 2f75843fa021f11ad54a6b54909007680ed6c57718dfc35bae0d4c4f40e545ba. Sem recusa indexada. 1/2 Confrontar o protótipo cc4d5c9 com RN001–052 e RNF001–007, reproduzir casos críticos com dados fictícios e avaliar iniciantes nos dois modos. 2/2 Entregar parecer com evidências, prioridades e critérios verificáveis. Preservar produto, protótipo, RCF, perfis de uso e avaliação humana pendente.
