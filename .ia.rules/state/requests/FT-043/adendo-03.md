@@ -1,0 +1,1 @@
+Aproveite e pode revisar a estrutura dos arquivo, a aorganização, mantendo retrocompatibilidade, garantindo por exemplo que problemas seja evitados, que estrutura deles fique mais organizada, mais legivel, fácil de compreender, e que os contextos e escopos fiquem coerentes entre si.
