@@ -399,6 +399,8 @@ Se os scripts tiverem mudado, a nova execução deve encerrar a instância regis
 
 ### RN030 - Release Distribuível
 
+O produto DEVE usar [SemVer 2.0.0](https://semver.org/lang/pt-BR/) em `MAJOR.MINOR.PATCH`, sem zeros iniciais. Mudança incompatível da API pública, dos arquivos ou dos comandos incrementa MAJOR, funcionalidade retrocompatível incrementa MINOR e correção compatível incrementa PATCH. Zerar os componentes inferiores. A série 0.x permanece em desenvolvimento e adota a mesma política de incremento. A revisão visual não determina a versão do produto. Pré-lançamentos usam sufixo como `-beta` ou `-beta.2`, com precedência inferior à versão final correspondente. Metadados após `+` não alteram precedência. O canal não deve ser duplicado. A tag acrescenta apenas o prefixo `v` à versão efetiva. Manifestos, lockfile, ZIP e release DEVEM concordar antes da publicação. Versões publicadas são imutáveis. [FT-045]
+
 O comando `npm run build:dist` deve gerar `./dist` de forma limpa, reproduzível e funcional, removendo conteúdo anterior antes de recriar a release. [PENDENTE-CODIGO]
 
 Além da pasta `./dist`, o comando deve gerar automaticamente o pacote ZIP distribuível dentro de `./dist`, pronto para anexação em Release. O nome deve seguir o padrão: [9d19ae2]
@@ -690,6 +692,8 @@ GUI e CLI DEVEM resolver as mesmas configurações. A CLI DEVE oferecer equivale
 A validação DEVE cobrir grupos menores, iguais e maiores que o teto; último grupo parcial; ordem original; round-robin; término antecipado; falha isolada; alternância ligada/desligada; quantidade por turno; `$pause$` válido, ausente e inválido; `$postagem$`, `^^^`, texto, anexos e áudio; pausa/retomada; delay ligado/desligado; tempo intermediário menor, igual e maior que o intervalo; retry; progresso; logs; histórico inteligente; e inexistência de contaminação entre conversas. [PENDENTE-CODIGO]
 
 ### RN047 - Superfícies de Composição e Paridade dos Editores
+
+A v4 DEVE ser a interface inicial do executor Node e do HTML offline. O executor utiliza a API real do produto e exige revisão e confirmação explícita antes do envio. O modo offline permanece autônomo. A simulação só é permitida em ambiente de demonstração separado. Preservar o acesso à interface clássica e a leitura dos formatos legados. [FT-045]
 
 A GUI executora DEVE integrar os controles de RN044 e RN046 ao padrão visual existente, preservando hierarquia, responsividade, contraste, teclado, foco, redução de movimento e aparência profissional. Configuração de campanha e ação de interrupção pertencem somente às superfícies executoras e NÃO DEVEM transformar o bundle offline em executor. [PENDENTE-CODIGO]
 
