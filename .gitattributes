@@ -1,3 +1,4 @@
 /.ia.rules/**/*.js text eol=lf
 /src/gui-icon-data.js text eol=lf
 /src/attributions.json text eol=lf
+/dist/releases/** -text

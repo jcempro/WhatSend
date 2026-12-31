@@ -201,7 +201,7 @@ test("instalação usa motor atual, skipDownload oficial e overrides auditáveis
   assert.equal(config.skipDownload, true);
   assert.equal(manifest.dependencies["puppeteer-core"], undefined);
   assert.equal(manifest.dependencies["whatsapp-web.js"], "^1.34.7");
-  assert.equal(manifest.overrides["archiver-utils"].glob, "15.0.3");
+  assert.equal(manifest.overrides["archiver-utils"].glob, "15.0.20");
   assert.equal(lock.packages["node_modules/glob"].version, manifest.overrides["archiver-utils"].glob);
   assert.equal(lock.packages["node_modules/readdir-glob"].version, manifest.overrides.archiver["readdir-glob"]);
   assert.equal(lock.packages["node_modules/unzipper"].version, manifest.overrides["whatsapp-web.js"].unzipper);

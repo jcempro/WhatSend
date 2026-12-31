@@ -650,6 +650,20 @@ async function routeGuiRequest(req, res, context) {
     return;
   }
 
+  if (req.method === "GET" && url.pathname === "/editor-v4") {
+    const metadata = path.join(ROOT_DIR, "whatsend-version.json");
+    const installed = fs.existsSync(metadata);
+    const file = installed ? path.join(ROOT_DIR, "WhatSend-Editor-v4.html")
+      : path.join(ROOT_DIR, "prototipo", "v4", "offline.html");
+    const editor = fs.readFileSync(file);
+    if (installed && require("node:crypto").createHash("sha256").update(editor).digest("hex") !==
+        JSON.parse(fs.readFileSync(metadata, "utf8")).editorV4Sha256) {
+      throw new Error("Editor v4 divergente da instalação. Reinstale o pacote ou use o editor clássico.");
+    }
+    sendHtml(res, editor.toString("utf8"));
+    return;
+  }
+
   if (req.method === "GET" && url.pathname === "/api/offline-bundle/download") {
     pushGuiLog(context.state, { message: "Preparando bundle offline validado.", type: "info" });
     try {
@@ -3572,6 +3586,7 @@ function renderGuiHtml() {
 
         <section class="full-card template-card">
           <h2>Modelo de mensagem</h2>
+          <p class="hint"><a href="/editor-v4" target="_blank" rel="noopener">Abrir editor v4 em outra aba</a> · Prepare a mensagem e a lista, exporte o pacote e use Abrir pacote aqui para enviar.</p>
           <input id="templateFile" class="visually-hidden-field" type="file" accept=".md,text/markdown,text/plain" tabindex="-1" aria-hidden="true">
           <input id="packageFile" class="visually-hidden-field" type="file" accept=".whatsend.json,application/json" tabindex="-1" aria-hidden="true">
           <input id="embeddedAttachmentInput" class="visually-hidden-field" type="file" accept="${getEmbeddedAttachmentAccept()}" tabindex="-1" aria-hidden="true">

@@ -68,6 +68,12 @@ test("pré-validação com anexo ausente encerra a campanha e libera nova tentat
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
 
+  const editorResponse = await fetch(base + "/editor-v4");
+  assert.equal(editorResponse.status, 200);
+  assert.match(editorResponse.headers.get("content-type"), /text\/html/);
+  assert.equal(await editorResponse.text(), fs.readFileSync(path.join(__dirname, "../prototipo/v4/offline.html"), "utf8"));
+  assert.deepEqual(sends, []);
+
   function post(endpoint, payload) {
     return fetch(base + endpoint, {
       method: "POST",

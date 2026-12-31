@@ -1,6 +1,6 @@
 {
   "fingerprints": {
-    "package-lock.json": "a7cb9fd8967140a672af77dd96f8739ff9d21539461fc971702c7b89923c5d83",
+    "package-lock.json": "113b256aab072caac80c9cfd169c91f9d67ec0040ad2f2ff4b2fbaec3176dc94",
     "src/gui-icon-data.js": "5c77f054878539005295a39e0bab02804ac8457faea70551b89483b747c7af99",
     "node_modules/tabulator-tables/package.json": "068040f00e45b03b958162b6899c581be96f60c2183bf80cf5692f2fea2e3fd9",
     "node_modules/tabulator-tables/LICENSE": "191a2ee554684e1064c897b432f0e1bc6dfa714ca045d3f6ea2cf692cbd398b7",
@@ -10,16 +10,16 @@
   "records": [
     {
       "author": "Não informado pela distribuição oficial",
-      "id": "npm-isaacs-nonrecursive-glob-match-1-1-0-058b840534",
+      "id": "npm-isaacs-nonrecursive-glob-match-1-1-14-d264515e8e",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
       "name": "@isaacs/nonrecursive-glob-match",
       "notice": "===== LICENSE.md =====\n# Blue Oak Model License\n\nVersion 1.0.0\n\n## Purpose\n\nThis license gives everyone as much permission to work with\nthis software as possible, while protecting contributors\nfrom liability.\n\n## Acceptance\n\nIn order to receive this license, you must agree to its\nrules.  The rules of this license are both obligations\nunder that agreement and conditions to your license.\nYou must not do anything with this software that triggers\na rule that you cannot or will not follow.\n\n## Copyright\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe that contributor's\ncopyright in it.\n\n## Notices\n\nYou must ensure that everyone who gets a copy of\nany part of this software from you, with or without\nchanges, also gets the text of this license or a link to\n<https://blueoakcouncil.org/license/1.0.0>.\n\n## Excuse\n\nIf anyone notifies you in writing that you have not\ncomplied with [Notices](#notices), you can keep your\nlicense by taking all practical steps to comply within 30\ndays after the notice.  If you do not do so, your license\nends immediately.\n\n## Patent\n\nEach contributor licenses you to do everything with this\nsoftware that would otherwise infringe any patent claims\nthey can license or become able to license.\n\n## Reliability\n\nNo contributor can revoke this license.\n\n## No Liability\n\n***As far as the law allows, this software comes as is,\nwithout any warranty or condition, and no contributor\nwill be liable to anyone for any damages related to this\nsoftware or this license, under any kind of legal claim.***",
-      "originUrl": "https://www.npmjs.com/package/%40isaacs/nonrecursive-glob-match",
+      "originUrl": "https://github.com/isaacs/nonrecursive-glob-match",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "1.1.0"
+      "version": "1.1.14"
     },
     {
       "author": "The Chromium Authors",
@@ -283,7 +283,7 @@
     },
     {
       "author": "Não informado pela distribuição oficial",
-      "id": "npm-brace-expansion-5-1-4-7b2de037d1",
+      "id": "npm-brace-expansion-5-1-6-945a877cd2",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -292,7 +292,7 @@
       "originUrl": "https://github.com/juliangruber/brace-expansion",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "5.1.4"
+      "version": "5.1.6"
     },
     {
       "author": "Feross Aboukhadijeh · feross@feross.org · https://feross.org",
@@ -725,7 +725,7 @@
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me/)",
-      "id": "npm-glob-15-0-3-cb595d49b9",
+      "id": "npm-glob-15-0-20-125c1e3b5c",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -734,7 +734,7 @@
       "originUrl": "https://github.com/isaacs/node-glob",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "15.0.3"
+      "version": "15.0.20"
     },
     {
       "author": "Não informado pela distribuição oficial",
@@ -946,7 +946,7 @@
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me)",
-      "id": "npm-minimatch-11-0-13-5cba2af47e",
+      "id": "npm-minimatch-11-0-31-6123072f58",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -955,7 +955,7 @@
       "originUrl": "https://github.com/isaacs/minimatch",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "11.0.13"
+      "version": "11.0.31"
     },
     {
       "author": "Não informado pela distribuição oficial",
@@ -1089,7 +1089,7 @@
     },
     {
       "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me)",
-      "id": "npm-path-scurry-4-1-2-60898cb2af",
+      "id": "npm-path-scurry-4-1-8-e4886efeb5",
       "license": "BlueOak-1.0.0",
       "licenseUrl": "https://spdx.org/licenses/BlueOak-1.0.0.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1098,7 +1098,7 @@
       "originUrl": "https://github.com/isaacs/path-scurry",
       "purpose": "Dependência opcional de execução para plataforma compatível.",
       "scope": "runtime",
-      "version": "4.1.2"
+      "version": "4.1.8"
     },
     {
       "author": "Roman Shtylman <shtylman@gmail.com>",
@@ -1622,7 +1622,7 @@
     },
     {
       "author": "Einar Otto Stangvik <einaros@gmail.com> (http://2x.io)",
-      "id": "npm-ws-8-23-2-2f44b49f2e",
+      "id": "npm-ws-8-23-4-389ec66220",
       "license": "MIT",
       "licenseUrl": "https://spdx.org/licenses/MIT.html",
       "modified": "Não modificado pelo WhatSend; instalado conforme o pacote oficial.",
@@ -1631,7 +1631,7 @@
       "originUrl": "https://github.com/websockets/ws",
       "purpose": "Dependência transitiva de execução do produto oficial.",
       "scope": "runtime",
-      "version": "8.23.2"
+      "version": "8.23.4"
     },
     {
       "author": "Ben Coe <bencoe@gmail.com>",

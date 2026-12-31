@@ -1,7 +1,9 @@
 {
   "name": "whatsapp",
   "version": "0.4.5-beta",
-  "description": "",
+  "description": "WhatSend para edição offline, revisão e envio local de mensagens personalizadas.",
+  "repository": "github:jcempro/WhatSend",
+  "homepage": "https://github.com/jcempro/WhatSend",
   "license": "MPL-2.0",
   "author": "JeanCarloEM.com",
   "type": "commonjs",
@@ -32,6 +34,7 @@
     "dev-live": "npm run shared:dev-live --",
     "release:trigger": "npm run agent:release:trigger",
     "release:publish": "npm run agent:release:publish --",
+    "pretest": "node -e \"require('node:fs').mkdirSync('prototipo/.local',{recursive:true})\"",
     "test": "node --test",
     "shared:update:agents": "node -e \"const c=require('child_process'),f=require('fs'),p=require('path'),a=process.argv.slice(1).map(v=>['check','dry-run','force','help'].includes(v)?'--'+v:v),m='.ia.rules/core/runtime/scripts/repo-tools.js',b='scripts/.agents/autoupdate.js',l='.agents/core/runtime/scripts/autoupdate.js',s=f.existsSync(m)?[m,'agent:autoupdate',...a]:f.existsSync(b)?[b,...a]:f.existsSync(l)?[l,...a]:null;if(!s)throw new Error('ATUALIZADOR_AGENTS_AUSENTE');const r=c.spawnSync(process.execPath,[p.resolve(s[0]),...s.slice(1)],{stdio:'inherit',windowsHide:true});if(r.error)throw r.error;process.exitCode=Number.isInteger(r.status)?r.status:1\" --",
     "shared:lifecycle:release": "node .ia.rules/core/runtime/scripts/to-ia.js --command release --run node .ia.rules/scenarios/release/scripts/release-publish-resume.js",
@@ -179,7 +182,7 @@
       "readdir-glob": "4.0.0"
     },
     "archiver-utils": {
-      "glob": "15.0.3"
+      "glob": "15.0.20"
     },
     "whatsapp-web.js": {
       "unzipper": "0.12.5",
@@ -214,7 +217,16 @@
     "installedScripts": {
       "lint": "34242e0a18c4775b9731ff29f3413e57a46e18f3a83600af2d516e8529a3a15c"
     },
-    "repositoryProfile": "consumer"
+    "repositoryProfile": "consumer",
+    "release": {
+      "assembly": true,
+      "assets": [
+        { "name": "WhatSend-v{version}.zip", "source": "dist/WhatSend-v{version}.zip" },
+        { "name": "whatsend-version.json", "source": "dist/whatsend-version.json" },
+        { "name": "WhatSend-Modelo-Offline.html", "source": "dist/WhatSend-Modelo-Offline.html" },
+        { "name": "WhatSend-Editor-v4.html", "source": "dist/WhatSend-Editor-v4.html" }
+      ]
+    }
   },
   "agentsUpstream": {
     "schema": 1,

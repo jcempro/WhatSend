@@ -192,7 +192,7 @@ function buildTagName(version, channel = DEFAULT_CHANNEL) {
   const normalizedChannel = normalizeChannel(channel);
   const suffix = CHANNELS_WITHOUT_SUFFIX.has(normalizedChannel) ? "" : `-${normalizedChannel}`;
 
-  return `v${normalizedVersion}${suffix}`;
+  return `v${normalizedVersion}${normalizedVersion.endsWith(suffix) ? "" : suffix}`;
 }
 
 function buildArtifactName(version, channel = DEFAULT_CHANNEL) {

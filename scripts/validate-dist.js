@@ -76,6 +76,12 @@ function validateDist() {
   validateReleaseNotesIfPresent(DIST_DIR);
   validateLegalHeaders(DIST_DIR);
   validateOfflineArtifact(DIST_DIR);
+  const editor = fs.readFileSync(path.join(DIST_DIR, "WhatSend-Editor-v4.html"));
+  const metadata = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "whatsend-version.json"), "utf8"));
+  if (require("node:crypto").createHash("sha256").update(editor).digest("hex") !== metadata.editorV4Sha256 ||
+      !editor.equals(fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "offline.html")))) {
+    throw new Error("Editor v4 não corresponde ao HTML conferido.");
+  }
   validateExecutableDist(DIST_DIR);
   console.log("Dist validado com sucesso.");
 }

@@ -44,7 +44,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore: aciona release v') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 14
     env:
       GH_TOKEN: ${{ github.token }}
       PUPPETEER_SKIP_DOWNLOAD: "true"
@@ -68,18 +68,20 @@ jobs:
 
       - name: Resolve release request
         id: request
+        env:
+          REQUESTED: ${{ inputs.version }}
+          CHANNEL_INPUT: ${{ inputs.channel }}
         run: |
           set -eu
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
-            CHANNEL="${{ inputs.channel }}"
-          else
-            test -f release
-            VERSION="$(sed -e 's/[[:space:]]//g' release)"
-            CHANNEL="stable"
+          test -f release
+          VERSION="$(tr -d '[:space:]' < release)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?$ ]]
+          CHANNEL=stable
+          if [[ "$VERSION" == *-* ]]; then CHANNEL="${VERSION#*-}"; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$REQUESTED" = "$VERSION"
+            test "$CHANNEL_INPUT" = "$CHANNEL"
           fi
-          test -n "$VERSION"
-          test -n "$CHANNEL"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
 
@@ -98,13 +100,20 @@ jobs:
       - name: Run RCF check with fixtures
         run: npm run check:test
 
-      - name: Build release package
-        run: >
-          node scripts/build-dist.js
-          --version "${{ steps.request.outputs.version }}"
-          --channel "${{ steps.request.outputs.channel }}"
-          --official-release
-          --commit-sha "${{ github.sha }}"
+      - name: Verify prepared package and extract the exact archive
+        env:
+          VERSION: ${{ steps.request.outputs.version }}
+          CHANNEL: ${{ steps.request.outputs.channel }}
+        run: |
+          set -euo pipefail
+          node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$VERSION"
+          DIR="dist/releases/v$VERSION"
+          cp "$DIR/WhatSend-v$VERSION.zip" dist/
+          unzip -oq "$DIR/WhatSend-v$VERSION.zip" -d dist
+          test "$(jq -r .channel dist/whatsend-version.json)" = "$CHANNEL"
+          cmp "$DIR/whatsend-version.json" dist/whatsend-version.json
+          cmp "$DIR/WhatSend-Editor-v4.html" dist/WhatSend-Editor-v4.html
+          cmp "$DIR/WhatSend-Modelo-Offline.html" dist/WhatSend-Modelo-Offline.html
 
       - name: Validate distributable dist
         run: npm run validate:dist
@@ -118,30 +127,19 @@ jobs:
           set -eu
           TAG="${{ steps.release.outputs.tag_name }}"
           TITLE="${{ steps.release.outputs.release_title }}"
-          ZIP_PATH="${{ steps.release.outputs.zip_path }}"
-          VERSION_PATH="${{ steps.release.outputs.metadata_path }}"
-          OFFLINE_PATH="${{ steps.release.outputs.offline_path }}"
-          DOCS_PATH="dist/WhatSend-Documentacao-$TAG.zip"
-          git archive --format=zip --output="$DOCS_PATH" HEAD -- README.md RCF.md docs
-          unzip -tq "$DOCS_PATH"
-          assets=("$ZIP_PATH" "$VERSION_PATH" "$OFFLINE_PATH" "$DOCS_PATH")
-          release_args=(--target "${{ github.sha }}" --title "$TITLE" --latest)
-          if [ -f "dist/release-notes.md" ]; then
-            notes_args=(-F dist/release-notes.md)
-          else
-            notes_args=(--generate-notes)
-          fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" "${release_args[@]}" "${notes_args[@]}"
-            gh release upload "$TAG" "${assets[@]}" --clobber
-          else
-            gh release create "$TAG" "${assets[@]}" "${release_args[@]}" "${notes_args[@]}"
-          fi
+          VERSION="${TAG#v}"
+          DIR="dist/releases/$TAG"
+          mapfile -t assets < <(jq -r --arg dir "$DIR" '.assets[] | $dir + "/" + .name' "$DIR/release.json")
+          test "${#assets[@]}" -eq "$(jq '.assets | length' "$DIR/release.json")"
+          unzip -tq "$DIR/documentation-$TAG.pkzip"
+          git merge-base --is-ancestor origin/main HEAD
+          gh release create "$TAG" "${assets[@]}" --target "$GITHUB_SHA" --title "$TITLE" --latest -F dist/release-notes.md
 
           for asset in "${assets[@]}"; do
             remote_hash=$(gh release view "$TAG" --json assets | jq -er --arg name "$(basename "$asset")" '.assets[] | select(.name == $name) | .digest')
             test "$remote_hash" = "sha256:$(sha256sum "$asset" | cut -d' ' -f1)"
           done
+          node .ia.rules/scenarios/release/scripts/release-hooks.js published "$VERSION"
 
       - name: Finalize and converge branches
         run: |
@@ -159,9 +157,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.release.outputs.artifact_name }}
-          path: |
-            ${{ steps.release.outputs.zip_path }}
-            ${{ steps.release.outputs.metadata_path }}
-            ${{ steps.release.outputs.offline_path }}
-            dist/WhatSend-Documentacao-*.zip
+          path: dist/releases/${{ steps.release.outputs.tag_name }}/
           if-no-files-found: error

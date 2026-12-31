@@ -113,6 +113,12 @@ async function buildDist(options = {}) {
   ensureEnvExample();
   const offlineBundle = buildOfflineBundle(DIST_DIR);
   releaseMetadata.offlineBundleSha256 = offlineBundle.sha256;
+  const editor = fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "offline.html"));
+  if (!editor.includes("whatsend.prototipo.v4.offline") || editor.includes("function simulate(")) {
+    throw new Error("Editor v4 inválido. Refaça a montagem do HTML offline.");
+  }
+  fs.writeFileSync(path.join(DIST_DIR, "WhatSend-Editor-v4.html"), editor);
+  releaseMetadata.editorV4Sha256 = require("node:crypto").createHash("sha256").update(editor).digest("hex");
   writeVersionFile(releaseMetadata, path.join(DIST_DIR, VERSION_FILE_NAME));
   await minifyJavaScriptFiles(DIST_DIR);
   restoreExistingReleaseNotes(releaseNotesSnapshot);
@@ -150,7 +156,7 @@ function cleanDistDirectory() {
   }
 
   for (const entry of sortedDirents(DIST_DIR)) {
-    if (path.join(DIST_DIR, entry.name) === RELEASE_NOTES_PATH) {
+    if (entry.name === "releases" || path.join(DIST_DIR, entry.name) === RELEASE_NOTES_PATH) {
       continue;
     }
 
@@ -436,7 +442,7 @@ function createDistributionArchive(releaseMetadata) {
   const archivePath = path.join(DIST_DIR, releaseMetadata.artifactName);
 
   createZipFromDirectory(DIST_DIR, archivePath, {
-    exclude: [/^WhatSend-v.+\.zip$/u],
+    exclude: [/^WhatSend-v.+\.zip$/u, /^releases(?:\/|$)/u],
   });
 
   return archivePath;

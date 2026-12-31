@@ -725,7 +725,10 @@ test("workflow de release usa workflow_dispatch, build único e GitHub CLI", () 
   assert.match(releaseWorkflow, /channel:/);
   assert.match(releaseWorkflow, /confirm_official_release:/);
   assert.match(releaseWorkflow, /id: request/);
-  assert.match(releaseWorkflow, /node scripts\/build-dist\.js/);
+  const hook = fs.readFileSync(path.join(PROJECT_ROOT, ".ia.rules", "hooks", "release.js"), "utf8");
+  assert.match(hook, /exports\.assemble[\s\S]+scripts\/build-dist\.js[\s\S]+scripts\/validate-dist\.js/);
+  assert.match(releaseWorkflow, /agent:release "\$VERSION"[\s\S]+unzip -oq[\s\S]+npm run validate:dist[\s\S]+gh release create[\s\S]+release-hooks\.js published/);
+  assert.doesNotMatch(releaseWorkflow, /--clobber|gh release edit|scripts\/build-dist\.js/);
   assert.match(releaseWorkflow, /steps\.request\.outputs\.version/);
   assert.match(releaseWorkflow, /steps\.request\.outputs\.channel/);
   assert.match(releaseWorkflow, /node scripts\/print-release-outputs\.js/);
@@ -738,18 +741,31 @@ test("workflow de release usa workflow_dispatch, build único e GitHub CLI", () 
 
 test("publicador de release acompanha workflow oficial e valida assets", () => {
   const releasePublisher = fs.readFileSync(
-    path.join(PROJECT_ROOT, ".ia.rules", "scenarios", "release", "scripts", "release-publish.js"),
+    path.join(PROJECT_ROOT, ".ia.rules", "scenarios", "release", "scripts", "release-publish.ts"),
     "utf8",
   );
   const releasePublisherResume = fs.readFileSync(
-    path.join(PROJECT_ROOT, ".ia.rules", "scenarios", "release", "scripts", "release-publish-resume.js"),
+    path.join(PROJECT_ROOT, ".ia.rules", "scenarios", "release", "scripts", "release-publish-resume.ts"),
     "utf8",
   );
 
   assert.match(releasePublisher, /"--event",\s*"push"/);
-  assert.match(releasePublisher, /ASSETS_RELEASE_INCOMPLETOS/);
-  assert.match(releasePublisherResume, /"--event",\s*"push"/);
-  assert.match(releasePublisherResume, /ASSETS_RELEASE_INCOMPLETOS/);
+  assert.match(releasePublisher, /policy\.assertProductAssets\(product.metadata, release.assets\)/);
+  assert.match(releasePublisherResume, /standardMain.*require\("\.\/release-publish"\)/);
+  assert.match(releasePublisherResume, /return standardMain\(argv, \{ assertPreflight, runTransient \}\)/);
+  const { assertProductAssets } = require("../.ia.rules/core/runtime/scripts/release-trigger-policy");
+  const file = { name: "editor.html", size: 123, sha256: "a".repeat(64) };
+  const asset = { ...file, state: "uploaded", digest: "sha256:" + file.sha256 };
+  assert.doesNotThrow(() => assertProductAssets({ assets: [file] }, [asset]));
+  for (const files of [[], [asset, asset], [{ ...asset, digest: "sha256:errado" }], [{ ...asset, state: "pending" }]]) {
+    assert.throws(() => assertProductAssets({ assets: [file] }, files), /ASSETS_PRODUTO_INCOMPLETOS|ASSET_PRODUTO_DIVERGENTE/);
+  }
+});
+
+test("beta explícita produz o mesmo nome com versão completa ou só canal", () => {
+  const { buildTagName } = require("../scripts/release-metadata");
+  assert.equal(buildTagName("0.5.0-beta", "beta"), "v0.5.0-beta");
+  assert.equal(buildTagName("0.5.0", "beta"), "v0.5.0-beta");
 });
 
 test("publicador local exige versão explícita e preserva dry-run", () => {
