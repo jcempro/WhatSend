@@ -3,7 +3,7 @@
 <progress id="progress" hidden max="100" aria-label="Progresso da simulação"></progress>
 <header>
  <div class="wrap bar">
-  <div class="brand"><img alt="" src="BRAND">What<span>Send</span><small class="version">3</small></div>
+  <div class="brand"><img alt="" src="BRAND">What<span>Send</span><small class="version">PROTOTYPE_VERSION</small></div>
   <nav aria-label="Área de trabalho">
    <button data-page="write" aria-current="page">@SquarePen@<span id="workLabel">Campanha</span></button>
    <button data-act="mobilePreview">@Eye@Prévia</button>
@@ -53,7 +53,7 @@
 
     <div class="editorfoot">
      <button data-act="express" aria-expanded="false">@Braces@ Avançado @ChevronDown@</button>
-     <span id="characters"></span>
+     <button data-act="inspect">@ListChecks@ Conferir edição</button><span id="characters"></span>
     </div>
     <div id="sender" hidden><label>Remetente<input id="person" placeholder="Nome da pessoa ou empresa"></label><small id="senderReason"></small></div>
     <div id="diagnosis" aria-live="polite"></div>
@@ -61,7 +61,7 @@
     <div id="alerts"></div>
    </section>
    <section id="chat" class="card">
-    <div class="cardhead"><h2>@Eye@ Prévia</h2><span class="live"><i></i> Ao vivo</span>
+    <div class="cardhead"><h2>@Eye@ Prévia</h2><button data-act="compare">@Columns2@ Comparar</button>
      <button data-act="zoom" aria-label="Ampliar prévia">@Maximize2@</button>
     </div>
     <div class="contact">

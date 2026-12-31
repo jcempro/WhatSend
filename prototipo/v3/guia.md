@@ -1,4 +1,10 @@
-# WhatSend 3 · roteiro de avaliação
+# WhatSend 3.1 · roteiro de avaliação
+
+[Análise crítica da versão 3 e cobertura das 59 regras](avaliacao.md) · [Mapa de arquivos e compatibilidade](organizacao.md)
+
+Na mensagem, use **Conferir edição** para encontrar erros fora da amostra atual. Selecione a ocorrência para ir ao trecho. Em **Comparar**, veja o mesmo texto para até quatro contatos por página e troque a versão sem mudar a lista. Em **Contatos → Conferir lista**, toque na ocorrência para editar a célula. A conferência do pacote sempre considera a base inteira para a análise e permite baixar apenas a mensagem.
+
+As edições nomeadas novas do executor guardam o filtro. Ao abrir uma edição antiga sem essa informação, a interface avisa e conserva o filtro atual. A gravação automática pausa se outra aba atualizou o mesmo rascunho. Para preservar ambas, salve a edição da aba em conflito com outro nome antes de decidir qual ficará como rascunho.
 
 Esta versão trata os achados da [avaliação anterior](../v2/avaliacao.md) em uma montagem isolada do produto. Use **somente dados fictícios**. O serviço atende em 127.0.0.1 e não conecta ao WhatsApp. A simulação registra nomes, telefones, histórico, modelos e pendências em `prototipo/.local/v3`. O rascunho usa IndexedDB e as edições com nome usam armazenamento local do navegador. O arquivo baixado tem armazenamento próprio conforme a origem permitida pelo navegador.
 
@@ -20,16 +26,16 @@ Esta versão trata os achados da [avaliação anterior](../v2/avaliacao.md) em u
 ## Verificação e limites
 
 - `node --test prototipo/v3/regras.test.cjs` cobre filtros, ramos inativos, funções, aridade, falha na terceira pessoa, pausa, turno de 101 itens, textos longos, histórico, retomada, concorrência, interrupção e manifesto. Nove testes aprovados.
-- `node prototipo/v3/verificar.cts` usa Chrome e perfil isolado, com arquivos fictícios. Verifica os dois temas, larguras de 320 a 3840 px, interação móvel emulada, teclado, planilha, expressão, filtro, recarga, pacote, download do editor, execução do HTML do disco, falha parcial e falta de espaço simulada. Requer Chrome ou PUPPETEER_EXECUTABLE_PATH. Use `--escala` para acrescentar a medição exploratória.
+- `node prototipo/v3/verificar.cts` usa Chrome e perfil isolado, com arquivos fictícios. Verifica os dois temas, larguras de 320 a 3840 px, interação móvel emulada, teclado, planilha, expressão, filtro, recarga, pacote, download do editor, execução do HTML do disco, falha parcial e falta de espaço simulada. Requer Chrome ou PUPPETEER_EXECUTABLE_PATH. Use `--escala` para acrescentar a medição exploratória. Use `node prototipo/v3/verificar.cts --edicoes` para os testes adicionais de compatibilidade, conferência, colisão de abas e escopo. `npm test --prefix prototipo/v3` executa as regras e os dois roteiros, sem medição.
 - A sessão de medição local obteve os valores abaixo. Filtro e texto são medianas de cinco alterações após aquecimento. A atualização visível é aproximada por quadros do navegador, inclui 145 ms de agrupamento e não mede a latência de uma tela física. A revisão percorre o público elegível, cerca de um terço da base. A memória observada em um instante não representa pico.
 
 | Linhas | Evento de filtro | Atualização visível | Evento de texto | Revisão | Memória JS |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0,9 ms | 200 ms | 6,5 ms | 72 ms | 6 MiB |
-| 1.000 | 0,8 ms | 200 ms | 5,5 ms | 179 ms | 15 MiB |
-| 5.000 | 0,9 ms | 200 ms | 4,3 ms | 725 ms | 29 MiB |
+| 100 | 0,8 ms | 200 ms | 2,7 ms | 35 ms | 10 MiB |
+| 1.000 | 0,9 ms | 200 ms | 2,4 ms | 128 ms | 9 MiB |
+| 5.000 | 0,8 ms | 200 ms | 2,8 ms | 490 ms | 31 MiB |
 
-A versão 2 executava o filtro de 5.000 linhas na própria tecla em 280,2 ms. O trabalho agora é adiado e reutiliza valores normalizados. Não se deve comparar o tempo do evento isolado com o tempo total. O HTML de demonstração passou de 1.531.093 para 1.167.220 bytes ao separar o download do editor. O offline passou de 1.096.632 para 1.116.866 bytes.
+A versão 2 executava o filtro de 5.000 linhas na própria tecla em 280,2 ms. O trabalho agora é adiado e reutiliza valores normalizados. Não se deve comparar o tempo do evento isolado com o tempo total. O HTML de demonstração passou de 1.531.093 para 1.206.293 bytes ao separar o download do editor. O offline passou de 1.096.632 para 1.147.519 bytes.
 
 ### Alcance frente ao [RCF](../../RCF.md)
 
