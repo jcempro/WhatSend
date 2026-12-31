@@ -11,3 +11,5 @@
 [Adendo 01](../../requests/FT-042/adendo-01.md), SHA-256 08ff2442e48822d2c3e612083bd03381ed2eb5dcd26920672edd8ae608fee0d9. Seleção, exclusão, desfazer, colunas em lote e exemplos combinados por parâmetro.
 
 3/3 Concluído em db0267a. Verificação isolada do Chrome e quatro testes do escalonador aprovados. [Roteiro, medições e limites](../../../../prototipo/v2/guia.md).
+
+[Adendo 02](../../requests/FT-042/adendo-02.md) · 31/12/2026 · pedido de avaliação do usuário no chat, SHA-256 fd1218eab4e2ebaa584c8074caa011487274c6b069879dc8c5e5cf42433c618a. [Parecer](../../../../prototipo/v2/avaliacao.md) sobre db0267a, RN001–052 e RNF001–007. Revisão heurística e testes isolados com dados fictícios em ambos os perfis, incluindo recarga, exportação, falha parcial, validação de fórmulas e escala. Mantida a avaliação humana pendente. Sem mudança de UI, do RCF ou de produção.
