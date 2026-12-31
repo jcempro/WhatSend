@@ -35,6 +35,7 @@ on:
     paths:
       - release
       - .github/workflows/release.yml
+      - 'dist/releases/**'
 
 permissions:
   contents: write
@@ -94,6 +95,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check attribution inventory against the prepared lockfile
+        run: npm run attributions:check
+
       - name: Run tests
         run: npm test
 
@@ -109,7 +113,7 @@ jobs:
           node .ia.rules/core/runtime/scripts/repo-tools.js agent:release "$VERSION"
           DIR="dist/releases/v$VERSION"
           cp "$DIR/WhatSend-v$VERSION.zip" dist/
-          unzip -oq "$DIR/WhatSend-v$VERSION.zip" -d dist
+          unzip -oq "$DIR/WhatSend-v$VERSION.zip" -d dist -x release-notes.md
           test "$(jq -r .channel dist/whatsend-version.json)" = "$CHANNEL"
           cmp "$DIR/whatsend-version.json" dist/whatsend-version.json
           cmp "$DIR/WhatSend-Editor-v4.html" dist/WhatSend-Editor-v4.html

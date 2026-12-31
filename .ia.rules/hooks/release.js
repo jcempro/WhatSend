@@ -13,6 +13,9 @@ exports.assemble = ({ payload: { version, commit } }) => {
   const cwd = path.resolve(__dirname, "../..");
   const run = (...args) => execFileSync(process.execPath, args, { cwd, stdio: "inherit", windowsHide: true });
   const channel = version.split("-").slice(1).join("-") || "stable";
+  // A preparação oficial muda o lockfile. Nunca publique um inventário da revisão anterior.
+  run("scripts/sync-attributions.js", "check");
+  run("scripts/sync-gui-icons.js", "--check");
   const timestamp = execFileSync("git", ["show", "-s", "--format=%cI", commit], { cwd, encoding: "utf8" }).trim();
   run("scripts/build-dist.js", "--version", version, "--channel", channel, "--commit-sha", commit,
     "--generated-at", new Date(timestamp).toISOString(), "--official-release");

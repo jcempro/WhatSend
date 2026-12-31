@@ -268,7 +268,9 @@ function validateLegalHeaders(distDir) {
 
     const distCode = fs.readFileSync(distPath, "utf8");
 
-    if (!distCode.startsWith(header)) {
+    // O build já exige igualdade byte a byte. O checkout que verifica o ZIP pode usar outro EOL.
+    const distributedHeader = splitLeadingLegalHeader(distCode).header;
+    if (distributedHeader.replace(/\r\n/gu, "\n") !== header.replace(/\r\n/gu, "\n")) {
       throw new Error(`Cabeçalho legal não preservado integralmente em dist: ${relativePath}`);
     }
   }
