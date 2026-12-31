@@ -64,3 +64,20 @@ test("atraso é calculado por conversa e tempo de outros turnos abate o restante
   });
   assert.deepEqual(waits, [70]);
 });
+
+test("RN046 preserva turnos longos e o intervalo entre itens do mesmo turno", async () => {
+  let clock = 0;
+  const order = [];
+  await runRecipientScheduler([{ id: "a", left: 102 }, { id: "b", left: 1 }], {
+    delayEnabled: true, delayMs: 20, groupSize: 1, itemsPerTurn: 101,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+    sendNext: async (record) => {
+      order.push(record.id);
+      record.left -= 1;
+      return { done: !record.left };
+    },
+  });
+  assert.equal(clock, 2020);
+  assert.equal(order.join(""), "a".repeat(101) + "ba");
+});

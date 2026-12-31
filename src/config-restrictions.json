@@ -41,8 +41,7 @@
       "group": "Conversa e alternância",
       "groupOrder": 15,
       "label": "Destinatários por grupo",
-      "max": 25,
-      "min": 1,
+      "min": 2,
       "type": "integer"
     },
     "RECIPIENT_INTERLEAVING_MAX_GROUP_SIZE": {
@@ -51,7 +50,7 @@
       "groupOrder": 15,
       "label": "Teto de destinatários por grupo",
       "max": 100,
-      "min": 1,
+      "min": 2,
       "type": "integer"
     },
     "RECIPIENT_MESSAGES_PER_TURN": {
@@ -59,7 +58,6 @@
       "group": "Conversa e alternância",
       "groupOrder": 15,
       "label": "Itens por turno",
-      "max": 100,
       "min": 1,
       "type": "integer"
     },

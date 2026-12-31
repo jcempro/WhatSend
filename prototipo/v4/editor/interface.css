@@ -1,0 +1,452 @@
+/* FT-044 · controles sem recursos remotos */
+:root {
+  --wa-font-family-body: inherit;
+  --wa-color-surface-raised: var(--paper);
+  --wa-color-surface-default: var(--paper);
+  --wa-color-text-normal: var(--ink);
+  --wa-color-text-quiet: var(--sub);
+  --wa-color-neutral-border-normal: var(--line);
+  --wa-focus-ring-color: var(--main);
+}
+.version {
+  background: var(--tint);
+  color: var(--main);
+  margin-left: 0.35rem;
+  padding: 0.06rem 0.35rem;
+  font-size: 0.68rem;
+  border-radius: 0.38rem;
+  letter-spacing: 0;
+}
+
+.tools .machine svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+.tools .machine .ico {
+  fill: none;
+}
+.tools .machine {
+  min-width: 2rem;
+  padding: 0.36rem;
+}
+#calculated strong {
+  display: block;
+}
+#calculated .fieldrow {
+  align-items: start;
+}
+#calculated .error,
+#question {
+  margin-block: 0.8rem;
+}
+#calculated .fieldrow > div {
+  border-left: 0.18rem solid var(--main);
+  padding-left: 0.65rem;
+}
+#gridActions {
+  gap: 0.4rem;
+}
+#selectedRows {
+  display: block;
+}
+#csvGrid input[type='checkbox'],
+.columnList input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--main);
+}
+#csvGrid .tabulator-selected {
+  box-shadow: inset 0.2rem 0 var(--main);
+}
+.columnList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+.columnList label {
+  background: var(--inset);
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+}
+.columnList label:has(:checked) {
+  background: var(--tint);
+}
+#storageError,
+#fileError {
+  margin-block: 0.75rem;
+}
+#storageError .line,
+wa-callout button {
+  margin-top: 0.5rem;
+}
+wa-callout {
+  display: block;
+  background: var(--paper);
+  color: var(--red);
+  border: 1px solid var(--red);
+  border-radius: 0.85rem;
+  padding: 1rem;
+}
+wa-dialog:not(:defined) {
+  display: none;
+}
+wa-dialog::part(dialog),
+wa-select::part(combobox),
+wa-select::part(listbox),
+wa-option {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+wa-dialog {
+  --width: min(25rem, 93vw);
+}
+wa-dialog::part(body) {
+  padding: 1.4rem;
+}
+wa-dialog::part(dialog) {
+  border-radius: 1rem;
+}
+wa-option:hover {
+  background: var(--tint);
+}
+[aria-invalid='true'] {
+  border-color: var(--red);
+}
+#builder .operand {
+  align-items: end;
+}
+#builder .operand label {
+  min-width: 6rem;
+}
+#builder .operand button {
+  min-width: 2rem;
+  flex: none;
+}
+label small {
+  font-weight: 400;
+  line-height: 1.5;
+}
+@media (max-width: 84rem) {
+  .machine {
+    display: none;
+  }
+}
+@media (max-width: 48rem) {
+  .version {
+    display: none;
+  }
+}
+@media (max-width: 23rem) {
+}
+@media (prefers-reduced-motion: reduce) {
+  wa-dialog,
+  wa-select {
+    --wa-transition-normal: 0ms;
+    --wa-transition-fast: 0ms;
+  }
+}
+@media (min-width: 48.01rem) {
+  #composer .cardhead {
+    order: -2;
+  }
+  #model {
+    order: -1;
+  }
+}
+@media (max-width: 48rem) {
+}
+@media (max-width: 65rem) {
+  #insertVariableExpressionButton span {
+    display: none;
+  }
+}
+@media (max-width: 31rem) {
+  #gridActions button {
+    font-size: 0.76rem;
+    min-height: 2.65rem;
+  }
+  #gridActions {
+    gap: 0.25rem;
+  }
+}
+wa-option[aria-selected='true'] {
+  background: var(--tint);
+}
+#confirmAction p {
+  overflow-wrap: anywhere;
+}
+#recipientPage code {
+  white-space: pre-wrap;
+}
+
+.dependency {
+  color: var(--main);
+  font-weight: 600;
+}
+@media (max-width: 30rem) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+  #builder .fieldrow:has(#yes) > label {
+    flex-basis: 100%;
+  }
+  #csvGrid .tabulator-row-header {
+    padding: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #csvGrid input[type='checkbox'] {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+#welcome {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--main) 24%, var(--line));
+  border-radius: 1rem;
+  background: linear-gradient(110deg, var(--tint), var(--paper) 68%);
+  font-size: 0.84rem;
+}
+#welcome strong {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  margin-right: auto;
+  color: var(--main);
+}
+#welcome button,
+#scopeLabel {
+  font-size: 0.81rem;
+  min-height: 2.2rem;
+}
+#welcome button:hover {
+  background: var(--tint);
+  color: var(--main);
+}
+#scopeLabel {
+  max-width: 23rem;
+  color: var(--main);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#diagnosis:not(:empty) {
+  padding: 0.75rem 1rem;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+#formula {
+  box-sizing: border-box;
+  resize: vertical;
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.8rem;
+}
+.wa-toolbar-composition button.assist,
+#insertVariableExpressionButton {
+  width: auto;
+  display: inline-flex;
+  gap: 0.36rem;
+  padding-inline: 0.58rem;
+  color: var(--main);
+  background: var(--tint);
+  font-size: 0.79rem;
+}
+#insertVariableExpressionButton span {
+  display: inline;
+}
+#gridActions button {
+  font-size: 0.79rem;
+  padding: 0.4rem 0.6rem;
+}
+#effective {
+  line-height: 1.6;
+  font-weight: 600;
+}
+.actions {
+  flex-wrap: wrap;
+}
+#connection {
+  margin: 0.7rem 0;
+}
+@media (max-width: 65rem) {
+  #scopeLabel {
+    flex-basis: 100%;
+    max-width: none;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 48rem) {
+  #welcome {
+    padding: 0.7rem;
+    gap: 0.3rem;
+  }
+  #welcome strong {
+    width: 100%;
+  }
+  #welcome button {
+    padding: 0.25rem;
+    min-height: 2.6rem;
+    font-size: 0.78rem;
+  }
+  #welcome button svg {
+    display: none;
+  }
+  .wa-toolbar-composition button.assist,
+  #insertVariableExpressionButton {
+    font-size: 0.74rem;
+    padding-inline: 0.4rem;
+  }
+  #scopeLabel {
+    min-height: 1.9rem;
+  }
+}
+
+.wa-toolbar {
+  flex-wrap: wrap;
+  height: auto;
+  overflow: visible;
+  row-gap: 0.3rem;
+}
+.wa-toolbar-composition {
+  justify-content: flex-start;
+  padding-inline: 0.66rem;
+}
+.wa-toolbar-composition button:has(svg:only-child) {
+  min-width: 2rem;
+  padding-inline: 0.38rem;
+}
+.wa-toolbar-composition .assist:has(svg:only-child) {
+  color: var(--main);
+}
+#insertDayPeriodButton {
+  padding-inline: 0.4rem;
+}
+#gridActions button {
+  white-space: normal;
+}
+#scopeLabel {
+  white-space: normal;
+}
+@media (max-width: 48rem) {
+  .wa-toolbar-composition {
+    justify-content: center;
+    padding: 0.35rem;
+  }
+  .wa-toolbar-composition button:has(svg:only-child) {
+    min-width: 2.45rem;
+  }
+  #insertVariableExpressionButton {
+    order: 1;
+  }
+  .wa-toolbar-composition button.assist {
+    order: 2;
+  }
+  .wa-toolbar-composition button.assist:has(svg:only-child) {
+    min-height: 2.4rem;
+    color: var(--main);
+  }
+  #welcome button:last-child {
+    color: var(--main);
+  }
+}
+@media (max-width: 27rem) {
+  .wa-toolbar .separator {
+    display: none;
+  }
+  .wa-toolbar-composition .assist .ico {
+    display: none;
+  }
+}
+
+#composer .editorfoot {
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+.editorfoot [data-act='inspect'],
+#chat [data-act='compare'] {
+  font-weight: 600;
+  color: var(--main);
+}
+.inspection {
+  border-left: 3px solid var(--main);
+  padding: 0.65rem 0.9rem;
+  background: var(--tint);
+  border-radius: 0.6rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.inspection .option {
+  margin-top: 0.5rem;
+  background: var(--paper);
+}
+.inspection p {
+  margin: 0.4rem 0;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.8rem;
+}
+.compare-grid article {
+  min-width: 0;
+  background: var(--inset);
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+.compare-grid p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.compare-grid .line {
+  justify-content: space-between;
+}
+.compare-grid h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 32rem) {
+  .editorfoot button {
+    font-size: 0.8rem;
+    padding: 0.38rem;
+  }
+  #characters {
+    margin-left: auto;
+    font-size: 0.71rem;
+  }
+}
+
+#composer .cardhead{flex-wrap:wrap;gap:.35rem}
+#insertDayPeriodButton span{display:inline}
+#draft{white-space:normal;max-width:100%}
+#composer .cardhead [data-act=inspect]{color:var(--main);background:var(--tint);padding-inline:.7rem;border-radius:.65rem}
+.wa-toolbar-expressions button:is(#insertMathButton,#insertIfFunctionButton),#insertDayPeriodButton{width:auto;display:inline-flex;gap:.35rem;align-items:center;padding-inline:.55rem}
+.media-review img{max-inline-size:100%;max-height:14rem;object-fit:contain;border-radius:.65rem}
+.media-review{overflow-wrap:anywhere;display:grid;gap:.6rem}
+#repeatWarning{font-size:.84rem;max-width:17rem;line-height:1.35}
+#gridActions button[hidden],#repeatWarning[hidden]{display:none}
+@media(max-width:36rem){
+ #composer .cardhead button{font-size:.79rem;padding-inline:.25rem;min-height:2.75rem}
+ #composer .cardhead [data-act=inspect]{order:4;width:100%}
+ #templateEditorInput{font-size:1rem}
+ #composer:not(.big) .wa-editor{min-height:10rem}
+}
+@media(prefers-reduced-motion:no-preference){.media-review,.inspection .line{animation:arrive .2s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(3px)}}}

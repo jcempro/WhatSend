@@ -1,0 +1,14 @@
+{
+  "name": "whatsend-prototipo-v4",
+  "private": true,
+  "version": "4.0.0",
+  "scripts": {
+    "build": "node montar.cts",
+    "serve": "node servidor.cjs",
+    "test": "node --test regras.test.cjs && node verificar.cts && node verificar.cts --edicoes"
+  },
+  "devDependencies": {
+    "@awesome.me/webawesome": "3.16.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,113 @@
+<div id="loading" role="status">Abrindo o editor do WhatSend…</div>
+<noscript>Ative o JavaScript para editar os modelos localmente.</noscript>
+<progress id="progress" hidden max="100" aria-label="Progresso da simulação"></progress>
+<header>
+ <div class="wrap bar">
+  <div class="brand"><img alt="" src="BRAND">What<span>Send</span><small class="version">PROTOTYPE_VERSION</small></div>
+  <nav aria-label="Área de trabalho">
+   <button data-page="write" aria-current="page">@SquarePen@<span id="workLabel">Campanha</span></button>
+   <button data-act="mobilePreview">@Eye@Prévia</button>
+   <button data-page="people">@Users@Contatos</button>
+   <button data-act="library">@LayoutTemplate@Modelos</button>
+   <button class="online" data-page="activity">@History@Atividade</button>
+  </nav>
+  <div class="tools">
+   <button class="mode" data-act="mode">@Monitor@<span id="modeLabel">Servidor simulado</span><span id="shortMode">Simulação</span>@ChevronDown@</button>
+   <button class="online machine" data-act="update" aria-label="Atualizar">UPGRADE</button>
+   <button class="online machine" data-act="download" aria-label="Baixar editor offline">OFFLINE</button>
+   <button class="online machine" data-act="shutdown" aria-label="Desligar simulação">@Power@</button>
+   <button data-act="theme" aria-label="Alternar tema">@Moon@</button>
+   <button data-act="help" aria-label="Ajuda">@CircleHelp@</button>
+   <button data-act="more" aria-label="Mais opções">@EllipsisVertical@</button>
+  </div>
+ </div>
+</header>
+<div class="wrap" id="workspace">
+ <div class="legal"><button data-act="legal">@Info@ Licença</button><span>Em desenvolvimento: este software pode conter erros.</span></div>
+ <div id="storageError" role="alert" hidden></div>
+ <div id="fileError" role="alert" hidden></div>
+ <div class="online" id="connection" role="alert" hidden></div>
+ <div class="heading">
+  <div><div class="line"><h1 tabindex="-1">Nova campanha</h1><button id="draft" class="badge" data-act="newEdition" aria-label="Iniciar outra edição">Nova edição</button></div>
+   <p id="subtitle">Escreva a mensagem e confira como cada contato vai recebê-la.</p></div>
+  <div class="actions" id="actions">
+   <strong id="repeatWarning" class="error online" role="alert" hidden>Histórico ignorado · pode repetir mensagens</strong><button class="online" id="scopeLabel" data-act="filter"></button>
+   <button class="secondary" data-act="save">@Save@ Salvar</button>
+   <button class="primary" id="next" data-act="review">@ClipboardCheck@ Revisar envio</button>
+  </div>
+ </div>
+ <div id="write">
+  <div id="welcome">
+   <strong>@Sparkles@ Você está usando dados de exemplo</strong>
+   <button data-act="empty">@FilePlus@ Começar vazio</button>
+   <button data-act="import">@FolderOpen@ Abrir meus arquivos</button>
+   <button data-act="explore">Explorar exemplo @ArrowRight@</button>
+  </div>
+  <div class="split">
+   <section id="composer" class="card">
+    <div class="cardhead"><h2>@SquarePen@ Mensagem</h2>
+     <button data-act="inspect">@ListChecks@ Conferir edição</button>
+     <button data-act="files" aria-expanded="false">@FolderOpen@ Arquivos @ChevronDown@</button>
+     <button data-act="expand" aria-label="Expandir editor">@Maximize2@</button>
+    </div>
+    <div id="model"></div>
+
+    <div class="editorfoot">
+     <button data-act="express" aria-expanded="false">@Braces@ Avançado @ChevronDown@</button>
+     <span id="characters"></span>
+    </div>
+    <div id="sender" hidden><label>Remetente<input id="person" placeholder="Nome da pessoa ou empresa"></label><small id="senderReason"></small></div>
+    <div id="diagnosis" aria-live="polite"></div>
+    <div id="attachments"></div>
+    <div id="alerts"></div>
+   </section>
+   <section id="chat" class="card">
+    <div class="cardhead"><h2>@Eye@ Prévia</h2><button data-act="compare">@Columns2@ Comparar</button>
+     <button data-act="zoom" aria-label="Ampliar prévia">@Maximize2@</button>
+    </div>
+    <div class="contact">
+     <div class="avatar" id="avatar"></div><button id="who" data-act="choose"><span><strong id="name"></strong><small id="number"></small></span>@ChevronDown@</button>
+     <button data-act="prev" aria-label="Contato anterior">@ChevronLeft@</button><small id="position" aria-live="polite"></small><button data-act="forward" aria-label="Próximo contato">@ChevronRight@</button>
+    </div>
+    <div class="wall"></div>
+    <div class="chatfoot">@Info@ <span id="previewNote">Prévia ilustrativa do WhatsApp</span></div>
+   </section>
+  </div>
+  <div class="summaries">
+   <button class="card summary" data-page="people"><span class="tile">@Users@</span><span><strong>Destinatários</strong><small id="audience"></small></span>@ChevronRight@</button>
+   <button class="card summary online" data-act="session"><span class="tile">@MessageCircle@</span><span><strong>Sessão do WhatsApp</strong><small id="sessionName"></small></span>@ChevronRight@</button>
+   <button class="card summary online" data-act="config"><span class="tile">@SlidersHorizontal@</span><span><strong>Configurações de envio</strong><small id="pace"></small></span>@ChevronRight@</button>
+  </div>
+  <div id="statusline"><span id="identity"></span><button data-act="help">@BookOpen@ Guia de edição</button></div>
+ </div>
+ <div id="people" hidden>
+  <section class="card pad online">
+   <div class="line"><h2>@ListFilter@ Quem vai receber?</h2><button class="secondary" data-act="filter">@SlidersHorizontal@ Montar filtro</button></div>
+   <label>Filtro de envio<input id="filter" placeholder="Todos os contatos • Exemplo: destino=Paraty"></label>
+   <small id="filtered" role="status"></small>
+  </section>
+ </div>
+ <section id="activity" class="card pad" hidden></section>
+</div>
+<dialog id="panel" aria-labelledby="dialogTitle">
+ <div class="cardhead"><h2 id="dialogTitle"></h2><button data-act="close" aria-label="Fechar painel">@X@</button></div>
+ <div class="dialogbody"></div>
+ <div class="dialogactions"></div>
+</dialog>
+<template id="controls">
+ <div class="stack">
+  <button class="option" data-act="mode">@Monitor@ Modo de uso @ChevronRight@</button>
+  <button class="option online" data-act="session">@MessageCircle@ Sessões do WhatsApp</button>
+  <button class="option online" data-act="config">@Settings2@ Configurações avançadas</button>
+  <button class="option online" data-act="update">UPGRADE Atualizar</button>
+  <button class="option online" data-act="download">OFFLINE Baixar versão offline</button>
+  <button class="option online danger" data-act="shutdown">@Power@ Desligar</button>
+  <button class="option" data-act="help">@CircleHelp@ Como usar</button>
+  <button class="option" data-act="legal">@Scale@ Licença e atribuições</button>
+ </div>
+</template>
+<wa-dialog id="confirmAction" label="Confirmar alteração" without-header>
+ <h2>Confirmar alteração</h2><p id="question"></p>
+ <div class="line"><button id="reject" class="secondary" autofocus>Cancelar</button><button id="accept" class="primary">Confirmar</button></div>
+</wa-dialog>
+<div id="notice" role="status" hidden></div>

@@ -6,8 +6,9 @@
 // Disclaimer: fornecido "AS IS", sem garantias de qualquer tipo.
 
 async function runRecipientScheduler(recipients, options = {}) {
-  const groupSize = clampInteger(options.groupSize, 1, options.maxGroupSize || 25, 2);
-  const itemsPerTurn = clampInteger(options.itemsPerTurn, 1, 100, 1);
+  const ceiling = clampInteger(options.maxGroupSize, 2, Number.MAX_SAFE_INTEGER, 25);
+  const groupSize = clampInteger(options.groupSize, 2, ceiling, 2);
+  const itemsPerTurn = clampInteger(options.itemsPerTurn, 1, Number.MAX_SAFE_INTEGER, 1);
   const delayMs = options.delayEnabled ? Math.max(0, Number(options.delayMs) || 0) : 0;
   const sleep = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const now = options.now || Date.now;
@@ -25,9 +26,9 @@ async function runRecipientScheduler(recipients, options = {}) {
         if (typeof options.shouldInterrupt === "function" && options.shouldInterrupt()) {
           return { interrupted: true, recipients: results.concat(group) };
         }
-        const remaining = recipient.nextEligibleAt - now();
-        if (remaining > 0) await sleep(remaining);
         for (let item = 0; item < itemsPerTurn && !recipient.done; item += 1) {
+          const remaining = recipient.nextEligibleAt - now();
+          if (remaining > 0) await sleep(remaining);
           if (typeof options.shouldInterrupt === "function" && options.shouldInterrupt()) {
             return { interrupted: true, recipients: results.concat(group) };
           }

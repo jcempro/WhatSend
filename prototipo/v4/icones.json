@@ -1,0 +1,1564 @@
+{
+  "fontawesome:solid:paperclip": {
+    "collection": "",
+    "consumers": [
+      "editor:attachment"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-paperclip\" data-icon-key=\"fontawesome:solid:paperclip\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"M224.6 12.8c56.2-56.2 147.4-56.2 203.6 0s56.2 147.4 0 203.6l-164 164c-34.4 34.4-90.1 34.4-124.5 0s-34.4-90.1 0-124.5L292.5 103.3c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3L185 301.3c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l164-164c31.2-31.2 31.2-81.9 0-113.1s-81.9-31.2-113.1 0l-164 164c-53.1 53.1-53.1 139.2 0 192.3s139.2 53.1 192.3 0L428.3 284.3c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3L343.4 459.6c-78.1 78.1-204.7 78.1-282.8 0s-78.1-204.7 0-282.8l164-164z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:bold": {
+    "collection": "",
+    "consumers": [
+      "editor:bold"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-bold\" data-icon-key=\"fontawesome:solid:bold\" viewBox=\"0 0 384 512\"><path fill=\"currentColor\" d=\"M32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l32 0 0 320-32 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l224 0c70.7 0 128-57.3 128-128 0-46.5-24.8-87.3-62-109.7 18.7-22.3 30-51 30-82.3 0-70.7-57.3-128-128-128L32 32zM288 160c0 35.3-28.7 64-64 64l-96 0 0-128 96 0c35.3 0 64 28.7 64 64zM128 416l0-128 128 0c35.3 0 64 28.7 64 64s-28.7 64-64 64l-128 0z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:code": {
+    "collection": "",
+    "consumers": [
+      "editor:monospace"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-code\" data-icon-key=\"fontawesome:solid:code\" viewBox=\"0 0 576 512\"><path fill=\"currentColor\" d=\"M360.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm64.6 136.1c-12.5 12.5-12.5 32.8 0 45.3l73.4 73.4-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0zm-274.7 0c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 150.6 182.6c12.5-12.5 12.5-32.8 0-45.3z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:face-smile": {
+    "collection": "",
+    "consumers": [
+      "editor:emoji"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-face-smile\" data-icon-key=\"fontawesome:solid:face-smile\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM165.4 321.9c20.4 28 53.4 46.1 90.6 46.1s70.2-18.1 90.6-46.1c7.8-10.7 22.8-13.1 33.5-5.3s13.1 22.8 5.3 33.5C356.3 390 309.2 416 256 416s-100.3-26-129.4-65.9c-7.8-10.7-5.4-25.7 5.3-33.5s25.7-5.4 33.5 5.3zM144 208a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm192-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:folder-open": {
+    "collection": "",
+    "consumers": [
+      "editor:models"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-folder-open\" data-icon-key=\"fontawesome:solid:folder-open\" viewBox=\"0 0 576 512\"><path fill=\"currentColor\" d=\"M56 225.6L32.4 296.2 32.4 96c0-35.3 28.7-64 64-64l138.7 0c13.8 0 27.3 4.5 38.4 12.8l38.4 28.8c5.5 4.2 12.3 6.4 19.2 6.4l117.3 0c35.3 0 64 28.7 64 64l0 16-365.4 0c-41.3 0-78 26.4-91.1 65.6zM477.8 448L99 448c-32.8 0-55.9-32.1-45.5-63.2l48-144C108 221.2 126.4 208 147 208l378.8 0c32.8 0 55.9 32.1 45.5 63.2l-48 144c-6.5 19.6-24.9 32.8-45.5 32.8z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:regular:folder-open": {
+    "collection": "",
+    "consumers": [
+      "editor:local-open"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-regular-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "regular",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-regular-folder-open\" data-icon-key=\"fontawesome:regular:folder-open\" viewBox=\"0 0 576 512\"><path fill=\"currentColor\" d=\"M97.5 400l50-160 379.4 0-50 160-379.4 0zm190.7 48L477 448c21 0 39.6-13.6 45.8-33.7l50-160c9.7-30.9-13.4-62.3-45.8-62.3l-379.4 0c-21 0-39.6 13.6-45.8 33.7L80.2 294.4 80.2 96c0-8.8 7.2-16 16-16l138.7 0c3.5 0 6.8 1.1 9.6 3.2L282.9 112c13.8 10.4 30.7 16 48 16l117.3 0c8.8 0 16 7.2 16 16l48 0c0-35.3-28.7-64-64-64L330.9 80c-6.9 0-13.7-2.2-19.2-6.4L273.3 44.8C262.2 36.5 248.8 32 234.9 32L96.2 32c-35.3 0-64 28.7-64 64l0 288c0 35.3 28.7 64 64 64l192 0z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:circle-info": {
+    "collection": "",
+    "consumers": [
+      "help:documentation"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-circle-info\" data-icon-key=\"fontawesome:solid:circle-info\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:italic": {
+    "collection": "",
+    "consumers": [
+      "editor:italic"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-italic\" data-icon-key=\"fontawesome:solid:italic\" viewBox=\"0 0 384 512\"><path fill=\"currentColor\" d=\"M128 64c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-58.7 0-133.3 320 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 480c-17.7 0-32-14.3-32-32s14.3-32 32-32l58.7 0 133.3-320-64 0c-17.7 0-32-14.3-32-32z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:file": {
+    "collection": "",
+    "consumers": [
+      "editor:new"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-file\" data-icon-key=\"fontawesome:solid:file\" viewBox=\"0 0 384 512\"><path fill=\"currentColor\" d=\"M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-277.5c0-17-6.7-33.3-18.7-45.3L258.7 18.7C246.7 6.7 230.5 0 213.5 0L64 0zM325.5 176L232 176c-13.3 0-24-10.7-24-24L208 58.5 325.5 176z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:paragraph": {
+    "collection": "",
+    "consumers": [
+      "editor:posting"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-paragraph\" data-icon-key=\"fontawesome:solid:paragraph\" viewBox=\"0 0 448 512\"><path fill=\"currentColor\" d=\"M160 0L416 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-32 0 0 416c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-416-48 0 0 416c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-160-48 0C71.6 320 0 248.4 0 160S71.6 0 160 0z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:plus": {
+    "collection": "",
+    "consumers": [
+      "session:new",
+      "editor:new-tab"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-plus\" data-icon-key=\"fontawesome:solid:plus\" viewBox=\"0 0 448 512\"><path fill=\"currentColor\" d=\"M256 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 160-160 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0 0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160 160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-160 0 0-160z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:file-arrow-down": {
+    "collection": "",
+    "consumers": [
+      "editor:save"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-file-arrow-down\" data-icon-key=\"fontawesome:solid:file-arrow-down\" viewBox=\"0 0 384 512\"><path fill=\"currentColor\" d=\"M0 64C0 28.7 28.7 0 64 0L213.5 0c17 0 33.3 6.7 45.3 18.7L365.3 125.3c12 12 18.7 28.3 18.7 45.3L384 448c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 64zm208-5.5l0 93.5c0 13.3 10.7 24 24 24L325.5 176 208 58.5zM175 441c9.4 9.4 24.6 9.4 33.9 0l64-64c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-23 23 0-86.1c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 86.1-23-23c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:file-arrow-up": {
+    "collection": "",
+    "consumers": [
+      "editor:open",
+      "csv:open"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-file-arrow-up\" data-icon-key=\"fontawesome:solid:file-arrow-up\" viewBox=\"0 0 384 512\"><path fill=\"currentColor\" d=\"M0 64C0 28.7 28.7 0 64 0L213.5 0c17 0 33.3 6.7 45.3 18.7L365.3 125.3c12 12 18.7 28.3 18.7 45.3L384 448c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 64zm208-5.5l0 93.5c0 13.3 10.7 24 24 24L325.5 176 208 58.5zM209 263c-9.4-9.4-24.6-9.4-33.9 0l-64 64c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l23-23 0 86.1c0 13.3 10.7 24 24 24s24-10.7 24-24l0-86.1 23 23c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-64-64z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:floppy-disk": {
+    "collection": "",
+    "consumers": [
+      "editor:local-save"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-floppy-disk\" data-icon-key=\"fontawesome:solid:floppy-disk\" viewBox=\"0 0 448 512\"><path fill=\"currentColor\" d=\"M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-242.7c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32L64 32zm32 96c0-17.7 14.3-32 32-32l160 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32l-160 0c-17.7 0-32-14.3-32-32l0-64zM224 288a64 64 0 1 1 0 128 64 64 0 1 1 0-128z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:solid:strikethrough": {
+    "collection": "",
+    "consumers": [
+      "editor:strikethrough"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-solid-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "solid",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-solid-strikethrough\" data-icon-key=\"fontawesome:solid:strikethrough\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"M96 157.5C96 88.2 152.2 32 221.5 32L368 32c17.7 0 32 14.3 32 32s-14.3 32-32 32L221.5 96c-34 0-61.5 27.5-61.5 61.5 0 31 23.1 57.2 53.9 61l44.1 5.5 222 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l83.1 0C103 204.6 96 181.8 96 157.5zM349.2 336l65.5 0c.9 6.1 1.4 12.2 1.4 18.5 0 69.3-56.2 125.5-125.5 125.5L144 480c-17.7 0-32-14.3-32-32s14.3-32 32-32l146.5 0c34 0 61.5-27.5 61.5-61.5 0-6.4-1-12.7-2.8-18.5z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "fontawesome:brands:youtube": {
+    "collection": "",
+    "consumers": [
+      "help:video"
+    ],
+    "license": "(CC-BY-4.0 AND MIT)",
+    "licenseUrl": "https://fontawesome.com/license/free",
+    "package": "@fortawesome/free-brands-svg-icons",
+    "provider": "fontawesome",
+    "sourceUrl": "https://fontawesome.com",
+    "style": "brands",
+    "version": "7.3.1",
+    "geometry": "<symbol id=\"wa-icon-fontawesome-brands-youtube\" data-icon-key=\"fontawesome:brands:youtube\" viewBox=\"0 0 576 512\"><path fill=\"currentColor\" d=\"M549.7 124.1C543.5 100.4 524.9 81.8 501.4 75.5 458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5C51.2 81.8 32.7 100.4 26.4 124.1 15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8 42.6 11.5 213.4 11.5 213.4 11.5s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6l0-162.4 142.7 81.2-142.7 81.2z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:file-spreadsheet": {
+    "collection": "",
+    "consumers": [
+      "editor:save-csv",
+      "csv:save"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-file-spreadsheet\" data-icon-key=\"lucide:file-spreadsheet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:package-check": {
+    "collection": "",
+    "consumers": [
+      "editor:save-package"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-package-check\" data-icon-key=\"lucide:package-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 22V12\"/><path d=\"m16 17 2 2 4-4\"/><path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:package-open": {
+    "collection": "",
+    "consumers": [
+      "editor:open-package"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-package-open\" data-icon-key=\"lucide:package-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:variable": {
+    "collection": "",
+    "consumers": [
+      "editor:variable"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-variable\" data-icon-key=\"lucide:variable\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M8 21s-4-3-4-9 4-9 4-9\"/><path d=\"M16 3s4 3 4 9-4 9-4 9\"/><line x1=\"15\" x2=\"9\" y1=\"9\" y2=\"15\"/><line x1=\"9\" x2=\"15\" y1=\"9\" y2=\"15\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:signature": {
+    "collection": "",
+    "consumers": [
+      "editor:sender"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-signature\" data-icon-key=\"lucide:signature\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284\"/><path d=\"M3 21h18\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:message-circle-more": {
+    "collection": "",
+    "consumers": [
+      "editor:last-conversation"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-message-circle-more\" data-icon-key=\"lucide:message-circle-more\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/><path d=\"M8 12h.01\"/><path d=\"M12 12h.01\"/><path d=\"M16 12h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:message-circle-check": {
+    "collection": "",
+    "consumers": [
+      "editor:in-conversation"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-message-circle-check\" data-icon-key=\"lucide:message-circle-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/><path d=\"m9 12 2 2 4-4\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:git-fork": {
+    "collection": "",
+    "consumers": [
+      "editor:if-function"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-git-fork\" data-icon-key=\"lucide:git-fork\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9\"/><path d=\"M12 12v3\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:split": {
+    "collection": "",
+    "consumers": [
+      "editor:if-else"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-split\" data-icon-key=\"lucide:split\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:workflow": {
+    "collection": "",
+    "consumers": [
+      "editor:logic"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-workflow\" data-icon-key=\"lucide:workflow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:calculator": {
+    "collection": "",
+    "consumers": [
+      "editor:math"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-calculator\" data-icon-key=\"lucide:calculator\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:pause": {
+    "collection": "",
+    "consumers": [
+      "editor:pause"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-pause\" data-icon-key=\"lucide:pause\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:sun": {
+    "collection": "",
+    "consumers": [
+      "editor:day-period"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-sun\" data-icon-key=\"lucide:sun\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:layers": {
+    "collection": "",
+    "consumers": [
+      "editor:variant"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-layers\" data-icon-key=\"lucide:layers\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:funnel": {
+    "collection": "",
+    "consumers": [
+      "csv:filter"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-funnel\" data-icon-key=\"lucide:funnel\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:table-rows-split": {
+    "collection": "",
+    "consumers": [
+      "csv:add-row"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-table-rows-split\" data-icon-key=\"lucide:table-rows-split\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M14 10h2\"/><path d=\"M15 22v-8\"/><path d=\"M15 2v4\"/><path d=\"M2 10h2\"/><path d=\"M20 10h2\"/><path d=\"M3 19h18\"/><path d=\"M3 22v-6a2 2 135 0 1 2-2h14a2 2 45 0 1 2 2v6\"/><path d=\"M3 2v2a2 2 45 0 0 2 2h14a2 2 135 0 0 2-2V2\"/><path d=\"M8 10h2\"/><path d=\"M9 22v-8\"/><path d=\"M9 2v4\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:list-x": {
+    "collection": "",
+    "consumers": [
+      "csv:delete-rows"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-list-x\" data-icon-key=\"lucide:list-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M16 5H3\"/><path d=\"M11 12H3\"/><path d=\"M16 19H3\"/><path d=\"m15.5 9.5 5 5\"/><path d=\"m20.5 9.5-5 5\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:table-columns-split": {
+    "collection": "",
+    "consumers": [
+      "csv:add-column"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-table-columns-split\" data-icon-key=\"lucide:table-columns-split\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M14 14v2\"/><path d=\"M14 20v2\"/><path d=\"M14 2v2\"/><path d=\"M14 8v2\"/><path d=\"M2 15h8\"/><path d=\"M2 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H2\"/><path d=\"M2 9h8\"/><path d=\"M22 15h-4\"/><path d=\"M22 3h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2\"/><path d=\"M22 9h-4\"/><path d=\"M5 3v18\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:columns-3-cog": {
+    "collection": "",
+    "consumers": [
+      "csv:rename-column"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-columns-3-cog\" data-icon-key=\"lucide:columns-3-cog\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10.6 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v5.6\"/><path d=\"m14.305 19.53.923-.382\"/><path d=\"M15 3v7.6\"/><path d=\"m15.229 16.852-.924-.383\"/><path d=\"m16.852 15.228-.383-.923\"/><path d=\"m16.852 20.772-.383.924\"/><path d=\"m19.148 15.228.383-.923\"/><path d=\"m19.53 21.696-.382-.924\"/><path d=\"m20.773 16.852.922-.383\"/><path d=\"m20.773 19.148.922.383\"/><path d=\"M9 3v18\"/><circle cx=\"18\" cy=\"18\" r=\"3\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:panel-right-close": {
+    "collection": "",
+    "consumers": [
+      "csv:remove-column"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-panel-right-close\" data-icon-key=\"lucide:panel-right-close\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m8 9 3 3-3 3\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:database-x": {
+    "collection": "",
+    "consumers": [
+      "csv:clear-storage"
+    ],
+    "license": "ISC",
+    "licenseUrl": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+    "package": "lucide",
+    "provider": "lucide",
+    "sourceUrl": "https://lucide.dev",
+    "style": "outline",
+    "version": "1.34.0",
+    "geometry": "<symbol id=\"wa-icon-lucide-database-x\" data-icon-key=\"lucide:database-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m17 17 5 5\"/><path d=\"M19.323 13.744A9 3 0 0 0 21 12\"/><path d=\"M21 13.127V5\"/><path d=\"m22 17-5 5\"/><path d=\"M3 12A9 3 0 0 0 13.563 14.954\"/><path d=\"M3 5V19A9 3 0 0 0 13 21.981\"/><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:square-pen": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:square-pen\" id=\"lucide-SquarePen\" viewBox=\"0 0 24 24\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:eye": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:eye\" id=\"lucide-Eye\" viewBox=\"0 0 24 24\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:users": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:users\" id=\"lucide-Users\" viewBox=\"0 0 24 24\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:layout-template": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:layout-template\" id=\"lucide-LayoutTemplate\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:monitor": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:monitor\" id=\"lucide-Monitor\" viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:moon": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:moon\" id=\"lucide-Moon\" viewBox=\"0 0 24 24\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:circle-help": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:circle-help\" id=\"lucide-CircleHelp\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:ellipsis-vertical": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:ellipsis-vertical\" id=\"lucide-EllipsisVertical\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:info": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:info\" id=\"lucide-Info\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:save": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:save\" id=\"lucide-Save\" viewBox=\"0 0 24 24\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:clipboard-check": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:clipboard-check\" id=\"lucide-ClipboardCheck\" viewBox=\"0 0 24 24\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:sparkles": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:sparkles\" id=\"lucide-Sparkles\" viewBox=\"0 0 24 24\"><path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:file-plus": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:file-plus\" id=\"lucide-FilePlus\" viewBox=\"0 0 24 24\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M9 15h6\"/><path d=\"M12 18v-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:folder-open": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:folder-open\" id=\"lucide-FolderOpen\" viewBox=\"0 0 24 24\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:arrow-right": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:arrow-right\" id=\"lucide-ArrowRight\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:list-checks": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:list-checks\" id=\"lucide-ListChecks\" viewBox=\"0 0 24 24\"><path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:chevron-down": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:chevron-down\" id=\"lucide-ChevronDown\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:maximize-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:maximize-2\" id=\"lucide-Maximize2\" viewBox=\"0 0 24 24\"><path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:braces": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:braces\" id=\"lucide-Braces\" viewBox=\"0 0 24 24\"><path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\"/><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:columns-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:columns-2\" id=\"lucide-Columns2\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:chevron-left": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:chevron-left\" id=\"lucide-ChevronLeft\" viewBox=\"0 0 24 24\"><path d=\"m15 18-6-6 6-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:chevron-right": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:chevron-right\" id=\"lucide-ChevronRight\" viewBox=\"0 0 24 24\"><path d=\"m9 18 6-6-6-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:book-open": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:book-open\" id=\"lucide-BookOpen\" viewBox=\"0 0 24 24\"><path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:x": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:x\" id=\"lucide-X\" viewBox=\"0 0 24 24\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:scale": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:scale\" id=\"lucide-Scale\" viewBox=\"0 0 24 24\"><path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:hard-drive": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:hard-drive\" id=\"lucide-HardDrive\" viewBox=\"0 0 24 24\"><path d=\"M10 16h.01\"/><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/><path d=\"M21.946 12.013H2.054\"/><path d=\"M6 16h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:triangle-alert": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:triangle-alert\" id=\"lucide-TriangleAlert\" viewBox=\"0 0 24 24\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:loader-circle": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:loader-circle\" id=\"lucide-LoaderCircle\" viewBox=\"0 0 24 24\"><path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:list-plus": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:list-plus\" id=\"lucide-ListPlus\" viewBox=\"0 0 24 24\"><path d=\"M16 5H3\"/><path d=\"M11 12H3\"/><path d=\"M16 19H3\"/><path d=\"M18 9v6\"/><path d=\"M21 12h-6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:message-square-plus": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:message-square-plus\" id=\"lucide-MessageSquarePlus\" viewBox=\"0 0 24 24\"><path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/><path d=\"M12 8v6\"/><path d=\"M9 11h6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:arrow-left": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:arrow-left\" id=\"lucide-ArrowLeft\" viewBox=\"0 0 24 24\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:check-check": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:check-check\" id=\"lucide-CheckCheck\" viewBox=\"0 0 24 24\"><path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:plus": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:plus\" id=\"lucide-Plus\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:minimize-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:minimize-2\" id=\"lucide-Minimize2\" viewBox=\"0 0 24 24\"><path d=\"m14 10 7-7\"/><path d=\"M20 10h-6V4\"/><path d=\"m3 21 7-7\"/><path d=\"M4 14h6v6\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:trash-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:trash-2\" id=\"lucide-Trash2\" viewBox=\"0 0 24 24\"><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:columns-3": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:columns-3\" id=\"lucide-Columns3\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:undo-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:undo-2\" id=\"lucide-Undo2\" viewBox=\"0 0 24 24\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:download": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:download\" id=\"lucide-Download\" viewBox=\"0 0 24 24\"><path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/></symbol>",
+    "editions": [
+      "offline",
+      "demo",
+      "executor"
+    ]
+  },
+  "iconify:game-icons:upgrade": {
+    "collection": "game-icons",
+    "consumers": [
+      "header:update"
+    ],
+    "license": "CC-BY-3.0",
+    "licenseUrl": "https://github.com/game-icons/icons/blob/master/license.txt",
+    "package": "@iconify-json/game-icons",
+    "provider": "iconify",
+    "sourceUrl": "https://github.com/game-icons/icons",
+    "style": "solid",
+    "version": "1.2.4",
+    "geometry": "<symbol id=\"wa-icon-iconify-game-icons-upgrade\" data-icon-key=\"iconify:game-icons:upgrade\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"m256 29.816l-231 154v106.368l231-154l231 154V183.816zm0 128.043L105 259.783v90.283l151-101.925l151 101.925v-90.283zm0 112l-87 58.725v67.6l87-58l87 58v-67.6zm0 89.957l-87 58v64.368l87-58l87 58v-64.368z\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "iconify:streamline-sharp:download-box-1-solid": {
+    "collection": "streamline-sharp",
+    "consumers": [
+      "header:offline-download"
+    ],
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "package": "@iconify-json/streamline-sharp",
+    "provider": "iconify",
+    "sourceUrl": "https://github.com/webalys-hq/streamline-vectors",
+    "style": "solid",
+    "version": "1.2.0",
+    "geometry": "<symbol id=\"wa-icon-iconify-streamline-sharp-download-box-1-solid\" data-icon-key=\"iconify:streamline-sharp:download-box-1-solid\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M7 1h4.25v3.75H4V4.5zm13 3.75h-7.25V1H17l3 3.5zM4 6.25V16h5V9h6v7h5V6.25zm9.5 4.25v7H16v1l-4 4l-4-4v-1h2.5v-7z\" clip-rule=\"evenodd\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:history": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:history\" id=\"lucide-History\" viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:power": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:power\" id=\"lucide-Power\" viewBox=\"0 0 24 24\"><path d=\"M12 2v10\"/><path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:message-circle": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:message-circle\" id=\"lucide-MessageCircle\" viewBox=\"0 0 24 24\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:sliders-horizontal": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:sliders-horizontal\" id=\"lucide-SlidersHorizontal\" viewBox=\"0 0 24 24\"><path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:list-filter": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:list-filter\" id=\"lucide-ListFilter\" viewBox=\"0 0 24 24\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:settings-2": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:settings-2\" id=\"lucide-Settings2\" viewBox=\"0 0 24 24\"><path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:qr-code": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:qr-code\" id=\"lucide-QrCode\" viewBox=\"0 0 24 24\"><rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  },
+  "lucide:send": {
+    "provider": "lucide",
+    "package": "lucide",
+    "style": "outline",
+    "collection": "",
+    "license": "ISC",
+    "sourceUrl": "https://lucide.dev/icons/",
+    "version": "1.34.0",
+    "consumers": [
+      "prototipo:v4"
+    ],
+    "geometry": "<symbol data-icon-key=\"lucide:send\" id=\"lucide-Send\" viewBox=\"0 0 24 24\"><path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/></symbol>",
+    "editions": [
+      "demo",
+      "executor"
+    ]
+  }
+}
