@@ -1,0 +1,1 @@
+Implemente todas as melhorias propostas na avaliação em uma nova versão do protótipo, incluindo a consciência do modo de operação e as otimizações, e abra no navegador para eu avaliar novamente. Faça isso de forma auto cítica, evoluindo, aprimorando e refinando ao mesmo tempo em que imlementa.

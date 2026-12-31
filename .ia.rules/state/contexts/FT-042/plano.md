@@ -1,0 +1,9 @@
+# FT-042 · WhatSend 2 · 31/12/2026
+
+[Pedido do usuário](../../requests/FT-042/request.md) no chat, SHA-256 f69133352cd721aa48bef0debe7d2ce547cf7592cea3b556e4b5b53f24a50f9e. Sem recusa indexada. Final, protótipo WEB-BROWSER. [Avaliação](../../../../prototipo/avaliacao.md) em 76dcdf6 e RCF vigente, principalmente RN003, RN022, RN035–041 e RN044–052. Evolução exclusiva do protótipo, sem envio real, alteração da produção ou publicação.
+
+1/3 Levantamento concluído. Preservar o HTML da primeira versão e os contratos canônicos. Separar demonstração, bundle e simulação do executor. Uma única base comum.
+
+2/3 Implementar na área do protótipo a identidade fixa, permissões por estado, preservação de contexto, filtros com cache, revisão sob demanda, gravação por parte, linguagem guiada, alertas e ícones. Avaliar componentes locais da Web Awesome. Sem dependência externa na edição offline.
+
+3/3 Validar o HTML, os caminhos de erro e retomada, interação por toque e teclado, tamanhos e custo frente à primeira versão. Inspecionar e refinar antes da abertura no Chrome. Aguardar avaliação humana.
