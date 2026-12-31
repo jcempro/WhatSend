@@ -121,3 +121,7 @@ resultado=Commit 1f7b7d6. Suíte Windows 202/202, testes com Chrome incluindo tr
 FT-040|nome=Exibir postagens em balões na prévia offline|tipo=correcao_codigo|status=concluida|release=0.4.5-beta|autorizacao=humana|origem=.ia.rules/state/requests/REQ-20261214-003/plano.md
 objetivo=Restaurar a prévia canônica no HTML sem backend e publicar release incremental.
 resultado=Correção 54cb2e9. Suíte Windows 202/202. HTML publicado e GUI do ZIP aprovados no Chromium a 1024 e 375 px. Quatro hashes de artefatos e download HTTP verificados.
+
+FT-041|nome=Prototipar WebApp unificado do WhatSend|tipo=prototipo|status=em_desenvolvimento|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-041/request.md
+objetivo=Validar no protótipo local os fluxos de edição offline e execução simulada do RCF vigente, de celular a 4K.
+plano=.ia.rules/state/contexts/FT-041/plano.md

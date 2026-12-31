@@ -1,0 +1,7 @@
+Considerando as regras de negócios, finalidade e objetivo, todas as funções, crie um protótipo UI novo para este produto, que considere as melhores práticas de UX e tome como referência a ser seguida o que já foi feito nós projetos livra.me e lucrodebordo não como a melhor coisas mas como bons o suficiente para servirem de referência.
+O protótipo UI deste projeto deve implementar todos os requisitos, e uma única UI deve ser capaz de ao mesmo tempo ser usada tanto para o modo sem backend (bundle) quanto para o modo com backend. Além disso:
+- a ui deve seguir um estilo WebApp, ser totalmente responsiva, voltada tabrknpara mobile (celular e tablet) quanto para desktop até 4k;
+- Deve possuir efeitos, animações e transições;
+- os efeitos, transições e animações, bem como todos os estilos, paleta de cores e sua combinação, devem combinar, ser fluidos, naturais, suaves, elegantes, sofisticado, modernos, arrojados e atraentea;
+- a Ui não pode esperar que o usuário saiba o que é o que, o que faz o que, e para que serve cada coisaz pelo contrário, ela deve ser intuitiva, limla, direta, mas suficientemente elucidativa, explícita e explicativa até mesmo para leitos;
+- configurações avançadas devem existir e ficar ocultas por padrão, mas de fácil acesso para serem visíveis; de igual modos campos podem ser expandidos para painéis que permitam confirmar de forma detalhada.
