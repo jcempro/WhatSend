@@ -5,3 +5,5 @@
 1. Prioridade crítica. Editor comum, montagem sem executor no offline, simulação local com autoridade de campanha, proteção de público, histórico e validação de expressões.
 2. Jornada assistida, planilha, arquivo, configuração e revisão. Corrigir achados da FT-042 nos dois modos.
 3. Testes de regressão com dados fictícios, paridade, acessibilidade, escala em 100, 1000 e 5000 registros e custo frente à versão 2. Inspecionar e refinar. Abrir ambos os modos no Chrome e aguardar avaliação humana.
+
+3/3 Entregue em cc4d5c9. [Roteiro, medições e limites](../../../../prototipo/v3/guia.md). Nove testes de regras aprovados, regressões em Chrome isolado e seis rotas locais verificadas. Editor offline e demonstração conectada à simulação abertos no Chrome. Validação humana pendente.
