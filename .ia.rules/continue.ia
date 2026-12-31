@@ -146,9 +146,10 @@ plano=.ia.rules/state/contexts/FT-044/plano.md
 resultado=Protótipo 4 em 961f53b, integração e distribuição em 8f8b3b9. Dois modos abertos em 4184, 224 testes aprovados, Chrome até 3840 px, pacotes antigos e 5.000 contatos. Sem mensagens reais. Guia em prototipo/v4/guia.md.
 proximo_ponto_executavel=Executar e confirmar lançamento 0.5.0-beta pelo fluxo oficial. Aguardar avaliação humana dos modos. Comprovantes remotos no workflow Release e no manifesto da versão.
 
-FT-045|nome=SemVer e padrão da interface|tipo=implementacao_normativa|status=em_desenvolvimento|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
+FT-045|nome=SemVer e padrão da interface|tipo=implementacao_normativa|status=aguarda_validacao_humana|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
 objetivo=Normatizar SemVer e a interface v4 no RCF do WhatSend.
 plano=.ia.rules/state/contexts/FT-045/plano.md
+resultado=RN030 e RN047 ampliadas em c5a4c1b. São 59 títulos de requisitos preservados. Mais 1201 bytes em disco, quatro linhas adicionadas sem remoções. Sem novas leituras de módulos nem mudanças nas âncoras.
 
 FT-046|nome=Integração da v4 ao produto|tipo=implementacao_codigo|status=em_desenvolvimento|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
 objetivo=Integrar a interface nos dois modos, testar e lançar o WhatSend. Depende da FT-045.

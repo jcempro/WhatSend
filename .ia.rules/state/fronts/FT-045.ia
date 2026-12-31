@@ -1,3 +1,4 @@
-FT-045|nome=SemVer e padrão da interface|tipo=implementacao_normativa|status=em_desenvolvimento|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
+FT-045|nome=SemVer e padrão da interface|tipo=implementacao_normativa|status=aguarda_validacao_humana|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
 objetivo=Normatizar SemVer e a interface v4 no RCF do WhatSend.
 plano=.ia.rules/state/contexts/FT-045/plano.md
+resultado=RN030 e RN047 ampliadas em c5a4c1b. São 59 títulos de requisitos preservados. Mais 1201 bytes em disco, quatro linhas adicionadas sem remoções. Sem novas leituras de módulos nem mudanças nas âncoras.
