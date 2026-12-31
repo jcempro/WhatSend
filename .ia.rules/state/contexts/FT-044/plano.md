@@ -9,3 +9,7 @@
 3/4 Testar interface, servidor isolado, instalação e distribuição, conferir compatibilidade e abrir modos no navegador. Separar testes automatizados de comprovação em dispositivos físicos.
 
 4/4 Executar release oficial 0.5.0-beta e validar commit, tag, assets, Latest e convergência. Não publicar artefato incompleto ou com testes falhos.
+
+Implementação em 961f53b e 8f8b3b9. O manifesto preexistente corresponde à governança v0.1.29 já instalada e versionada, com 210 hashes conferidos. Interface de produção preservada, acesso ao editor pelo modelo e intercâmbio via pacote v1. O laboratório em 4184 simula o transporte. Limites e roteiro em [guia](../../../../prototipo/v4/guia.md).
+
+Suíte final de 224 testes, pré-validação com fixtures, auditoria sem alertas, ensaio de empacotamento e instalação. Chrome verificou os dois modos, toque emulado, abas, revisão com 5.000 contatos e fluxo de pacote legado. A correção de RN046 alinha a configuração do laboratório e os limites de grupo, turno e intervalo do produto. A release é autorizada pelo pedido e pelo adendo do canal. A comprovação externa depende da execução do workflow.

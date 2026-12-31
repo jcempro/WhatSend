@@ -140,6 +140,8 @@ plano=.ia.rules/state/contexts/FT-043/plano.md
 resultado=Versão 3 em cc4d5c9 e revisão 3.1 em 11090e0. Parecer das 59 regras em prototipo/v3/avaliacao.md. Nove testes de regras, dois roteiros de Chrome, formatos anteriores e escala até 5.000 registros. Roteiro e limites em prototipo/v3/guia.md.
 proximo_ponto_executavel=Avaliação humana dos dois modos. Sem envio real, publicação ou integração com produção.
 
-FT-044|nome=WhatSend 4 e lançamento 0.5.0-beta|tipo=implementacao_codigo|status=em_desenvolvimento|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-044/request.md
+FT-044|nome=WhatSend 4 e lançamento 0.5.0-beta|tipo=implementacao_codigo|status=aguarda_validacao_humana|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-044/request.md
 objetivo=Evoluir a UI conforme o parecer, validar os dois modos e publicar a versão funcional testada pelo fluxo oficial.
 plano=.ia.rules/state/contexts/FT-044/plano.md
+resultado=Protótipo 4 em 961f53b, integração e distribuição em 8f8b3b9. Dois modos abertos em 4184, 224 testes aprovados, Chrome até 3840 px, pacotes antigos e 5.000 contatos. Sem mensagens reais. Guia em prototipo/v4/guia.md.
+proximo_ponto_executavel=Executar e confirmar lançamento 0.5.0-beta pelo fluxo oficial. Aguardar avaliação humana dos modos. Comprovantes remotos no workflow Release e no manifesto da versão.
