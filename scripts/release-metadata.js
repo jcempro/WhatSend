@@ -151,7 +151,11 @@ function resolveReleaseMetadata(options = {}, context = {}) {
 function normalizeVersion(version) {
   const normalized = String(version || "").trim().replace(/^v/iu, "");
 
-  if (!/^\d+\.\d+\.\d+(?:[.-][0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/u.test(normalized)) {
+  const numeric = "(?:0|[1-9]\\d*)";
+  const identifier = "(?:" + numeric + "|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)";
+  const semver = new RegExp("^" + numeric + "(?:\\." + numeric + "){2}(?:-" + identifier +
+    "(?:\\." + identifier + ")*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$", "u");
+  if (!semver.test(normalized)) {
     throw new Error(`Versão inválida: ${version || "(vazia)"}`);
   }
 
@@ -190,9 +194,9 @@ function isCommitSha(value) {
 function buildTagName(version, channel = DEFAULT_CHANNEL) {
   const normalizedVersion = normalizeVersion(version);
   const normalizedChannel = normalizeChannel(channel);
-  const suffix = CHANNELS_WITHOUT_SUFFIX.has(normalizedChannel) ? "" : `-${normalizedChannel}`;
-
-  return `v${normalizedVersion}${normalizedVersion.endsWith(suffix) ? "" : suffix}`;
+  const [base, metadata] = normalizedVersion.split("+");
+  const suffix = CHANNELS_WITHOUT_SUFFIX.has(normalizedChannel) || base.includes("-") ? "" : "-" + normalizedChannel;
+  return "v" + base + suffix + (metadata ? "+" + metadata : "");
 }
 
 function buildArtifactName(version, channel = DEFAULT_CHANNEL) {

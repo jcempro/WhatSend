@@ -34,6 +34,10 @@ function createFixtureRoot(version = "0.2.2-beta", whatsappVersion = "1.34.7") {
 
 test("comparação de versões distingue estável e pré-release sem comparação textual ingênua", () => {
   assert.equal(compareVersions("1.10.0", "1.9.9"), 1);
+  assert.equal(compareVersions("1.0.0-beta.10", "1.0.0-beta.2"), 1);
+  assert.equal(compareVersions("1.0.0-beta.2", "1.0.0-beta.a"), -1);
+  assert.equal(compareVersions("1.0.0-beta", "1.0.0-beta.1"), -1);
+  assert.equal(compareVersions("1.0.0+local", "1.0.0+ci"), 0);
   assert.equal(compareVersions("1.0.0-beta", "1.0.0"), -1);
   assert.equal(compareVersions("^1.34.7", "1.34.8"), -1);
 });

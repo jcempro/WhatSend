@@ -765,6 +765,11 @@ test("publicador de release acompanha workflow oficial e valida assets", () => {
 test("beta explícita produz o mesmo nome com versão completa ou só canal", () => {
   const { buildTagName } = require("../scripts/release-metadata");
   assert.equal(buildTagName("0.5.0-beta", "beta"), "v0.5.0-beta");
+  assert.equal(buildTagName("0.6.0-beta.2", "beta"), "v0.6.0-beta.2");
+  assert.equal(buildTagName("0.6.0+ci.02", "beta"), "v0.6.0-beta+ci.02");
+  for (const invalid of ["01.1.0", "0.1.00", "0.6.0-beta.01", "0.6.0-beta..2"]) {
+    assert.throws(() => buildTagName(invalid, "beta"), /inválida/);
+  }
   assert.equal(buildTagName("0.5.0", "beta"), "v0.5.0-beta");
 });
 

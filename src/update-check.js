@@ -330,7 +330,17 @@ function compareVersions(left, right) {
   if (a.prerelease === b.prerelease) return 0;
   if (!a.prerelease) return 1;
   if (!b.prerelease) return -1;
-  return a.prerelease.localeCompare(b.prerelease, "en");
+  const leftIds = a.prerelease.split(".");
+  const rightIds = b.prerelease.split(".");
+  for (let i = 0; i < Math.min(leftIds.length, rightIds.length); i++) {
+    const x = leftIds[i], y = rightIds[i];
+    if (x === y) continue;
+    const nx = /^\d+$/u.test(x), ny = /^\d+$/u.test(y);
+    if (nx !== ny) return nx ? -1 : 1;
+    if (nx && x.length !== y.length) return x.length < y.length ? -1 : 1;
+    return x < y ? -1 : 1;
+  }
+  return Math.sign(leftIds.length - rightIds.length);
 }
 
 function parseVersion(value) {
