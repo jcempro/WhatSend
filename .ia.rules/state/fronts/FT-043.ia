@@ -1,5 +1,5 @@
 FT-043|nome=Protótipo 3 do WhatSend|tipo=prototipo|status=aguarda_validacao_humana|prioridade=alta|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-043/request.md
 objetivo=Aplicar as melhorias do parecer da FT-042, validar o editor offline e o servidor de simulação e abrir os dois modos.
 plano=.ia.rules/state/contexts/FT-043/plano.md
-resultado=Versão 3 em cc4d5c9. Editor independente e servidor de simulação abertos no Chrome. Nove testes de regras, fluxo no navegador e escala até 5.000 registros. Roteiro e limites em prototipo/v3/guia.md.
+resultado=Versão 3 em cc4d5c9 e revisão 3.1 em 11090e0. Parecer das 59 regras em prototipo/v3/avaliacao.md. Nove testes de regras, dois roteiros de Chrome, formatos anteriores e escala até 5.000 registros. Roteiro e limites em prototipo/v3/guia.md.
 proximo_ponto_executavel=Avaliação humana dos dois modos. Sem envio real, publicação ou integração com produção.
