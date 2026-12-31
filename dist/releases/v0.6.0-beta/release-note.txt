@@ -1,0 +1,12 @@
+Release v0.6.0-beta
+
+- c104807 build: sincroniza inventário e nomes de download com 0.6.0-beta (FT-046)
+- 8014805 chore: prepara release v0.6.0-beta
+- 6e55648 docs: consolida notas da versão 0.6.0-beta
+- 8a04109 estado: registra validação integrada e preparação da release (FT-046)
+- 38ebbf4 feat: integra v4 ao executor e ao editor offline, com acesso clássico e revisão vinculada à sessão (FT-046)
+- 86038a6 fix: valida SemVer e ordena identificadores de pré-lançamento (FT-046)
+- 891d17c planejamento: confirma implementação e publicação 0.6.0-beta (FT-046)
+- 843742b estado: registra preservação das regras e SemVer da FT-045
+- c5a4c1b docs: normatiza SemVer e interface v4 padrão no RCF (FT-045)
+- c3ea9c1 planejamento: vincula SemVer e integração da v4 (FT-045 e FT-046)

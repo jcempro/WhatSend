@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "repository": "JeanCarloEM/WhatSend",
+  "sourceType": "release",
+  "version": "0.6.0-beta",
+  "channel": "beta",
+  "tagName": "v0.6.0-beta",
+  "commitSha": "c1048079c54fc5226defabb8a7290d9a630052da",
+  "versionId": "release:v0.6.0-beta:c1048079c54fc5226defabb8a7290d9a630052da",
+  "packageVersion": "0.6.0-beta",
+  "artifactName": "WhatSend-v0.6.0-beta.zip",
+  "officialRelease": true,
+  "generatedAt": "2026-12-31T16:39:30.000Z",
+  "editorV4Sha256": "0926f9722b84ec693374352b99702ff0085258f7a9dd1081bbb119c46b400b9e",
+  "offlineBundleSha256": "0926f9722b84ec693374352b99702ff0085258f7a9dd1081bbb119c46b400b9e",
+  "executorV4Sha256": "9cffedf473892956cdaa53527d93d52aa2aae28767042c6bd78e84c861b0ca0e"
+}
