@@ -1,0 +1,3 @@
+FT-043|nome=Protótipo 3 do WhatSend|tipo=prototipo|status=em_desenvolvimento|prioridade=alta|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-043/request.md
+objetivo=Aplicar as melhorias do parecer da FT-042, validar o editor offline e o servidor de simulação e abrir os dois modos.
+plano=.ia.rules/state/contexts/FT-043/plano.md

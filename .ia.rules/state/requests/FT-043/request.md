@@ -1,0 +1,1 @@
+Implemente todas as melhorias propostas na avaliação em uma versão 3 do protótipo, respeitando integralmente o RCF, de forma autocrítica, evoluindo e refinando enquanto implementa. Abra no navegador para eu avaliar os dois modos.

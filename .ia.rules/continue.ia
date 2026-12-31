@@ -133,3 +133,7 @@ objetivo=Aplicar a avaliação da FT-041, testar capacidades, usabilidade e cust
 plano=.ia.rules/state/contexts/FT-042/plano.md
 resultado=Protótipo 2 em db0267a. Demonstração, offline e simulação fixa. Grade em lote, orientação e testes com Chrome em prototipo/v2/guia.md.
 proximo_ponto_executavel=Avaliação humana da segunda versão. Sem ativação de envios, integração de produção ou publicação.
+
+FT-043|nome=Protótipo 3 do WhatSend|tipo=prototipo|status=em_desenvolvimento|prioridade=alta|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-043/request.md
+objetivo=Aplicar as melhorias do parecer da FT-042, validar o editor offline e o servidor de simulação e abrir os dois modos.
+plano=.ia.rules/state/contexts/FT-043/plano.md
