@@ -1,0 +1,1 @@
+Integre a UI v4 ao backend real, tornando-a a interface padrão do produto nos dois modos, respeitando integralmente o RCF e mantendo a retrocompatibilidade. Teste todas as funcionalidades e publique uma nova release. Lance release.

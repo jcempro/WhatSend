@@ -1,0 +1,3 @@
+# FT-045 · SemVer e interface padrão
+Chat de 31/12/2026. [Pedido](../../requests/FT-045/request.md) SHA-256 6B486C1520A839A3A6BE1A92DDAD2F2AEF5B6ED58EF403B8B600D3BCD9B4EC50 e [adendo](../../requests/FT-045/adendo-01.md) AFD801E27BC50AE11FBAB68C22CD32B4FC18209FB5934A0BF30797E799C17069. Sem recusa. Final e Construtor. Produto consumidor.
+Base original e aprovada 48c57f7, RCF.md de 100696 bytes no checkout. Estender RN030 e RN047 na unidade original, sem mover requisitos. Testes, ZIP e portal leem o arquivo monolítico diretamente. Conferir preservação das regras anteriores e dos leitores. Vinculada à [FT-046](../FT-046/plano.md).
