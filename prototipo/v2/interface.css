@@ -1,0 +1,56 @@
+/* FT-042 · controles sem recursos remotos */
+:root {--wa-font-family-body:inherit;--wa-color-surface-raised:var(--paper);--wa-color-surface-default:var(--paper);--wa-color-text-normal:var(--ink);--wa-color-text-quiet:var(--sub);--wa-color-neutral-border-normal:var(--line);--wa-focus-ring-color:var(--main)}
+.version {background:var(--tint);color:var(--main);margin-left:.35rem;padding:.06rem .35rem;font-size:.68rem;border-radius:.38rem;letter-spacing:0}
+.guides {display:flex;align-items:center;flex-wrap:wrap;padding:.5rem .85rem;gap:.25rem}
+.guides button,#gridActions button {font-size:.8rem;min-height:2.25rem;padding:.4rem .58rem}
+.guides button {color:var(--main)}
+.guides button:first-child {background:var(--tint)}
+.guides .ico {width:1rem;height:1rem}
+.tools .machine svg {width:1.1rem;height:1.1rem;fill:currentColor}
+.tools .machine .ico {fill:none}
+.tools .machine {min-width:2rem;padding:.36rem}
+#calculated strong {display:block}
+#calculated .fieldrow {align-items:start}
+#calculated .error, #question {margin-block:.8rem}
+#calculated .fieldrow>div {border-left:.18rem solid var(--main);padding-left:.65rem}
+#gridActions {gap:.4rem}
+#selectedRows {display:block}
+#csvGrid input[type=checkbox],.columnList input[type=checkbox] {width:1.1rem;height:1.1rem;accent-color:var(--main)}
+#csvGrid .tabulator-selected {box-shadow:inset .2rem 0 var(--main)}
+.columnList {display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem}
+.columnList label {background:var(--inset);border-radius:.65rem;padding:.65rem}
+.columnList label:has(:checked) {background:var(--tint)}
+#storageError,#fileError {margin-block:.75rem}
+#storageError .line,wa-callout button {margin-top:.5rem}
+wa-callout {display:block;background:var(--paper);color:var(--red);border:1px solid var(--red);border-radius:.85rem;padding:1rem}
+wa-dialog:not(:defined) {display:none}
+wa-dialog::part(dialog),wa-select::part(combobox),wa-select::part(listbox),wa-option {background:var(--paper);color:var(--ink);border-color:var(--line)}
+wa-dialog {--width:min(25rem,93vw)}
+wa-dialog::part(body){padding:1.4rem}
+wa-dialog::part(dialog){border-radius:1rem}
+wa-option:hover {background:var(--tint)}
+[aria-invalid=true]{border-color:var(--red)}
+#builder .operand {align-items:end}
+#builder .operand label {min-width:6rem}
+#builder .operand button {min-width:2rem;flex:none}
+label small {font-weight:400;line-height:1.5}
+@media(max-width:84rem){.machine{display:none}}
+@media(max-width:48rem){.guides {gap:.12rem;padding:.4rem}.guides button {font-size:.75rem;min-height:2.6rem;padding:.36rem;gap:.25rem}.version{display:none}}
+@media(max-width:23rem){.guides button svg {display:none}}
+@media(prefers-reduced-motion:reduce){wa-dialog,wa-select{--wa-transition-normal:0ms;--wa-transition-fast:0ms}}
+@media(min-width:48.01rem){#composer .cardhead{order:-2}#model{order:-1}}
+@media(max-width:48rem){.guides{border-bottom:1px solid var(--line);justify-content:space-around}}
+@media(max-width:65rem){#insertVariableExpressionButton span{display:none}}
+@media(max-width:31rem){#gridActions button{font-size:.76rem;min-height:2.65rem}#gridActions{gap:.25rem}}
+wa-option[aria-selected=true]{background:var(--tint)}
+#confirmAction p{overflow-wrap:anywhere}
+#recipientPage code{white-space:pre-wrap}
+
+
+.dependency{color:var(--main);font-weight:600}
+@media(max-width:30rem){
+ html{scroll-padding-bottom:5rem}
+ #builder .fieldrow:has(#yes)>label{flex-basis:100%}
+ #csvGrid .tabulator-row-header{padding:.35rem;display:inline-flex;align-items:center;justify-content:center}
+ #csvGrid input[type=checkbox]{width:1.35rem;height:1.35rem}
+}
