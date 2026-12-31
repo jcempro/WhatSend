@@ -8,6 +8,7 @@
 const { createHash } = require("node:crypto");
 const {
   TEMPLATE_VARIANT_MIN_LENGTH,
+  readIntegerEnv,
 } = require("./config");
 const {
   evaluateExpression,
@@ -378,7 +379,7 @@ function splitMessagePostings(renderedTemplate) {
   return splitPostingContent(parseEmbeddedTemplate(renderedTemplate).content);
 }
 
-function splitTemplateVariants(template, minLength = TEMPLATE_VARIANT_MIN_LENGTH) {
+function splitTemplateVariants(template, minLength = readIntegerEnv("TEMPLATE_VARIANT_MIN_LENGTH", TEMPLATE_VARIANT_MIN_LENGTH)) {
   const source = parseEmbeddedTemplate(template).content;
   const parts = source.split(/^[ \t]*\^{3,}[ \t]*$/gmu);
 

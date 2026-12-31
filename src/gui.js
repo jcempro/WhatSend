@@ -616,6 +616,19 @@ async function routeGuiRequest(req, res, context) {
   const url = new URL(req.url, `http://${GUI_HOST}`);
 
   if (req.method === "GET" && url.pathname === "/") {
+    const metadata = path.join(ROOT_DIR, "whatsend-version.json");
+    const installed = fs.existsSync(metadata);
+    const html = fs.readFileSync(installed ? path.join(ROOT_DIR, "WhatSend.html")
+      : path.join(ROOT_DIR, "prototipo", "v4", "real.html"));
+    if (installed && require("node:crypto").createHash("sha256").update(html).digest("hex") !==
+        JSON.parse(fs.readFileSync(metadata, "utf8")).executorV4Sha256) {
+      throw new Error("Executor divergente da instalação. Reinstale o pacote ou abra /classico.");
+    }
+    sendHtml(res, html.toString("utf8"));
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/classico") {
     sendHtml(res, renderGuiHtml());
     return;
   }
@@ -671,9 +684,8 @@ async function routeGuiRequest(req, res, context) {
       if (fs.existsSync(path.join(ROOT_DIR, "whatsend-version.json"))) {
         content = readInstalledOfflineBundle(ROOT_DIR);
       } else {
-        const { buildOfflineBundle } = require("../scripts/build-offline-bundle");
-        const built = buildOfflineBundle(path.join(GUI_RUNTIME_DIR, "offline-bundle"));
-        content = fs.readFileSync(built.outputPath);
+        content = fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "offline.html"));
+        require("../scripts/build-offline-bundle").validateOfflineBundle(content.toString("utf8"));
       }
       sendDownload(res, content, OFFLINE_DOWNLOAD_NAME, "text/html; charset=utf-8");
       pushGuiLog(context.state, { message: `Bundle offline preparado: ${OFFLINE_DOWNLOAD_NAME}.`, type: "success" });
@@ -732,6 +744,10 @@ async function routeGuiRequest(req, res, context) {
       sendJson(res, 400, { error: "Ação de atualização inválida ou sem confirmação.", ok: false });
       return;
     }
+    if (isCampaignActive(refreshAuthoritativeCampaign(context))) {
+      sendJson(res, 409, { error: "Aguarde o fim da campanha.", ok: false });
+      return;
+    }
     if (context.state.update && context.state.update.active) {
       sendJson(res, 409, { error: "Já existe uma atualização em andamento.", ok: false });
       return;
@@ -742,7 +758,12 @@ async function routeGuiRequest(req, res, context) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/campaign/interrupt") {
+    const { campaignId } = await readJsonBody(req);
     const campaign = refreshAuthoritativeCampaign(context);
+    if (campaignId && campaignId !== campaign?.id) {
+      sendJson(res, 409, { error: "A campanha mudou. Consulte a atividade.", ok: false });
+      return;
+    }
     if (!campaign) {
       sendJson(res, 404, { error: "Nenhuma campanha registrada para interromper.", ok: false });
       return;
@@ -827,7 +848,7 @@ async function routeGuiRequest(req, res, context) {
       "default";
     sendJson(res, 200, {
       ok: true,
-      settings: getEnvSettingsSnapshot(ROOT_DIR, sessionId),
+      settings: getEnvSettingsSnapshot(context.basePaths.root || ROOT_DIR, sessionId),
     });
     return;
   }
@@ -839,12 +860,17 @@ async function routeGuiRequest(req, res, context) {
       (context.state.activeSession && context.state.activeSession.id) ||
       "default";
 
+    if (isCampaignActive(refreshAuthoritativeCampaign(context))) {
+      sendJson(res, 409, { error: "Aguarde o fim da campanha.", ok: false });
+      return;
+    }
     try {
       const result = saveEnvSettings(
-        ROOT_DIR,
+        context.basePaths.root || ROOT_DIR,
         String(payload.scope || "").trim(),
         sessionId,
         payload.values || {},
+        payload.replace === true,
       );
       sendJson(res, 200, {
         message: "Configurações salvas.",
@@ -1133,6 +1159,21 @@ async function routeGuiRequest(req, res, context) {
       });
       return;
     }
+    const current = context.state.activeSession || context.basePaths.activeSession;
+    if (context.state.update?.active ||
+        (payload.expectedSessionId && payload.expectedSessionId !== (current?.id || context.basePaths.sessionClientId || "default")) ||
+        (payload.expectedPhone && payload.expectedPhone !== current?.phone) ||
+        (payload.operationKey && payload.operationKey === activeCampaign?.idempotencyKey)) {
+      sendJson(res, 409, { ok: false, error: "A conta ou a operação mudou. Confira a atividade e revise novamente." });
+      return;
+    }
+    let settings;
+    try {
+      settings = require("./env-settings").validateEnvValues(payload.runSettings || {});
+    } catch (error) {
+      sendJson(res, 400, { ok: false, error: error.message });
+      return;
+    }
 
     if (!context.state.whatsappReady) {
       sendJson(res, 409, {
@@ -1159,9 +1200,9 @@ async function routeGuiRequest(req, res, context) {
       return;
     }
 
-    await runGuiCampaign(payload, context, () => {
+    await require("./config").runWithSettings(settings, () => runGuiCampaign(payload, context, () => {
       sendJson(res, 202, { ok: true, campaign: context.state.campaign, message: "Pré-validação concluída." });
-    }).catch((err) => {
+    })).catch((err) => {
       context.state.busy = false;
       context.state.finishedAt = new Date().toISOString();
       context.state.lastError = err.message || String(err);
@@ -1336,6 +1377,8 @@ function materializeGuiExecutionPaths(payload, basePaths = PATHS) {
   }
 
   const filter = String(payload.filter || "").trim();
+  // A v4 já enviou apenas as linhas conferidas, sem reaplicar o filtro da CLI.
+  if (payload.expectedSessionId && payload.csvFile) delete paths.listFilter;
 
   if (filter) {
     paths.listFilter = parseListFilter(filter);

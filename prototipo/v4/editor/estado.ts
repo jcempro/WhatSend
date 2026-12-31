@@ -17,7 +17,7 @@ let state = Object.freeze({
   context: Object.freeze({ filter: '', sender: '', sessionReady: false }),
   // </server>
   phase: 'idle',
-  connection: 'ready',
+  connection: edition === 'real' ? 'checking' : 'ready',
   review: null,
 })
 function dispatch(action, value) {
@@ -63,7 +63,7 @@ function permission(action) {
         ? ''
         : state.connection === 'unknown'
           ? 'Consulte a situação da campanha antes de continuar.'
-          : 'A edição fica bloqueada durante a simulação.'
+          : 'A edição fica bloqueada durante o processamento.'
   }
   // <server>
   if (action === 'review' && filterPending) reason = 'Aguarde o cálculo do público.'

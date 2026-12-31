@@ -10,6 +10,7 @@ const fs = require("fs");
 
 const {
   DEFAULT_COUNTRY_CODE,
+  readIntegerEnv,
   MAX_DELAY_MS,
   MIN_DELAY_MS,
 } = require("./config");
@@ -19,7 +20,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function randomDelay(min = MIN_DELAY_MS, max = MAX_DELAY_MS) {
+function randomDelay(min = readIntegerEnv("MIN_DELAY_MS", MIN_DELAY_MS), max = readIntegerEnv("MAX_DELAY_MS", MAX_DELAY_MS)) {
   const lower = Math.min(min, max);
   const upper = Math.max(min, max);
   return Math.floor(Math.random() * (upper - lower + 1)) + lower;

@@ -2,6 +2,16 @@
 
 Este guia complementa o [README](../README.md) com detalhes operacionais. O contrato de regras permanece em [RCF.md](../RCF.md).
 
+## Do editor ao WhatsApp
+
+1. Abra o HTML offline ou inicie o executor com `npm run start:gui`. O executor identifica a sessão ativa. Se necessário, leia o QR no WhatsApp pelo menu de dispositivos conectados.
+2. Em **Nova edição**, abra um arquivo ou comece uma lista vazia. O executor também oferece **Arquivos do servidor**. Para reaproveitar a edição offline, exporte um pacote com contatos e abra o mesmo arquivo no executor. Revise os nomes, telefones e as mídias.
+3. Para alcançar só uma parte da lista, use **Filtro de envio**. Por exemplo, `grupo=A` seleciona apenas registros com A na coluna grupo. Compare a contagem com a planilha. O filtro visual da grade e a seleção de células servem para editar.
+4. Em **Configurações**, escolha onde guardar os valores. Os ajustes da execução têm prioridade sobre os da sessão e os globais. Um prazo de 24 horas pode liberar reenvios mais cedo que um de 48 horas. **Ignorar histórico** permite repetir mensagens uma vez. **Limpar antes do próximo envio** apaga os registros de enviados da sessão inteira após confirmação, inclusive fora do filtro.
+5. Em **Revisar envio**, confira o público e as prévias. A confirmação da lista inteira aparece quando não há filtro de envio. A disponibilidade dos números e o histórico podem reduzir o total enviado. Em **Atividade**, confira as ocorrências e baixe o registro. Uma interrupção permite que o item em andamento termine.
+
+O comando **Baixar versão offline** entrega o mesmo editor v4 do ZIP. A rota `/editor-v4` continua disponível. Para abrir a interface anterior do servidor use `/classico`. As páginas de demonstração em `prototipo/v4` ficam separadas do fluxo de envio.
+
 ## Modelos
 
 O modelo padrao e `texto.md`. Modelos alternativos ficam em `modelos/` e sao selecionados pelo nome sem extensao:

@@ -82,6 +82,12 @@ function validateDist() {
       !editor.equals(fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "offline.html")))) {
     throw new Error("Editor v4 não corresponde ao HTML conferido.");
   }
+  const executor = fs.readFileSync(path.join(DIST_DIR, "WhatSend.html"));
+  if (!editor.equals(readInstalledOfflineBundle(DIST_DIR)) ||
+      !executor.equals(fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "real.html"))) ||
+      require("node:crypto").createHash("sha256").update(executor).digest("hex") !== metadata.executorV4Sha256) {
+    throw new Error("Interfaces do pacote divergentes da montagem v4.");
+  }
   validateExecutableDist(DIST_DIR);
   console.log("Dist validado com sucesso.");
 }

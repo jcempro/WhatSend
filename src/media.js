@@ -561,10 +561,10 @@ async function sendTextMessageWithRetry(client, chatId, text, progressOptions = 
     {
       kind: "text",
       label: "mensagem de texto",
-      maxDelayMs: MESSAGE_SEND_RETRY_MAX_DELAY_MS,
+      maxDelayMs: readIntegerEnv("MESSAGE_SEND_RETRY_MAX_DELAY_MS", MESSAGE_SEND_RETRY_MAX_DELAY_MS),
       onProgress: progressOptions.onProgress,
-      retryDelayMs: MESSAGE_SEND_RETRY_DELAY_MS,
-      retries: MESSAGE_SEND_RETRIES,
+      retryDelayMs: readIntegerEnv("MESSAGE_SEND_RETRY_DELAY_MS", MESSAGE_SEND_RETRY_DELAY_MS),
+      retries: readIntegerEnv("MESSAGE_SEND_RETRIES", MESSAGE_SEND_RETRIES),
       wrapError: false,
     },
   );
@@ -573,16 +573,16 @@ async function sendTextMessageWithRetry(client, chatId, text, progressOptions = 
 async function sendMediaMessageWithRetry(client, chatId, mediaFactory, options = {}, context = {}) {
   return sendConfirmedMessageWithRetry(client, chatId, mediaFactory, options, {
     ...context,
-    maxDelayMs: MEDIA_SEND_RETRY_MAX_DELAY_MS,
-    retryDelayMs: MEDIA_SEND_RETRY_DELAY_MS,
-    retries: MEDIA_SEND_RETRIES,
+    maxDelayMs: readIntegerEnv("MEDIA_SEND_RETRY_MAX_DELAY_MS", MEDIA_SEND_RETRY_MAX_DELAY_MS),
+    retryDelayMs: readIntegerEnv("MEDIA_SEND_RETRY_DELAY_MS", MEDIA_SEND_RETRY_DELAY_MS),
+    retries: readIntegerEnv("MEDIA_SEND_RETRIES", MEDIA_SEND_RETRIES),
   });
 }
 
 async function sendConfirmedMessageWithRetry(client, chatId, contentFactory, options = {}, context = {}) {
-  const retries = Math.max(1, context.retries || MESSAGE_SEND_RETRIES);
-  const retryDelayMs = context.retryDelayMs ?? MESSAGE_SEND_RETRY_DELAY_MS;
-  const maxDelayMs = context.maxDelayMs ?? MESSAGE_SEND_RETRY_MAX_DELAY_MS;
+  const retries = Math.max(1, context.retries || readIntegerEnv("MESSAGE_SEND_RETRIES", MESSAGE_SEND_RETRIES));
+  const retryDelayMs = context.retryDelayMs ?? readIntegerEnv("MESSAGE_SEND_RETRY_DELAY_MS", MESSAGE_SEND_RETRY_DELAY_MS);
+  const maxDelayMs = context.maxDelayMs ?? readIntegerEnv("MESSAGE_SEND_RETRY_MAX_DELAY_MS", MESSAGE_SEND_RETRY_MAX_DELAY_MS);
   let lastError;
 
   for (let attempt = 1; attempt <= retries; attempt += 1) {
@@ -708,7 +708,7 @@ function isTransientMediaSendError(err) {
   return isTransientSendError(err);
 }
 
-async function waitForWhatsAppMediaContext(client, timeoutMs = MEDIA_CONTEXT_READY_TIMEOUT_MS) {
+async function waitForWhatsAppMediaContext(client, timeoutMs = readIntegerEnv("MEDIA_CONTEXT_READY_TIMEOUT_MS", MEDIA_CONTEXT_READY_TIMEOUT_MS)) {
   const page = client && client.pupPage;
 
   if (!page || typeof page.evaluate !== "function") {
@@ -740,8 +740,8 @@ async function waitForWhatsAppMediaContext(client, timeoutMs = MEDIA_CONTEXT_REA
       });
 
       if (ready) {
-        if (MEDIA_CONTEXT_STABLE_MS > 0) {
-          await delay(MEDIA_CONTEXT_STABLE_MS);
+        if (readIntegerEnv("MEDIA_CONTEXT_STABLE_MS", MEDIA_CONTEXT_STABLE_MS) > 0) {
+          await delay(readIntegerEnv("MEDIA_CONTEXT_STABLE_MS", MEDIA_CONTEXT_STABLE_MS));
         }
 
         return true;

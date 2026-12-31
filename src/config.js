@@ -15,10 +15,17 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 const REQUIRED_COLUMNS = ["nome"];
 const DEFAULT_COUNTRY_CODE = "55";
 
+// Um envio pode atravessar muitas promessas. As demais sessões mantêm o ambiente original.
+const { AsyncLocalStorage } = require("node:async_hooks");
+const campaignSettings = new AsyncLocalStorage();
+function runWithSettings(values, callback) {
+  return campaignSettings.run(Object.freeze({ ...values }), callback);
+}
+
 function readIntegerEnv(name, fallback) {
   const restriction = getEnvRestriction(name);
   const defaultValue = fallback ?? restriction.default;
-  const rawValue = process.env[name];
+  const rawValue = campaignSettings.getStore()?.[name] ?? process.env[name];
   const value = rawValue === undefined || String(rawValue).trim() === ""
     ? defaultValue
     : Number.parseInt(rawValue, 10);
@@ -30,7 +37,7 @@ function readIntegerEnv(name, fallback) {
 function readNumberEnv(name, fallback) {
   const restriction = getEnvRestriction(name);
   const defaultValue = fallback ?? restriction.default;
-  const rawValue = process.env[name];
+  const rawValue = campaignSettings.getStore()?.[name] ?? process.env[name];
   const value = rawValue === undefined || String(rawValue).trim() === ""
     ? defaultValue
     : Number.parseFloat(rawValue);
@@ -42,7 +49,7 @@ function readNumberEnv(name, fallback) {
 function readBooleanEnv(name, fallback) {
   const restriction = getEnvRestriction(name);
   const defaultValue = fallback ?? restriction.default ?? false;
-  const rawValue = process.env[name];
+  const rawValue = campaignSettings.getStore()?.[name] ?? process.env[name];
 
   if (rawValue === undefined || String(rawValue).trim() === "") {
     return Boolean(defaultValue);
@@ -188,6 +195,7 @@ const COLORS = Object.freeze({
 
 module.exports = {
   COLORS,
+  runWithSettings,
   CONFIG_RESTRICTIONS,
   DEFAULT_COUNTRY_CODE,
   MAX_DELAY_MS,

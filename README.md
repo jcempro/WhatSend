@@ -182,6 +182,14 @@ O editor também sinaliza `bom dia`, `boa tarde` e `boa noite` literais, recomen
 
 ## GUI
 
+A v4 é a interface padrão. Execute `npm run start:gui` e abra o endereço local indicado no terminal. Em **Arquivos do servidor**, carregue os arquivos padrão, ou abra um pacote pelo menu **Nova edição**. Na primeira abertura, o executor começa sem destinatários. A opção **Interface clássica** mantém a tela anterior em `/classico`.
+
+Na aba **Contatos**, confira a planilha. O filtro de envio define o público. Pesquisar na tabela só muda as linhas visíveis. Em **Revisar envio**, confira a sessão, a quantidade e as mensagens. **Enviar agora** inicia o envio real após as confirmações. Acompanhe ou interrompa em **Atividade**. Se perder a conexão, consulte a atividade antes de repetir a operação.
+
+O editor offline prepara e exporta o pacote sem acessar o executor. Na primeira abertura, substitua os dados de exemplo pelos seus. A edição avulsa e o executor mantêm rascunhos separados. Use o pacote para transferir os dados entre eles. O ZIP também inclui `WhatSend-Classico-Offline.html` para o fluxo anterior.
+
+### Interface clássica e recursos do executor
+
 Execute:
 
 ```powershell
@@ -319,6 +327,8 @@ Na GUI, o ícone Atualizar verifica em segundo plano o aplicativo e `whatsapp-we
 A GUI lista modelos Markdown válidos de `modelos/` pelo backend local. O botão com ícone Font Awesome `folder-open` (`f07c`) fica na toolbar do editor logo após Salvar localmente; a seleção é opcional, não escolhe automaticamente o primeiro item e pede confirmação antes de substituir edição não salva. O card Modelo de mensagem ocupa a largura total do grid, e o card Andamento fica próximo ao progresso global, retraído por padrão com até dois registros recentes e expansão manual para o histórico completo.
 
 ## Releases
+
+O WhatSend adota [SemVer 2.0.0](https://semver.org/lang/pt-BR/). Mudanças incompatíveis incrementam a versão maior, funcionalidades compatíveis incrementam a menor e correções incrementam o último número. Uma prévia como `0.6.0-beta.2` precede `0.6.0`. O número da interface é independente da versão do produto.
 
 Para gerar um pacote local:
 

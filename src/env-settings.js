@@ -48,7 +48,7 @@ function getEnvSettingsSnapshot(rootDir, sessionId = "default") {
   };
 }
 
-function saveEnvSettings(rootDir, scope, sessionId, values) {
+function saveEnvSettings(rootDir, scope, sessionId, values, replace = false) {
   const validated = validateEnvValues(values);
 
   if (scope === "current") {
@@ -57,7 +57,7 @@ function saveEnvSettings(rootDir, scope, sessionId, values) {
   }
 
   if (scope === "global") {
-    writeDotEnvValues(path.join(rootDir, ".env"), validated);
+    writeDotEnvValues(path.join(rootDir, ".env"), validated, replace);
     applyEnvValues(validated);
     return { values: validated };
   }
@@ -220,13 +220,14 @@ function readDotEnvValues(filePath) {
   return values;
 }
 
-function writeDotEnvValues(filePath, values) {
+function writeDotEnvValues(filePath, values, replace) {
   const existing = fs.existsSync(filePath)
     ? fs.readFileSync(filePath, "utf8").split(/\r?\n/u)
     : [];
   const remaining = new Set(Object.keys(values));
   const lines = existing.map((line) => {
     const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/u);
+    if (match && replace && ENV_SETTING_NAMES.has(match[1]) && !remaining.has(match[1])) return "";
     if (!match || !remaining.has(match[1])) {
       return line;
     }
@@ -283,6 +284,7 @@ function normalizeSessionId(value) {
 
 module.exports = {
   ENV_SETTING_DEFINITIONS,
+  validateEnvValues,
   applyStartupEnvSettings,
   getEnvSettingsSnapshot,
   saveEnvSettings,

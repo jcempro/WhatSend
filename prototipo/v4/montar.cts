@@ -42,6 +42,7 @@ function compose(edition: string) {
   let html = fs.readFileSync(base, 'utf8').replaceAll('\r\n', '\n')
   const bundle = edition === 'offline'
   const demo = edition === 'demo'
+  const real = edition === 'real'
   const gui = read('../../src/gui.js')
   const emojis = [
     ...gui.match(/const emojiOptions = \[([\s\S]*?)\];/)[1].matchAll(/\["([^"]+)",/g),
@@ -71,11 +72,11 @@ function compose(edition: string) {
     const stack: string[] = []
     const output: string[] = []
     for (const line of read(name).split(/\r?\n/)) {
-      const tag = line.match(/^\s*\/\/ <(\/?)(server|demo)>\s*$/)
+      const tag = line.match(/^\s*\/\/ <(\/?)(server|demo|lab|real)>\s*$/)
       if (tag) {
         if (!tag[1]) stack.push(tag[2])
         else if (stack.pop() !== tag[2]) throw Error('Fechamento de escopo inválido em ' + name)
-      } else if (!stack.some((part) => part === 'server' ? bundle : !demo)) {
+      } else if (!stack.some((part) => part === 'server' ? bundle : part === 'real' ? !real : part === 'lab' ? real : !demo)) {
         output.push(line)
       }
     }
@@ -96,10 +97,10 @@ function compose(edition: string) {
     ? []
     : [
         'executor/publico.ts',
-        'executor/sessoes.ts',
+        ...(real ? [] : ['executor/sessoes.ts']),
         'executor/configuracoes.ts',
         'executor/revisao.ts',
-        'executor/conexao.ts',
+        real ? 'executor/real.ts' : 'executor/conexao.ts',
       ]
   const sources = ['regras.cjs', ...editor, ...executor, 'editor/comandos.ts']
   const app = sources.map(project).join('\n')
@@ -115,6 +116,12 @@ function compose(edition: string) {
       .replace(/^.*class="option" data-act="mode".*$/gm, '')
       .replace('class="mode" data-act="mode"', 'class="mode" disabled')
       .replace('</span>@ChevronDown@</button>', '</span></button>')
+  if (real) frame = frame
+    .replace('Servidor simulado', 'Executor local')
+    .replace('Simulação', 'WhatsApp')
+    .replace('Desligar simulação', 'Desligar executor')
+    .replace('da simulação', 'do envio')
+    .replace('<div class="online" id="connection"', '<div class="line online"><strong id="liveStatus" role="status">Consultando o executor…</strong><button data-act="session">Sessões</button><button data-act="defaults">Arquivos do servidor</button><a href="/classico">Interface clássica</a></div><div class="online" id="connection"')
   const used = [...new Set([...(frame + app).matchAll(/@([A-Z]\w*)@/g)].map((m) => m[1]))]
   const qualified = (name: string) =>
     'lucide:' + name.replace(/([a-z])([A-Z0-9])/g, '$1-$2').toLowerCase()
@@ -460,6 +467,7 @@ for (const [file, source] of [
   ['offline', offline],
   ['index', compose('demo')],
   ['executor', compose('executor')],
+  ['real', compose('real')],
 ]) {
   for (const match of source.matchAll(/<script>([\s\S]*?)<\/script>/g))
     new (require('node:vm').Script)(match[1], { filename: file })

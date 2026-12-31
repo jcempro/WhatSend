@@ -112,13 +112,23 @@ async function buildDist(options = {}) {
 
   ensureEnvExample();
   const offlineBundle = buildOfflineBundle(DIST_DIR);
-  releaseMetadata.offlineBundleSha256 = offlineBundle.sha256;
+  fs.renameSync(offlineBundle.outputPath, path.join(DIST_DIR, "WhatSend-Classico-Offline.html"));
   const editor = fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "offline.html"));
   if (!editor.includes("whatsend.prototipo.v4.offline") || editor.includes("function simulate(")) {
     throw new Error("Editor v4 inválido. Refaça a montagem do HTML offline.");
   }
   fs.writeFileSync(path.join(DIST_DIR, "WhatSend-Editor-v4.html"), editor);
   releaseMetadata.editorV4Sha256 = require("node:crypto").createHash("sha256").update(editor).digest("hex");
+  require("./build-offline-bundle").validateOfflineBundle(editor.toString("utf8"));
+  offlineBundle.sha256 = releaseMetadata.offlineBundleSha256 = releaseMetadata.editorV4Sha256;
+  fs.writeFileSync(offlineBundle.outputPath, editor);
+  fs.writeFileSync(offlineBundle.outputPath + ".sha256", offlineBundle.sha256 + "  " + path.basename(offlineBundle.outputPath) + "\n");
+  const executor = fs.readFileSync(path.join(ROOT_DIR, "prototipo", "v4", "real.html"));
+  if (!executor.includes('data-edition="real"') || !executor.includes(offlineBundle.sha256) || executor.includes("function simulate(")) {
+    throw new Error("Executor e editor divergentes. Refaça a montagem da interface.");
+  }
+  fs.writeFileSync(path.join(DIST_DIR, "WhatSend.html"), executor);
+  releaseMetadata.executorV4Sha256 = require("node:crypto").createHash("sha256").update(executor).digest("hex");
   writeVersionFile(releaseMetadata, path.join(DIST_DIR, VERSION_FILE_NAME));
   await minifyJavaScriptFiles(DIST_DIR);
   restoreExistingReleaseNotes(releaseNotesSnapshot);

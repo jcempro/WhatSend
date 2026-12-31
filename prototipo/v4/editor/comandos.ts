@@ -356,6 +356,17 @@ async function handle(action, btn, index) {
       $('#filter').oninput()
       closePanel()
       break
+    // <real>
+    case 'config': return configPanel()
+    case 'applySettings': return applySettings()
+    case 'review': return review()
+    case 'session': case 'create': case 'rename': case 'activate': case 'removeSession':
+    case 'saveSession': case 'defaults': case 'serverModels': case 'selectServerModel':
+    case 'start': case 'stop': case 'report': case 'update': case 'upgrade':
+    case 'checkUpdates': case 'cancelCheck': case 'shutdown':
+      return realAction(action, btn, index)
+    // </real>
+    // <lab>
     case 'session':
       showSessions()
       break
@@ -468,6 +479,7 @@ async function handle(action, btn, index) {
       // </demo>
       notify('Simulação encerrada. Para retomar, selecione uma sessão.')
       break
+    // </lab>
     // </server>
     default: {
       const match = /^(load|message|remove)(\d+)$/.exec(action)
@@ -530,12 +542,14 @@ document.addEventListener('click', (e) => {
     handle(act, btn, Number(btn.dataset.index))
       .then(() => {
         // <server>
+        // <lab>
         if (act === 'applySettings' && $('#scope')) return
         if (
           ['applySettings', 'saveSession', 'removeSession', 'auth', 'activate'].includes(act) &&
           !state.offline
         )
           return saveSimulator()
+        // </lab>
         // </server>
       })
       .catch((error) => {

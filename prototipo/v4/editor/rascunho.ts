@@ -173,5 +173,11 @@ async function restoreState() {
       'Não foi possível recuperar o rascunho. A gravação automática foi pausada para preservar a cópia anterior.',
     )
   }
+  // <lab>
   await example()
+  // </lab>
+  // <real>
+  originLabel = 'Local'
+  await applySnapshot({version: 1, title: 'Sem nome', template: '', headers: ['nome','telefone'], records: [], starterRow: false})
+  // </real>
 }

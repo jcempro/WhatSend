@@ -32,10 +32,15 @@ let acknowledged = new Set(),
 let activeSession = 0,
   updates = [],
   force = false
+// <lab>
 let sessions = [
   { id: 'atendimento', name: 'Atendimento', phone: '(11) 90000-1000', ready: true },
   { id: 'reservas', name: 'Reservas', phone: '(21) 90000-2000', ready: false },
 ]
+// </lab>
+// <real>
+let sessions = []
+// </real>
 let operation = null,
   prefs = { global: {}, run: {} },
   demoFault = ''
@@ -205,10 +210,13 @@ function project() {
   tune.removeAttribute('title')
   tune.oninput = () => {
     mediaRoot = tune.value
+    // <real>
+    checkMedia(missingFiles())
+    // </real>
     invalidate()
   }
   $('#templateBaseDirBox .hint').textContent =
-    'Simulação de pasta local. Selecione Arquivos para incorporar os anexos ou informe um caminho absoluto para simular a verificação.'
+    'Incorpore os anexos ou informe o caminho absoluto da pasta no computador do executor.'
   // </server>
   try {
     document.documentElement.classList.toggle(
@@ -236,8 +244,8 @@ function ready() {
 }
 function mode() {
   document.body.classList.toggle('offline', state.offline)
-  $('#modeLabel').textContent = state.offline ? 'Editor offline' : 'Servidor simulado'
-  setText('shortMode', state.offline ? 'Offline' : 'Simulação')
+  $('#modeLabel').textContent = state.offline ? 'Editor offline' : edition === 'real' ? 'Executor local' : 'Servidor simulado'
+  setText('shortMode', state.offline ? 'Offline' : edition === 'real' ? 'WhatsApp' : 'Simulação')
   $('#templateModelsButton').disabled = state.offline
   $('#templateModelsButton').dataset.hint = state.offline
     ? 'Modelos do servidor indisponíveis. Veja os exemplos em Modelos.'
@@ -251,7 +259,7 @@ function mode() {
 }
 function navigate(next) {
   if (locked() && next !== 'activity')
-    return notify('Aguarde o fim da simulação ou interrompa o envio.')
+    return notify('Aguarde o fim do processamento ou interrompa o envio.')
   if (state.offline && next === 'activity') return
   page = next
   for (const id of ['people', 'write', 'activity']) if (byId(id)) visual(id, id === page)
@@ -276,7 +284,7 @@ function navigate(next) {
         : 'Escreva a mensagem e confira como cada contato vai recebê-la.'
       : page === 'people'
         ? 'Prepare sua lista e confira os dados usados na mensagem.'
-        : 'Simulação local. Nenhuma mensagem será enviada pelo WhatsApp.',
+        : edition === 'real' ? 'O envio pelo WhatsApp só começa após sua confirmação.' : 'Simulação local. Nenhuma mensagem será enviada pelo WhatsApp.',
   )
   visual('draft', page === 'write')
   visual('actions', page !== 'activity')
@@ -365,7 +373,7 @@ function invalidate() {
   // <server>
   if (state.context.sessionReady !== Boolean(active()?.ready))
     dispatch('context', { sessionReady: Boolean(active()?.ready) })
-  document.title = 'WhatSend · Protótipo 4'
+  document.title = edition === 'real' ? 'WhatSend · WhatsApp' : 'WhatSend · Protótipo 4'
   // </server>
 }
 function summaries() {
@@ -458,6 +466,9 @@ function decorate(postings) {
       esc(missing.join(', ')) +
       '</span>'
     : ''
+  // <real>
+  checkMedia(missing)
+  // </real>
 }
 function highlight() {
   if (lastInput !== templateText.value) {
@@ -568,6 +579,9 @@ function libraryPanel() {
   dialog(
     'Modelos de mensagem',
     `<p>Use um exemplo como ponto de partida ou recupere uma edição salva neste navegador.</p><div class="stack">${cards}</div>` +
+      // <real>
+      option('serverModels', 'Modelos do servidor', 'Usar um arquivo da pasta de modelos.') +
+      // </real>
       option('openLocal', 'Minhas edições salvas', 'Abrir ou excluir uma edição local.') +
       option('openMd', 'Abrir Markdown', 'Carregar um arquivo .md do dispositivo.'),
   )
@@ -595,7 +609,7 @@ function help() {
  <p>Em Mensagem, escolha Personalizar para personalizar o texto. Troque o contato acima da prévia para conferir os valores. Um clipe incorpora um anexo. A marca <code>$postagem$</code> separa os balões.</p>
  <p>Abra Arquivos para importar modelos, salvar ou recuperar uma edição. O pacote .whatsend.json mantém mensagem e dados juntos.</p>
  <p>Em Personalizar, escolha uma condição ou um cálculo. Posicione o cursor dentro de uma fórmula para editá-la. Cada modelo alternativo começa após uma linha com <code>^^^</code>. Use <code>${esc('${' + 'nome}')}</code> para o nome e <code>$diatarde$</code> para saudar de acordo com a hora.</p>
- <p>${state.offline ? 'O editor offline não envia mensagens. Exporte o pacote e abra no executor.' : 'Revisar envio mostra destinatários, sessão e opções antes da confirmação. O protótipo só simula a campanha.'}</p>` +
+ <p>${state.offline ? 'O editor offline não envia mensagens. Exporte o pacote e abra no executor.' : 'Revisar envio mostra destinatários, sessão e opções antes da confirmação. '+ (edition === 'real' ? 'A confirmação inicia o envio real.' : 'O protótipo só simula a campanha.') + ''}</p>` +
       $('.syntax-details').outerHTML +
       '<p>Atalhos disponíveis no editor</p><small>Ctrl + B para negrito, Ctrl + I para itálico, Ctrl + S para salvar e Esc para fechar um painel ou sair da ampliação.</small>' +
       $('.template-card>.hint:last-of-type')?.innerHTML,

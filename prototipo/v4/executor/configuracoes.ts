@@ -1,3 +1,4 @@
+// <lab>
 const faultNames = {
   pre: 'Erro antes do primeiro envio',
   lookup: 'Falha ao consultar número',
@@ -5,15 +6,16 @@ const faultNames = {
   disconnect: 'Perda de conexão',
   voice: 'Falha de voz e áudio comum',
 }
+// </lab>
 const explanations = {
   GUI_PORT:
-    'Endereço local de abertura do executor. Troque 3137 por 3138 se a porta estiver ocupada. A simulação não abre portas.',
+    'Endereço local de abertura do executor. Troque 3137 por 3138 se a porta estiver ocupada. A porta só muda ao reiniciar.',
   MIN_DELAY_MS:
     'Menor espera entre envios. Com 8 e máximo de 20, o intervalo fica entre 8 e 20 segundos.',
   MAX_DELAY_MS:
     'Limite superior da espera. Aumentá-lo permite pausas maiores. Confira o mínimo antes de reduzir.',
   RECENT_CONVERSATION_MINUTES:
-    'A função de conversa recente usa esta janela. Uma resposta há 12 min conta com 15 min e fica fora com 10 min. A simulação não lê conversas.',
+    'A função de conversa recente usa esta janela. Uma resposta há 12 min conta com 15 min e fica fora com 10 min.',
   RECIPIENT_INTERLEAVING_ENABLED:
     'Desligado, termina a sequência de uma pessoa primeiro. Ligado, reparte os turnos entre os contatos do grupo.',
   RECIPIENT_INTERLEAVING_GROUP_SIZE:
@@ -81,6 +83,7 @@ function configPanel(scope = 'run') {
   ]
   const saved = scope === 'session' ? active()?.params : prefs[scope]
   function field([k, f]) {
+    if (edition === 'real' && scope === 'run' && k === 'GUI_PORT') return ''
     const v = saved?.[k],
       scale = unit(k)
     const origin =
@@ -101,7 +104,7 @@ function configPanel(scope = 'run') {
   }
   dialog(
     'Configurações de envio',
-    `<div class="note" id="effective" role="status"></div><p>Valores da execução têm prioridade sobre os da sessão e os globais. Deixe em branco para herdar. Mil milissegundos equivalem a um segundo. Na simulação os tempos são reduzidos, sem previsão de duração, e os ajustes de infraestrutura e mídia são ilustrativos.</p>
+    `<div class="note" id="effective" role="status"></div><p>Valores da execução têm prioridade sobre os da sessão e os globais. Deixe em branco para herdar. Mil milissegundos equivalem a um segundo. ${edition === 'real' ? 'Alterações globais e da sessão ficam salvas no executor.' : 'Na simulação os tempos são reduzidos.'}</p>
  <details><summary>Como combinar as opções</summary>
  <p><strong>Manter a sequência</strong> · Deixe a alternância desligada para concluir as instruções de Marina antes das de Lucas.</p>
  <p><strong>Alternar conversas</strong> · Ative a alternância com 2 pessoas e 1 item por turno. A ordem fica Marina, Lucas, Marina. Para separar itens, ative também o intervalo interno.</p>
@@ -117,16 +120,24 @@ function configPanel(scope = 'run') {
    )
    .join('')}
  <details><summary>Histórico e retentativas</summary><label><input type="checkbox" id="force" ${force ? 'checked' : ''}>Ignorar histórico neste envio</label>
- <p>Números inválidos continuam bloqueados. Limpar remove apenas o histórico simulado de ${esc(active()?.name)}. Esse histórico não pode ser recuperado.</p>${button('clearHistory', 'Limpar histórico', 'danger')}</details>
+ <p>Números inválidos continuam bloqueados.</p></details>` +
+    // <real>
+    `<details><summary>Apagar histórico da sessão</summary>
+     <label><input type="checkbox" id="resetHistory" ${resetHistory ? 'checked' : ''}>Limpar antes do próximo envio</label>
+     <p>Apaga o registro de enviados da sessão inteira, inclusive de contatos fora do filtro. Para uma exceção temporária, use Ignorar histórico.</p></details>`,
+    // </real>
+    // <lab>
+    `<p>Limpar remove o histórico simulado desta sessão.</p>${button('clearHistory','Limpar histórico','danger')}
  <details><summary>Cenários de teste do protótipo</summary><label>Próxima execução<select id="fault"><option value="">Fluxo normal</option>${Object.entries(
    faultNames,
  )
    .map(([id, label]) => '<option value="' + id + '">' + label + '</option>')
    .join('')}</select></label></details>`,
+    // </lab>
     back + button('applySettings', 'Aplicar ajustes'),
   )
   let dirty = false
-  for (const input of all('[data-setting],#fault,#force'))
+  for (const input of all('[data-setting],#fault,#force,#resetHistory'))
     input.oninput = () => {
       dirty = true
       explainDependencies()
@@ -138,7 +149,9 @@ function configPanel(scope = 'run') {
       configPanel(next)
     else e.target.value = scope
   }
+  // <lab>
   $('#fault').value = demoFault
+  // </lab>
   function explainDependencies() {
     const effective = (k) => {
       const el = $('[data-setting="' + k + '"]')
@@ -193,7 +206,7 @@ function configPanel(scope = 'run') {
   explainDependencies()
 }
 
-function applySettings() {
+async function applySettings() {
   const scope = $('#scope').value,
     next = {}
   for (const el of all('[data-setting]')) {
@@ -225,12 +238,21 @@ function applySettings() {
     for (const s of sessions) policy.validateConfig({ ...defaults, ...next, ...s.params }, rules)
   }
   if (scope === 'session') policy.validateConfig({ ...defaults, ...prefs.global, ...next }, rules)
+  // <real>
+  const resetRequested = $('#resetHistory').checked
+  if (scope !== 'run') {
+    await api('settings', {scope, values: next, sessionId: active().id, replace: true})
+  }
+  resetHistory = resetRequested
+  // </real>
   if (scope === 'session') active().params = next
   else prefs[scope] = next
   force = $('#force').checked
+  // <lab>
   demoFault = $('#fault').value
+  // </lab>
   invalidate()
   summaries()
   closePanel()
-  notify('Configurações aplicadas à simulação.')
+  notify('Configurações aplicadas.')
 }

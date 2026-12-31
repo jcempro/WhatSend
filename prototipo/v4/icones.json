@@ -15,7 +15,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:bold": {
@@ -34,7 +35,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:code": {
@@ -53,7 +55,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:face-smile": {
@@ -72,7 +75,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:folder-open": {
@@ -91,7 +95,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:regular:folder-open": {
@@ -110,7 +115,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:circle-info": {
@@ -129,7 +135,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:italic": {
@@ -148,7 +155,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:file": {
@@ -167,7 +175,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:paragraph": {
@@ -186,7 +195,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:plus": {
@@ -206,7 +216,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:file-arrow-down": {
@@ -225,7 +236,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:file-arrow-up": {
@@ -245,7 +257,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:floppy-disk": {
@@ -264,7 +277,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:solid:strikethrough": {
@@ -283,7 +297,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "fontawesome:brands:youtube": {
@@ -302,7 +317,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:file-spreadsheet": {
@@ -322,7 +338,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:package-check": {
@@ -341,7 +358,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:package-open": {
@@ -360,7 +378,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:variable": {
@@ -379,7 +398,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:signature": {
@@ -398,7 +418,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:message-circle-more": {
@@ -417,7 +438,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:message-circle-check": {
@@ -436,7 +458,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:git-fork": {
@@ -455,7 +478,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:split": {
@@ -474,7 +498,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:workflow": {
@@ -493,7 +518,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:calculator": {
@@ -512,7 +538,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:pause": {
@@ -531,7 +558,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:sun": {
@@ -550,7 +578,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:layers": {
@@ -569,7 +598,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:funnel": {
@@ -588,7 +618,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:table-rows-split": {
@@ -607,7 +638,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:list-x": {
@@ -626,7 +658,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:table-columns-split": {
@@ -645,7 +678,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:columns-3-cog": {
@@ -664,7 +698,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:panel-right-close": {
@@ -683,7 +718,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:database-x": {
@@ -702,7 +738,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:square-pen": {
@@ -720,7 +757,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:eye": {
@@ -738,7 +776,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:users": {
@@ -756,7 +795,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:layout-template": {
@@ -774,7 +814,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:monitor": {
@@ -792,7 +833,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:moon": {
@@ -810,7 +852,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:circle-help": {
@@ -828,7 +871,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:ellipsis-vertical": {
@@ -846,7 +890,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:info": {
@@ -864,7 +909,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:save": {
@@ -882,7 +928,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:clipboard-check": {
@@ -900,7 +947,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:sparkles": {
@@ -918,7 +966,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:file-plus": {
@@ -936,7 +985,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:folder-open": {
@@ -954,7 +1004,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:arrow-right": {
@@ -972,7 +1023,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:list-checks": {
@@ -990,7 +1042,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:chevron-down": {
@@ -1008,7 +1061,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:maximize-2": {
@@ -1026,7 +1080,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:braces": {
@@ -1044,7 +1099,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:columns-2": {
@@ -1062,7 +1118,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:chevron-left": {
@@ -1080,7 +1137,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:chevron-right": {
@@ -1098,7 +1156,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:book-open": {
@@ -1116,7 +1175,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:x": {
@@ -1134,7 +1194,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:scale": {
@@ -1152,7 +1213,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:hard-drive": {
@@ -1170,7 +1232,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:triangle-alert": {
@@ -1188,7 +1251,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:loader-circle": {
@@ -1206,7 +1270,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:list-plus": {
@@ -1224,7 +1289,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:message-square-plus": {
@@ -1242,7 +1308,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:arrow-left": {
@@ -1260,7 +1327,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:check-check": {
@@ -1278,7 +1346,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:plus": {
@@ -1296,7 +1365,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:minimize-2": {
@@ -1314,7 +1384,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:trash-2": {
@@ -1332,7 +1403,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:columns-3": {
@@ -1350,7 +1422,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:undo-2": {
@@ -1368,7 +1441,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:download": {
@@ -1386,7 +1460,8 @@
     "editions": [
       "offline",
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "iconify:game-icons:upgrade": {
@@ -1404,7 +1479,8 @@
     "geometry": "<symbol id=\"wa-icon-iconify-game-icons-upgrade\" data-icon-key=\"iconify:game-icons:upgrade\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"m256 29.816l-231 154v106.368l231-154l231 154V183.816zm0 128.043L105 259.783v90.283l151-101.925l151 101.925v-90.283zm0 112l-87 58.725v67.6l87-58l87 58v-67.6zm0 89.957l-87 58v64.368l87-58l87 58v-64.368z\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "iconify:streamline-sharp:download-box-1-solid": {
@@ -1422,7 +1498,8 @@
     "geometry": "<symbol id=\"wa-icon-iconify-streamline-sharp-download-box-1-solid\" data-icon-key=\"iconify:streamline-sharp:download-box-1-solid\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M7 1h4.25v3.75H4V4.5zm13 3.75h-7.25V1H17l3 3.5zM4 6.25V16h5V9h6v7h5V6.25zm9.5 4.25v7H16v1l-4 4l-4-4v-1h2.5v-7z\" clip-rule=\"evenodd\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:history": {
@@ -1439,7 +1516,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:history\" id=\"lucide-History\" viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:power": {
@@ -1456,7 +1534,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:power\" id=\"lucide-Power\" viewBox=\"0 0 24 24\"><path d=\"M12 2v10\"/><path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:message-circle": {
@@ -1473,7 +1552,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:message-circle\" id=\"lucide-MessageCircle\" viewBox=\"0 0 24 24\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:sliders-horizontal": {
@@ -1490,7 +1570,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:sliders-horizontal\" id=\"lucide-SlidersHorizontal\" viewBox=\"0 0 24 24\"><path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:list-filter": {
@@ -1507,7 +1588,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:list-filter\" id=\"lucide-ListFilter\" viewBox=\"0 0 24 24\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:settings-2": {
@@ -1524,7 +1606,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:settings-2\" id=\"lucide-Settings2\" viewBox=\"0 0 24 24\"><path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   },
   "lucide:qr-code": {
@@ -1558,7 +1641,8 @@
     "geometry": "<symbol data-icon-key=\"lucide:send\" id=\"lucide-Send\" viewBox=\"0 0 24 24\"><path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/></symbol>",
     "editions": [
       "demo",
-      "executor"
+      "executor",
+      "real"
     ]
   }
 }

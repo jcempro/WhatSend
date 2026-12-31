@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const { MESSAGE_DIFF_THRESHOLD_PERCENT, PATHS, RESEND_AFTER_HOURS } = require("./config");
+const { readNumberEnv, MESSAGE_DIFF_THRESHOLD_PERCENT, PATHS, RESEND_AFTER_HOURS } = require("./config");
 const {
   calculateDifferencePercent,
   ensureDirectory,
@@ -83,10 +83,10 @@ function registerTemplateInCache(template, paths = PATHS) {
 function getSendDecision(telefone, sentRecords, messageContext, options = {}) {
   const now = options.now || new Date();
   const resendAfterMs =
-    (options.resendAfterHours ?? RESEND_AFTER_HOURS) * 3600000;
-  const resendAfterHours = options.resendAfterHours ?? RESEND_AFTER_HOURS;
+    (options.resendAfterHours ?? readNumberEnv("RESEND_AFTER_HOURS", RESEND_AFTER_HOURS)) * 3600000;
+  const resendAfterHours = options.resendAfterHours ?? readNumberEnv("RESEND_AFTER_HOURS", RESEND_AFTER_HOURS);
   const differenceThresholdPercent =
-    options.messageDiffThresholdPercent ?? MESSAGE_DIFF_THRESHOLD_PERCENT;
+    options.messageDiffThresholdPercent ?? readNumberEnv("MESSAGE_DIFF_THRESHOLD_PERCENT", MESSAGE_DIFF_THRESHOLD_PERCENT);
 
   const records = sentRecords.filter((record) => record.telefone === telefone);
 

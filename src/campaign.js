@@ -18,7 +18,7 @@ const {
   RECIPIENT_MESSAGE_DELAY_MS,
   ROOT_DIR,
   TEMPLATE_VARIANT_RANDOMIZATION_ENABLED,
-  isTruthyEnv,
+
   readBooleanEnv,
   readIntegerEnv,
 } = require("./config");
@@ -218,11 +218,8 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
     type: "warning",
   });
 
-  const interleavingEnabled = options.interleavingEnabled ?? (
-    process.env.RECIPIENT_INTERLEAVING_ENABLED === undefined
-      ? RECIPIENT_INTERLEAVING_ENABLED
-      : isTruthyEnv(process.env.RECIPIENT_INTERLEAVING_ENABLED)
-  );
+  const interleavingEnabled = options.interleavingEnabled ??
+    readBooleanEnv("RECIPIENT_INTERLEAVING_ENABLED", RECIPIENT_INTERLEAVING_ENABLED);
   if (interleavingEnabled) {
     return processInterleavedRecipients({
       client, clientes, forceResend, messageContexts, options, paths,
@@ -347,7 +344,7 @@ async function processCampaignExecution(client, paths = PATHS, options = {}) {
       const { text: mensagem, remoteAttachments } = renderRecipientTemplate(selectedTemplate, cliente, {
         conversation,
         onMissingVariable: (field) => missingVariables.add(field),
-        recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
+        recentConversationMinutes: options.recentConversationMinutes ?? readIntegerEnv("RECENT_CONVERSATION_MINUTES", RECENT_CONVERSATION_MINUTES),
         reserved: {
           remetente: sender,
           ultimaconversa: conversation.lastMessageAt || "",
@@ -537,7 +534,7 @@ async function processInterleavedRecipients(context) {
       const { text: rendered, remoteAttachments } = renderRecipientTemplate(templateVariants[templateIndex], cliente, {
         conversation,
         onMissingVariable: (field) => missingVariables.add(field),
-        recentConversationMinutes: options.recentConversationMinutes ?? RECENT_CONVERSATION_MINUTES,
+        recentConversationMinutes: options.recentConversationMinutes ?? readIntegerEnv("RECENT_CONVERSATION_MINUTES", RECENT_CONVERSATION_MINUTES),
         reserved: {
           remetente: sender,
           ultimaconversa: conversation.lastMessageAt || "",
@@ -563,11 +560,8 @@ async function processInterleavedRecipients(context) {
   }
 
   const result = await runRecipientScheduler(recipients, {
-    delayEnabled: options.messageDelayEnabled ?? (
-      process.env.RECIPIENT_MESSAGE_DELAY_ENABLED === undefined
-        ? RECIPIENT_MESSAGE_DELAY_ENABLED
-        : isTruthyEnv(process.env.RECIPIENT_MESSAGE_DELAY_ENABLED)
-    ),
+    delayEnabled: options.messageDelayEnabled ??
+      readBooleanEnv("RECIPIENT_MESSAGE_DELAY_ENABLED", RECIPIENT_MESSAGE_DELAY_ENABLED),
     delayMs: options.messageDelayMs ?? readIntegerEnv("RECIPIENT_MESSAGE_DELAY_MS", RECIPIENT_MESSAGE_DELAY_MS),
     groupSize: options.interleavingGroupSize ?? readIntegerEnv("RECIPIENT_INTERLEAVING_GROUP_SIZE", RECIPIENT_INTERLEAVING_GROUP_SIZE),
     itemsPerTurn: options.messagesPerTurn ?? readIntegerEnv("RECIPIENT_MESSAGES_PER_TURN", RECIPIENT_MESSAGES_PER_TURN),

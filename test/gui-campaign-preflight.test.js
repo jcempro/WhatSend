@@ -19,6 +19,24 @@ const { createGuiHttpServer, createGuiState, hasActiveGuiOperations } = require(
 const { acquireCampaign, transitionCampaign, readCampaignState } = require("../src/campaign-state");
 const { createSession } = require("../src/sessions");
 
+test("parâmetros de campanha preservam a configuração do processo e isolam tarefas concorrentes", async () => {
+  const { runWithSettings, readIntegerEnv } = require("../src/config");
+  const { validateEnvValues } = require("../src/env-settings");
+  const { randomDelay } = require("../src/utils");
+  const before = process.env.MIN_DELAY_MS;
+  await Promise.all([1000,5000].map(min => runWithSettings(validateEnvValues({
+    MIN_DELAY_MS:min, MAX_DELAY_MS:min+1000,
+  }), async () => {
+    await delay(5);
+    assert.equal(readIntegerEnv("MIN_DELAY_MS"),min);
+    const value = randomDelay();
+    assert.ok(value >= min && value <= min+1000);
+    assert.equal(process.env.MIN_DELAY_MS,before);
+  })));
+  assert.equal(readIntegerEnv("MIN_DELAY_MS"),0);
+  assert.throws(() => validateEnvValues({ MIN_DELAY_MS:1000, MAX_DELAY_MS:500 }),/MAX_DELAY_MS/);
+});
+
 function createFixturePaths(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "whatsend-preflight-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -41,6 +59,93 @@ function createFixturePaths(t) {
   fs.mkdirSync(path.join(paths.auth, "session"), { recursive: true });
   return paths;
 }
+
+test("v4 revisa a lista no Chromium e executa pela API sem enviar pelo WhatsApp externo", async (t) => {
+  const { resolveBrowserExecutablePath } = require("../src/browser");
+  let executablePath;
+  try {
+    executablePath = resolveBrowserExecutablePath();
+  } catch (error) {
+    if (error.message.includes("Chrome/Chromium/Edge não encontrado")) return t.skip(error.message);
+    throw error;
+  }
+  const paths = createFixturePaths(t);
+  fs.writeFileSync(paths.template, "Olá, ${nome}!");
+  fs.writeFileSync(paths.csv, "nome,telefone,grupo\nTeste,11955550000,A\nOutro,11955550001,B\n");
+  const calls = [];
+  const client = {
+    getNumberId: async (number) => ({ _serialized: number + "@c.us" }),
+    sendMessage: async (to, text) => {
+      calls.push({ to, text });
+      return { id: { _serialized: "teste" } };
+    },
+  };
+  const state = createGuiState(paths);
+  state.whatsappReady = true;
+  const server = createGuiHttpServer(client, paths, {}, state);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const browser = await require("puppeteer").launch({ executablePath, headless: true,
+    userDataDir: path.join(paths.root, "perfil"), args: ["--disable-background-networking"] });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(8000);
+  try {
+    await page.goto(base);
+    await page.waitForFunction(() => document.querySelector("#liveStatus")?.textContent.includes("conectado"));
+    assert.equal(await page.$eval("body", e => e.dataset.edition), "real");
+    assert.match(await page.$eval("#scopeLabel", e => e.textContent), /0 de 0/);
+    await page.click("[data-act=defaults]");
+    await page.waitForSelector("#accept", {visible:true});
+    await page.click("#accept");
+    await page.waitForFunction(() => document.querySelector("#scopeLabel").textContent.includes("2 de 2"));
+    await page.$eval("#filter", field => {
+      field.value = "grupo=A";
+      field.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    await page.waitForFunction(() => document.querySelector("#scopeLabel").textContent.includes("1 de 2"));
+    await page.click("#write [data-act=config]");
+    await page.waitForSelector("#scope", {visible:true});
+    await page.$eval("[data-setting=RESEND_AFTER_HOURS]", field => { field.value="24"; });
+    await page.click("[data-act=applySettings]");
+    await page.waitForFunction(() => !document.querySelector("#scope") || !document.querySelector("#scope").getClientRects().length);
+    await page.click("#next");
+    await page.waitForSelector("#consent", { visible: true });
+    assert.equal(await page.$("#whole"), null);
+    assert.deepEqual(calls, []);
+    assert.equal(await page.$eval("[data-act=start]", e => e.disabled), true);
+    await page.click("#consent");
+    const request = page.waitForRequest(r => r.url() === base + "/api/run");
+    await page.click("[data-act=start]");
+    const payload = JSON.parse((await request).postData());
+    assert.equal(payload.expectedSessionId, "default");
+    assert.equal(payload.runSettings.MIN_DELAY_MS, 0);
+    assert.equal(payload.runSettings.MAX_DELAY_MS, 0);
+    assert.equal(payload.runSettings.RESEND_AFTER_HOURS, 24);
+    assert.doesNotMatch(payload.csvFile.content, /Outro/);
+    for (let i = 0; i < 50 && (state.busy || !calls.length); i++) await delay(100);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].text,/Teste/);
+    for (const changes of [{}, { operationKey:"outra", expectedSessionId:"incorreta" }]) {
+      const response = await fetch(base + "/api/run", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...payload,...changes})});
+      assert.equal(response.status,409);
+    }
+    assert.equal(calls.length, 1);
+    const bundle = await fetch(base + "/api/offline-bundle/download");
+    assert.equal(bundle.status,200);
+    assert.equal(await bundle.text(),fs.readFileSync(path.join(__dirname,"../prototipo/v4/offline.html"),"utf8"));
+    assert.deepEqual(errors, []);
+  } catch (error) {
+    console.error(errors, await page.evaluate(() => document.body.innerText.slice(-850)));
+    throw error;
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
 
 test("pré-validação com anexo ausente encerra a campanha e libera nova tentativa", async (t) => {
   const paths = createFixturePaths(t);
@@ -215,7 +320,7 @@ test("GUI recupera referência ao OGG e conta apenas envios confirmados, inclusi
         return dialog.accept();
       });
       const external = index === 0 ? acquireCampaign(paths.root, "default", "externa").state : null;
-      await page.goto(base);
+      await page.goto(base + "/classico");
       if (external) {
         await page.waitForFunction(() => document.querySelector("#newSessionButton").disabled);
         transitionCampaign(paths.root, external, "falhou", { error: "Falha de anexo na execução externa" });

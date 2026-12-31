@@ -8,9 +8,12 @@ function restoreAudience(filter) {
   dispatch('context', { filter: restoredFilter, sender: '' })
   prefs.run = {}
   force = false
+  // <real>
+  resetHistory = false
+  // </real>
   demoFault = ''
   if (typeof filter !== 'string')
-    notify('Edição antiga sem filtro salvo. Confira o público atual antes de simular.')
+    notify('Edição antiga sem filtro salvo. Confira o público atual antes de continuar.')
   summaries()
 }
 let selected,
@@ -80,7 +83,7 @@ function scopeText() {
 }
 function serverSummary() {
   if (filterPending) return
-  visual('repeatWarning', force && page !== 'activity')
+  visual('repeatWarning', (force || (edition === 'real' && resetHistory)) && page !== 'activity')
   setText('scopeLabel', scopeText())
   visual('scopeLabel', page !== 'activity')
   const rows = gridRecords(),
@@ -89,7 +92,7 @@ function serverSummary() {
   try {
     amount = matchRows().length
     $('#filtered').classList.remove('error')
-    setText('filtered', amount + ' de ' + rows.length + ' contatos no público da simulação.')
+    setText('filtered', amount + ' de ' + rows.length + ' contatos no público selecionado.')
   } catch (e) {
     $('#filtered').classList.add('error')
     setText('filtered', 'Confira o filtro. ' + e.message)

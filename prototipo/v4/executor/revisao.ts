@@ -7,8 +7,10 @@ function prerequisites() {
   const text = templateText.value
   if (contract.containsSenderMarker(text) && !contract.validateSender(state.context.sender).valid)
     throw Error(contract.validateSender(state.context.sender).error)
+  // <lab>
   if (missingFiles().some((s) => s.startsWith('@embed:') || !/^([a-z]:[\\/]|\/)/i.test(mediaRoot)))
     throw Error('Confira os anexos ausentes e informe a pasta de referência.')
+  // </lab>
   const models = previewBlocks().map((b) => text.slice(b.start, b.end).trim())
   if (models.length > 1 && models.some((m) => m.length < cfg.TEMPLATE_VARIANT_MIN_LENGTH))
     throw Error(
@@ -73,10 +75,18 @@ async function review() {
         }
       }
     }
+    // <lab>
     const counts=await api('forecast',{session:active().id,numbers:[...numbers],models,cfg,force})
+    // </lab>
+    // <real>
+    const candidate = await validateSubmission(rows, cfg)
+    const partial = []
+    // </real>
     if(!marker.isConnected||!panel.open||locked())return
     if(revision!==state.revision)throw Error('A edição mudou. Revise novamente.')
+    // <lab>
     const partial = remote.partial.filter((p) => p.session === active().id && numbers.has(p.number))
+    // </lab>
     const editorial = diagnostics.length > 0
     const summary = [
       ['Sessão', active().name + ' · ' + active().phone],
@@ -90,25 +100,47 @@ async function review() {
           ? 'Ignorar registros anteriores. Uma pessoa pode receber de novo.'
           : 'Evitar mensagens repetidas por ' + cfg.RESEND_AFTER_HOURS + ' h',
       ],
+      // <real>
+      ...(resetHistory ? [['Atenção','Apagar o histórico de enviados desta sessão antes do envio.']] : []),
+      // </real>
+      // <lab>
       ['Teste', demoFault ? faultNames[demoFault] : 'Fluxo normal'],
+      // </lab>
     ]
     if (contract.containsSenderMarker(templateText.value))
       summary.push(['Remetente', contract.normalizeSender(state.context.sender)])
     dialog(
       'Revisar envio',
-      `<div class="note"><strong>${esc(scopeText())}</strong><p>Estimativa · ${counts.eligible} elegíveis · ${counts.blocked} bloqueados · ${counts.repeated} repetidos · ${counts.pending} pendentes${counts.uncertain?' · '+counts.uncertain+' dependem do sorteio':''}</p><p>Nada será enviado. Os tempos são reduzidos. A sessão identifica a conta simulada. A data indica processamento, sem comprovar entrega.</p></div>
+      // <lab>
+      `<div class="note"><strong>${esc(scopeText())}</strong><p>Estimativa · ${counts.eligible} elegíveis · ${counts.blocked} bloqueados · ${counts.repeated} repetidos · ${counts.pending} pendentes${counts.uncertain?' · '+counts.uncertain+' dependem do sorteio':''}</p><p>Nada será enviado. Os tempos são reduzidos. A sessão identifica a conta simulada. A data indica processamento, sem comprovar entrega.</p></div>` +
+      // </lab>
+      // <real>
+      `<div class="note"><strong>${esc(scopeText())}</strong><p>Envio real pelo WhatsApp. O executor confere o histórico e a disponibilidade dos números durante o processamento. O registro de envio não comprova a entrega.</p></div>` +
+      // </real>
+      `
    ${models.length > 1 ? '<p>' + (cfg.TEMPLATE_VARIANT_RANDOMIZATION_ENABLED ? 'A ordem inicial das versões será sorteada.' : 'A distribuição começa pela primeira versão.') + '</p>' : ''}
    ${partial.length ? '<div class="note"><strong>Sequência incompleta</strong>' + partial.map((p) => '<p>' + esc(p.number) + ' · próximo item ' + (p.count + 1) + '</p>').join('') + '<label><input type="checkbox" id="resume">Conferi o registro e quero retomar só os itens pendentes dessas pessoas. A mesma versão e os mesmos dados são necessários. Outros contatos seguem a regra de histórico.</label></div>' : ''}
    <div class="stack">${summary.map(([k, v]) => `<div><small>${k}</small>${esc(v)}</div>`).join('')}</div>
    <details id="recipients"><summary>Conferir destinatários e mensagens</summary><div id="recipientPage"></div></details>
    ${diagnostics.map((t) => '<p class="error">' + esc(t) + '</p>').join('')}
-   ${missing.size ? '<p class="error">Sem valor disponível. Estes campos ficarão vazios na simulação. ' + esc([...missing].join(', ')) + '</p>' : ''}
+   ${missing.size ? '<p class="error">Sem valor disponível. Estes campos ficarão vazios. ' + esc([...missing].join(', ')) + '</p>' : ''}
    ${issues.map((issue) => '<p class="error">Linha ' + issue.line + ' · ' + esc(issue.message) + '</p>').join('')}
    ${editorial || issues.length || missing.size ? '<label class="error"><input id="editorial" type="checkbox">Conferi os avisos da mensagem e quero prosseguir.</label>' : ''}
    ${!state.context.filter.trim() ? '<label><input id="whole" type="checkbox">Confirmo a lista inteira com ' + rows.length + ' contatos, mesmo se a tabela estiver filtrada.</label>' : ''}
-   <label><input id="consent" type="checkbox">Estou usando somente dados fictícios. O servidor de teste local guarda o histórico e o registro da simulação.</label>`,
+   ` +
+      // <real>
+      (resetHistory ? '<label class="error"><input id="resume" type="checkbox">Confirmo a exclusão definitiva do histórico de enviados da sessão inteira.</label>' : '') +
+      '<label><input id="consent" type="checkbox">Tenho autorização dos destinatários e confirmo o envio real pelo WhatsApp.</label>',
+      back + button('start','@Send@ Enviar agora'),
+      // </real>
+      // <lab>
+      `   <label><input id="consent" type="checkbox">Estou usando somente dados fictícios. O servidor de teste local guarda o histórico e o registro da simulação.</label>`,
       back + button('start', '@Send@ Simular envio'),
+      // </lab>
     )
+    // <real>
+    reviewedPayload = candidate
+    // </real>
     dispatch('reviewed')
     const agree = syncControls
     function showPage(start) {

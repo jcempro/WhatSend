@@ -30,7 +30,12 @@ function newEdition() {
         'Mantém os ' + gridRecords().length + ' contatos.',
       ) +
       option('import', 'Abrir meus arquivos') +
+      // <lab>
       option('example', 'Explorar exemplo', 'Use os oito viajantes fictícios e a mensagem de viagem.'),
+      // </lab>
+      // <real>
+      option('defaults', 'Arquivos do servidor', 'Carregar a mensagem e a planilha padrão.'),
+      // </real>
   )
 }
 function importPanel() {
