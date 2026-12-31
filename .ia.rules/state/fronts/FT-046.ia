@@ -1,3 +1,5 @@
-FT-046|nome=Integração da v4 ao produto|tipo=implementacao_codigo|status=em_desenvolvimento|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
+FT-046|nome=Integração da v4 ao produto|tipo=implementacao_codigo|status=aguarda_validacao_humana|prioridade=alta|autorizacao=humana|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-045/request.md
 objetivo=Integrar a interface nos dois modos, testar e lançar o WhatSend. Depende da FT-045.
 plano=.ia.rules/state/contexts/FT-046/plano.md
+resultado=86038a6 e 38ebbf4 integram SemVer e v4 ao produto. 226 testes aprovados. Evidências e limites em .ia.rules/state/contexts/FT-046/plano.md.
+proximo_ponto_executavel=Publicar 0.6.0-beta pela rota oficial e confirmar anexos, tag, Latest e convergência com main. Aguardar validação humana.
