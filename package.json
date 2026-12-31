@@ -217,7 +217,6 @@
     "installedScripts": {
       "lint": "34242e0a18c4775b9731ff29f3413e57a46e18f3a83600af2d516e8529a3a15c"
     },
-    "repositoryProfile": "consumer",
     "release": {
       "assembly": true,
       "assets": [
@@ -238,7 +237,8 @@
           "source": "dist/WhatSend-Editor-v4.html"
         }
       ]
-    }
+    },
+    "repositoryProfile": "consumer"
   },
   "agentsUpstream": {
     "schema": 1,
