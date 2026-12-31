@@ -7,3 +7,7 @@
 2/3 Implementar na área do protótipo a identidade fixa, permissões por estado, preservação de contexto, filtros com cache, revisão sob demanda, gravação por parte, linguagem guiada, alertas e ícones. Avaliar componentes locais da Web Awesome. Sem dependência externa na edição offline.
 
 3/3 Validar o HTML, os caminhos de erro e retomada, interação por toque e teclado, tamanhos e custo frente à primeira versão. Inspecionar e refinar antes da abertura no Chrome. Aguardar avaliação humana.
+
+[Adendo 01](../../requests/FT-042/adendo-01.md), SHA-256 08ff2442e48822d2c3e612083bd03381ed2eb5dcd26920672edd8ae608fee0d9. Seleção, exclusão, desfazer, colunas em lote e exemplos combinados por parâmetro.
+
+3/3 Concluído em db0267a. Verificação isolada do Chrome e quatro testes do escalonador aprovados. [Roteiro, medições e limites](../../../../prototipo/v2/guia.md).

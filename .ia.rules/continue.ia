@@ -128,6 +128,8 @@ plano=.ia.rules/state/contexts/FT-041/plano.md
 resultado=Protótipo 1 em prototipo/index.html (9a0a7b9), matriz e limites em prototipo/guia.md. Chrome em dois temas e oito dimensões. Simulação sem envio real.
 proximo_ponto_executavel=Avaliação humana da versão 1. Sem autorização para UI definitiva ou publicação.
 
-FT-042|nome=Evoluir protótipo do WhatSend para a versão 2|tipo=prototipo|status=em_desenvolvimento|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-042/request.md
+FT-042|nome=Evoluir protótipo do WhatSend para a versão 2|tipo=prototipo|status=aguarda_validacao_humana|autorizacao=humana_prototipo|criado_em=2026-12-31|origem=.ia.rules/state/requests/FT-042/request.md
 objetivo=Aplicar a avaliação da FT-041, testar capacidades, usabilidade e custo por edição e abrir a nova versão no navegador.
 plano=.ia.rules/state/contexts/FT-042/plano.md
+resultado=Protótipo 2 em db0267a. Demonstração, offline e simulação fixa. Grade em lote, orientação e testes com Chrome em prototipo/v2/guia.md.
+proximo_ponto_executavel=Avaliação humana da segunda versão. Sem ativação de envios, integração de produção ou publicação.
