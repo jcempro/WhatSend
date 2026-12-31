@@ -180,6 +180,14 @@ test("bundle offline é único, íntegro, licenciado e sem dependência automát
     assert.match(html, /Tabulator/u);
     assert.match(html, /MIT License/u);
     assert.match(html, /id="sourceParity"/u);
+    const sourceParity = JSON.parse(html.match(/id="sourceParity">([^<]+)/u)[1]);
+    assert.ok(sourceParity["src/gui.js"]);
+    for (const [file, hash] of Object.entries(sourceParity)) {
+      const canonical = fs.readFileSync(path.join(__dirname, "..", file), "utf8").replace(/\r\n/gu, "\n");
+      assert.equal(hash, crypto.createHash("sha256").update(canonical).digest("hex"), file);
+    }
+    const changed = html.replace(sourceParity["src/gui.js"], "0".repeat(64));
+    assert.throws(() => require("../scripts/build-offline-bundle").validateOfflineBundle(changed), /diverge das fontes/);
     assert.match(html, /id="templatePreview"/u);
     assert.match(html, /Renomear coluna/u);
     assert.match(html, /id="insertAttachmentButton"/u);

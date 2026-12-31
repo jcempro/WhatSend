@@ -73,7 +73,8 @@ function buildParityManifest() {
     "src/brand/html-favicon/favicon.svg",
   ];
   return Object.fromEntries(sources.map((relativePath) => {
-    const content = fs.readFileSync(path.join(ROOT_DIR, relativePath));
+    // O Git entrega as mesmas fontes textuais em LF ou CRLF. O SHA do HTML final continua binário.
+    const content = fs.readFileSync(path.join(ROOT_DIR, relativePath), "utf8").replace(/\r\n/gu, "\n");
     return [relativePath, crypto.createHash("sha256").update(content).digest("hex")];
   }));
 }
